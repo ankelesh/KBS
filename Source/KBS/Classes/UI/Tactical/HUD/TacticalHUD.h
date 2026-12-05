@@ -10,8 +10,7 @@ class UTeamPanel;
 class UCurrentUnitPanel;
 class UHoveredUnitPanel;
 class UAbilityPanel;
-class UOverlay;
-class UCanvasPanel;
+class UWidget;
 class AUnit;
 class UUnitAbility;
 class UTacTurnSubsystem;
@@ -67,13 +66,9 @@ protected:
 	void ShowPopup(UUserWidget* PopupWidget);
 	void HidePopup(UUserWidget* PopupWidget);
 
-	// Canvas for panel contents (non-popup widgets)
+	// Full-screen, hit-testable layer between the panels and the popups
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UCanvasPanel* PanelCanvas;
-
-	// Overlay for popups (modal widgets on top)
-	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UOverlay* HUDLayout;
+	TObjectPtr<UWidget> ModalBlocker;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UUnitDetailsPopup> UnitDetailsPopup;

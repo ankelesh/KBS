@@ -13,8 +13,7 @@
 #include "GameMechanics/Units/Unit.h"
 #include "GameMechanics/Units/Abilities/UnitAbility.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
-#include "Components/Overlay.h"
-#include "Components/CanvasPanel.h"
+#include "Components/Widget.h"
 
 namespace
 {
@@ -37,6 +36,8 @@ void UTacticalHUD::NativeConstruct()
 	SpellbookPopup->OnCloseRequired.AddDynamic(this, &UTacticalHUD::OnSpellbookPopupCloseRequested);
 	SpellbookPopup->OnAbilitySelected.AddDynamic(this, &UTacticalHUD::HandleSpellbookAbilitySelected);
 	SpellbookPopup->SetVisibility(ESlateVisibility::Collapsed);
+
+	ModalBlocker->SetVisibility(ESlateVisibility::Collapsed);
 
 	TurnSubsystem->OnBattleEnd.AddUniqueDynamic(this, &UTacticalHUD::HandleBattleEnd);
 	if (TurnSubsystem->IsBattleOver())
@@ -129,6 +130,7 @@ void UTacticalHUD::ClearHoveredUnit()
 
 void UTacticalHUD::ShowPopup(UUserWidget* PopupWidget)
 {
+	ModalBlocker->SetVisibility(ESlateVisibility::Visible);
 	PopupWidget->SetVisibility(ESlateVisibility::Visible);
 	PopupWidget->SetKeyboardFocus();
 
@@ -142,6 +144,7 @@ void UTacticalHUD::ShowPopup(UUserWidget* PopupWidget)
 void UTacticalHUD::HidePopup(UUserWidget* PopupWidget)
 {
 	PopupWidget->SetVisibility(ESlateVisibility::Collapsed);
+	ModalBlocker->SetVisibility(ESlateVisibility::Collapsed);
 
 	APlayerController* PC = GetOwningPlayer();
 	PC->SetInputMode(FInputModeGameAndUI());
