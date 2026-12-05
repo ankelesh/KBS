@@ -66,6 +66,11 @@ private:
 	TArray<FTacCoordinates> GetMultiCellOrthogonal (AUnit* Unit, const FTargetingDescriptor& Desc) const;
 	TArray<FTacCoordinates> GetMultiCellAnyToAny   (AUnit* Unit, const FTargetingDescriptor& Desc) const;
 	TArray<FTacCoordinates> GetMultiCellLinear     (AUnit* Unit, const FTargetingDescriptor& Desc) const;
+	// Occupied by anything but the unit the metadata describes
+	bool IsCellHeldByOther(const FUnitGridMetadata& Metadata, const FTacCoordinates& Cell) const;
+	// Adds the clickable cells for shifting a two-cell footprint by Offset onto TargetLayer, if it fits there
+	void AppendShiftedFootprint(const FUnitGridMetadata& Metadata, FIntPoint Offset, ETacGridLayer TargetLayer,
+	                            TArray<FTacCoordinates>& OutCells) const;
 	// Adds the free flank cells a ground flank move can reach from the unit's cell. Beside a free entrance the rear
 	// is reachable too: stopping in the entrance first would only waste a move.
 	void AppendFlankCells(const FUnitGridMetadata& Metadata, TArray<FTacCoordinates>& OutCells) const;

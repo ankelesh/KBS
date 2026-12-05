@@ -302,7 +302,6 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where, EMove
 	}
 
 	// ===== GRID MUTATION PHASE =====
-	// ExecuteDataMove/ExecuteSwapMove place the mover data-only; its move presentation action owns location and rotation.
 	if (bIsSwap)
 	{
 		Unit->HandleMoved(UnitVisuals);

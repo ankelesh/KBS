@@ -23,5 +23,6 @@ UMovePresentationAction* TacticalLogConverters::ConvertUnitMoveOffFieldPayload(c
 	UMovePresentationAction* Action = NewObject<UMovePresentationAction>();
 	Action->Context.Actor = Unit;
 	Action->Context.Path.Add(FPresentationMoveSegment(Start, End, Duration, ExitDirection.Rotation()));
+	Action->Context.FinalRotation = ExitDirection.Rotation();
 	return Action;
 }

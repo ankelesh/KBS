@@ -5,6 +5,8 @@
 #include "Components/TextBlock.h"
 #include "Kismet/GameplayStatics.h"
 
+#define LOCTEXT_NAMESPACE "BattleResultPopup"
+
 void UBattleResultPopup::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
@@ -14,15 +16,16 @@ void UBattleResultPopup::NativeOnInitialized()
 
 void UBattleResultPopup::Setup(const UBattleTeam* WinnerTeam, const UBattleTeam* PlayerTeam)
 {
-	FString Result = TEXT("Draw");
+	FText Result = LOCTEXT("Draw", "Draw");
 	if (WinnerTeam)
 	{
-		const FString Side = WinnerTeam->GetTeamSide() == ETeamSide::Attacker ? TEXT("Attacker") : TEXT("Defender");
-		Result = FString::Printf(TEXT("%s wins (%s)"), *Side, WinnerTeam == PlayerTeam ? TEXT("you") : TEXT("AI"));
+		const FText Controller = WinnerTeam == PlayerTeam ? LOCTEXT("You", "you") : LOCTEXT("AI", "AI");
+		Result = FText::Format(LOCTEXT("Winner", "{0} wins ({1})"),
+			GetTeamSideDisplayName(WinnerTeam->GetTeamSide()), Controller);
 	}
-	ResultLabel->SetText(FText::FromString(Result));
-	ExplanationLabel->SetText(FText::FromString(
-		TEXT("The battle is over. Leave combat to return to team setup and build another fight.")));
+	ResultLabel->SetText(Result);
+	ExplanationLabel->SetText(LOCTEXT("Explanation",
+		"The battle is over. Leave combat to return to team setup and build another fight."));
 }
 
 void UBattleResultPopup::LeaveBattle()
@@ -34,3 +37,5 @@ void UBattleResultPopup::LeaveBattle()
 	GI->ClearPendingBattle();
 	UGameplayStatics::OpenLevel(this, ReturnLevel);
 }
+
+#undef LOCTEXT_NAMESPACE

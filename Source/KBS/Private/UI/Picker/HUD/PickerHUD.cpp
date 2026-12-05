@@ -8,13 +8,7 @@
 #include "Components/TextBlock.h"
 #include "Kismet/GameplayStatics.h"
 
-namespace
-{
-	FString PickerTeamName(ETeamSide Side)
-	{
-		return Side == ETeamSide::Attacker ? TEXT("Attacker") : TEXT("Defender");
-	}
-}
+#define LOCTEXT_NAMESPACE "PickerHUD"
 
 void UPickerHUD::NativeOnInitialized()
 {
@@ -53,7 +47,7 @@ void UPickerHUD::TryStartBattle()
 	Setup.ReturnLevelName = FName(UGameplayStatics::GetCurrentLevelName(this));
 	if (!Setup.IsValid())
 	{
-		StatusLabel->SetText(FText::FromString(TEXT("Both teams need at least one unit")));
+		StatusLabel->SetText(LOCTEXT("BothTeamsNeeded", "Both teams need at least one unit"));
 		return;
 	}
 
@@ -70,7 +64,7 @@ void UPickerHUD::OnUnitDropped(UUnitDefinition* Definition, int32 Lane, int32 Ra
 {
 	const bool bPlaced = GetFormation(ActiveTeam).TryPlace(Definition, Lane, Rank);
 	StatusLabel->SetText(bPlaced ? FText::GetEmpty()
-		: FText::FromString(TEXT("No room: large units need both cells of a lane")));
+		: LOCTEXT("NoRoom", "No room: large units need both cells of a lane"));
 	RefreshTeam();
 }
 
@@ -84,26 +78,31 @@ void UPickerHUD::OnSlotCleared(int32 Lane, int32 Rank)
 void UPickerHUD::ShowUnitInfo(UUnitDefinition* Definition)
 {
 	const FUnitCoreStats& Stats = Definition->BaseStatsTemplate;
-	FString Info = FString::Printf(TEXT("%s\nHealth %d\nInitiative %d\nAccuracy %d\nSize %d"),
-		*Definition->UnitName, Stats.Health.GetMaximum(), Stats.Initiative.GetBase(), Stats.Accuracy.GetBase(),
-		Definition->UnitSize);
+	TArray<FText> Lines;
+	Lines.Add(FText::FromString(Definition->UnitName));
+	Lines.Add(FText::Format(LOCTEXT("InfoHealth", "Health {0}"), Stats.Health.GetMaximum()));
+	Lines.Add(FText::Format(LOCTEXT("InfoInitiative", "Initiative {0}"), Stats.Initiative.GetBase()));
+	Lines.Add(FText::Format(LOCTEXT("InfoAccuracy", "Accuracy {0}"), Stats.Accuracy.GetBase()));
+	Lines.Add(FText::Format(LOCTEXT("InfoSize", "Size {0}"), Definition->UnitSize));
 	for (const FWeaponData& Weapon : Definition->DefaultWeapons)
 	{
 		if (!Weapon.Name.IsEmpty())
 		{
-			Info += TEXT("\nWeapon: ") + Weapon.Name.ToString();
+			Lines.Add(FText::Format(LOCTEXT("InfoWeapon", "Weapon: {0}"), FText::FromString(Weapon.Name.ToString())));
 		}
 	}
-	UnitInfoLabel->SetText(FText::FromString(Info));
+	UnitInfoLabel->SetText(FText::Join(FText::FromString(TEXT("\n")), Lines));
 }
 
 void UPickerHUD::RefreshTeam()
 {
 	TeamGridPanel->RefreshFromFormation(GetFormation(ActiveTeam));
-	ActiveTeamLabel->SetText(FText::FromString(TEXT("Editing: ") + PickerTeamName(ActiveTeam)));
+	ActiveTeamLabel->SetText(FText::Format(LOCTEXT("Editing", "Editing: {0}"), GetTeamSideDisplayName(ActiveTeam)));
 }
 
 void UPickerHUD::RefreshAITeamLabel()
 {
-	AITeamLabel->SetText(FText::FromString(TEXT("AI plays: ") + PickerTeamName(AIControlledTeam)));
+	AITeamLabel->SetText(FText::Format(LOCTEXT("AIPlays", "AI plays: {0}"), GetTeamSideDisplayName(AIControlledTeam)));
 }
+
+#undef LOCTEXT_NAMESPACE

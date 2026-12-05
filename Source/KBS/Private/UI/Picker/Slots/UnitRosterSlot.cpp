@@ -7,8 +7,10 @@ void UUnitRosterSlot::SetDefinition(UUnitDefinition* InDefinition)
 {
 	checkf(InDefinition, TEXT("UUnitRosterSlot: null definition"));
 	Definition = InDefinition;
-	const FString SizeSuffix = Definition->UnitSize > 1 ? TEXT("  [large]") : TEXT("");
-	UnitNameLabel->SetText(FText::FromString(Definition->UnitName + SizeSuffix));
+	const FText Name = FText::FromString(Definition->UnitName);
+	UnitNameLabel->SetText(Definition->UnitSize > 1
+		? FText::Format(NSLOCTEXT("UnitRosterSlot", "Large", "{0}  [large]"), Name)
+		: Name);
 }
 
 FReply UUnitRosterSlot::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)

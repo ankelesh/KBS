@@ -362,8 +362,9 @@ void TacticalLogConverters::ConvertCombatStep(const FTacLogCombatStep& Step,
 		}
 	}
 
-	// Phase 6: Attacker turns back to its grid orientation (only if Phase 1 turned it).
-	if (AUnit* const* FoundAttacker = Context.UnitLookup->Find(Step.AttackerId); FoundAttacker && bAttackerTurned)
+	// Phase 6: A surviving attacker turns back to its grid orientation (only if Phase 1 turned it).
+	if (AUnit* const* FoundAttacker = Context.UnitLookup->Find(Step.AttackerId);
+		FoundAttacker && bAttackerTurned && !(*FoundAttacker)->IsDead())
 	{
 		OutActions.Add(MakeRestoreOrientationAction(*FoundAttacker, Context));
 	}

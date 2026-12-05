@@ -108,9 +108,7 @@ bool UGridDataManager::PlaceUnit(AUnit* Unit, FTacCoordinates Coords, bool bAppl
 	const bool bOnFlank = Coords.IsFlankCell();
 
 	// Flank overrides orientation and compresses 2-cell units (no ExtraCell on flank).
-	const EUnitOrientation Orientation = bOnFlank
-		? Coords.GetFlankOrientation()
-		: FUnitGridMetadata::DefaultOrientationForTeam(Unit->GetTeamSide());
+	const EUnitOrientation Orientation = FUnitGridMetadata::OrientationForCell(Coords, Unit->GetTeamSide());
 
 	FTacCoordinates ExtraCell = FTacCoordinates::Invalid();
 	if (UnitSize > 1 && !bOnFlank)
@@ -249,10 +247,6 @@ void UGridDataManager::SetUnitOnFlank(AUnit* Unit, bool bOnFlank)
 }
 FVector UGridDataManager::GetCellWorldLocation(FTacCoordinates Coords) const
 {
-	if (!Grid)
-	{
-		return FVector::ZeroVector;
-	}
 	return FTacCoordinates::CellToWorldLocation(Coords.Row, Coords.Col, Coords.Layer, GridWorldLocation, Grid->GetCellSize(), Grid->GetAirLayerHeight());
 }
 FVector UGridDataManager::GetCellCenterWorldLocation(FTacCoordinates Coords) const
@@ -278,7 +272,7 @@ bool UGridDataManager::IsExtraCellBlocked(const AUnit* Unit, FTacCoordinates Pri
 	const FTacCoordinates Extra = GetExtraCellCoords(
 		Primary, FUnitGridMetadata::DefaultOrientationForTeam(Unit->GetTeamSide()));
 	const AUnit* Occupant = GetUnit(Extra);
-	return Occupant && Occupant != Unit;
+	return !Extra.IsValidCell() || (Occupant && Occupant != Unit);
 }
 void UGridDataManager::PushCorpse(AUnit* Unit, FTacCoordinates Coords)
 {

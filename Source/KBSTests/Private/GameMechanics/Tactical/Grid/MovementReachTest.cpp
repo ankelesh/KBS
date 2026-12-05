@@ -459,6 +459,25 @@ namespace KbsMovementTest
                 { X,   {},  {},  {},  {} },
             }} },
         },
+        // No room for the tail on the attacker's back row
+        {
+            .Name = TEXT("TwoCell_LeavingFlank_ExtraCellOffGrid"),
+            .Pattern = EMovementPattern::AnyToAny,
+            .Setup = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { M2,  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+            }} },
+            .Expected = { .Ground = {{
+                { X,   {},  {},  {},  X  },
+                { X,   X,   X,   X,   X  },
+                { {},  X,   X,   X,   {} },
+                { {},  X,   X,   X,   X  },
+                { X,   X,   X,   X,   X  },
+            }} },
+        },
         {
             .Name = TEXT("Flank_BesideEntrance_RearOccupied"),
             .Pattern = EMovementPattern::Orthogonal,

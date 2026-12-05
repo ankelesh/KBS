@@ -118,6 +118,12 @@ struct KBS_API FUnitGridMetadata
 		return Side == ETeamSide::Defender ? EUnitOrientation::GridTop : EUnitOrientation::GridBottom;
 	}
 
+	// A flank cell faces the opposite flank, any other cell faces the enemy side
+	static EUnitOrientation OrientationForCell(const FTacCoordinates& Cell, ETeamSide Side)
+	{
+		return Cell.IsFlankCell() ? Cell.GetFlankOrientation() : DefaultOrientationForTeam(Side);
+	}
+
 	EUnitOrientation ToAbsoluteOrientation(ETeamRelativeDir Dir) const
 	{
 		// Defender faces GridTop; Attacker faces GridBottom (looking south flips Left<->Right).

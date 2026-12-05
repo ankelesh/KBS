@@ -15,8 +15,10 @@ void UTeamUnitSlot::Setup(int32 InLane, int32 InRank, UTeamGridPanel* InParent)
 
 void UTeamUnitSlot::SetOccupied(const UUnitDefinition* Definition, bool bIsExtension)
 {
-	const FString Label = bIsExtension ? TEXT("(") + Definition->UnitName + TEXT(")") : Definition->UnitName;
-	UnitNameLabel->SetText(FText::FromString(Label));
+	const FText Name = FText::FromString(Definition->UnitName);
+	UnitNameLabel->SetText(bIsExtension
+		? FText::Format(NSLOCTEXT("TeamUnitSlot", "Extension", "({0})"), Name)
+		: Name);
 	SetRestingColor(bIsExtension ? ExtensionColor : OccupiedColor);
 }
 

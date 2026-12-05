@@ -98,7 +98,7 @@ public:
 	ATacBattleGrid* GetGrid() const { return Grid; }
 
 	bool IsCellOccupied(FTacCoordinates Coords) const;
-	// True if placing a multi-cell Unit at Primary would find its extra cell held by another unit.
+	// True if placing a multi-cell Unit at Primary would find its extra cell off the grid or held by another unit.
 	// Flank cells compress units to one cell and are never blocked this way.
 	bool IsExtraCellBlocked(const AUnit* Unit, FTacCoordinates Primary) const;
 	TArray<FTacCoordinates> GetValidPlacementCells(ETacGridLayer Layer) const;

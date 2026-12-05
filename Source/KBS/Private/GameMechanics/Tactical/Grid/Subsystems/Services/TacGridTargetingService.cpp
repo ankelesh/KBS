@@ -420,53 +420,21 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetMultiCellOrthogonal(AUnit* 
                                                                           const FTargetingDescriptor& Desc) const
 {
 	const FUnitGridMetadata& Metadata = Unit->GetGridMetadata();
-	const FTacCoordinates Primary = Metadata.Coords;
-	const FTacCoordinates Extra = Metadata.ExtraCell;
-	const ETacGridLayer UnitLayer = Primary.Layer;
+	const ETacGridLayer UnitLayer = Metadata.Coords.Layer;
 	const ETacGridLayer TargetLayer = ResolveTargetLayer(UnitLayer, Desc.MovementLayer);
 
-	auto IsBlockedByOther = [&](const FTacCoordinates& Cell) -> bool
-	{
-		if (Cell == Primary || Cell == Extra) return false;
-		return DataManager->IsCellOccupied(Cell);
-	};
-
-	TSet<FTacCoordinates> Candidates;
+	TArray<FTacCoordinates> Result;
 	for (const FIntPoint& Offset : FGridConstants::OrthogonalOffsets)
 	{
-		const FTacCoordinates NewPrimary(Primary.Row + Offset.X, Primary.Col + Offset.Y, TargetLayer);
-		const FTacCoordinates NewExtra(Extra.Row + Offset.X, Extra.Col + Offset.Y, TargetLayer);
-
-		if (!NewPrimary.IsValidCell() || !NewExtra.IsValidCell()) continue;
-		if (NewPrimary.IsFlankCell() || NewExtra.IsFlankCell()) continue;
-		if (IsBlockedByOther(NewPrimary) || IsBlockedByOther(NewExtra)) continue;
-
-		if (NewPrimary == Extra || NewExtra == Primary)
-			Candidates.Add(NewPrimary);
-		else
-		{
-			Candidates.Add(NewPrimary);
-			Candidates.Add(NewExtra);
-		}
+		AppendShiftedFootprint(Metadata, Offset, TargetLayer, Result);
 	}
-
-	TArray<FTacCoordinates> Result;
-	Algo::Copy(Candidates, Result);
 	if (TargetLayer == UnitLayer)
 	{
 		AppendFlankCells(Metadata, Result);
 	}
 	else
 	{
-		const FTacCoordinates SamePrimary(Primary.Row, Primary.Col, TargetLayer);
-		const FTacCoordinates SameExtra(Extra.Row, Extra.Col, TargetLayer);
-		if (SamePrimary.IsValidCell() && SameExtra.IsValidCell() &&
-			!SamePrimary.IsFlankCell() && !SameExtra.IsFlankCell() &&
-			!IsBlockedByOther(SamePrimary) && !IsBlockedByOther(SameExtra))
-		{
-			Result.Add(SamePrimary);
-			Result.Add(SameExtra);
-		}
+		AppendShiftedFootprint(Metadata, FIntPoint::ZeroValue, TargetLayer, Result);
 	}
 	return Result;
 }
@@ -486,12 +454,7 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetMultiCellAnyToAny(AUnit* Un
 	{
 		const FTacCoordinates NewExtra(NewPrimary.Row + ExtraOffset.X, NewPrimary.Col + ExtraOffset.Y, TargetLayer);
 		if (!NewExtra.IsValidCell() || NewPrimary.IsFlankCell() || NewExtra.IsFlankCell()) return false;
-		auto IsBlockedByOther = [&](const FTacCoordinates& C) -> bool
-		{
-			if (C == Primary || C == Extra) return false;
-			return DataManager->IsCellOccupied(C);
-		};
-		return !IsBlockedByOther(NewPrimary) && !IsBlockedByOther(NewExtra);
+		return !IsCellHeldByOther(Metadata, NewPrimary) && !IsCellHeldByOther(Metadata, NewExtra);
 	};
 	DataManager->FilterCells(Unit, TargetLayer, Pred, Result);
 	return Result;
@@ -501,16 +464,8 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetMultiCellLinear(AUnit* Unit
                                                                       const FTargetingDescriptor& Desc) const
 {
 	const FUnitGridMetadata& Metadata = Unit->GetGridMetadata();
-	const FTacCoordinates Primary = Metadata.Coords;
-	const FTacCoordinates Extra = Metadata.ExtraCell;
-	const ETacGridLayer UnitLayer = Primary.Layer;
+	const ETacGridLayer UnitLayer = Metadata.Coords.Layer;
 	const ETacGridLayer TargetLayer = ResolveTargetLayer(UnitLayer, Desc.MovementLayer);
-
-	auto IsBlockedByOther = [&](const FTacCoordinates& C) -> bool
-	{
-		if (C == Primary || C == Extra) return false;
-		return DataManager->IsCellOccupied(C);
-	};
 
 	const bool bRowAxis = (Metadata.Orientation == EUnitOrientation::GridTop ||
 	                       Metadata.Orientation == EUnitOrientation::GridBottom);
@@ -518,20 +473,7 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetMultiCellLinear(AUnit* Unit
 	TArray<FTacCoordinates> Result;
 	for (const FIntPoint& Off : bRowAxis ? TArray<FIntPoint>{{-1,0},{1,0}} : TArray<FIntPoint>{{0,-1},{0,1}})
 	{
-		const FTacCoordinates NewPrimary(Primary.Row + Off.X, Primary.Col + Off.Y, TargetLayer);
-		const FTacCoordinates NewExtra(Extra.Row + Off.X, Extra.Col + Off.Y, TargetLayer);
-
-		if (!NewPrimary.IsValidCell() || !NewExtra.IsValidCell()) continue;
-		if (NewPrimary.IsFlankCell() || NewExtra.IsFlankCell()) continue;
-		if (IsBlockedByOther(NewPrimary) || IsBlockedByOther(NewExtra)) continue;
-
-		if (NewPrimary == Extra || NewExtra == Primary)
-			Result.Add(NewPrimary);
-		else
-		{
-			Result.Add(NewPrimary);
-			Result.Add(NewExtra);
-		}
+		AppendShiftedFootprint(Metadata, Off, TargetLayer, Result);
 	}
 	if (TargetLayer == UnitLayer)
 	{
@@ -539,17 +481,35 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetMultiCellLinear(AUnit* Unit
 	}
 	else
 	{
-		const FTacCoordinates SamePrimary(Primary.Row, Primary.Col, TargetLayer);
-		const FTacCoordinates SameExtra(Extra.Row, Extra.Col, TargetLayer);
-		if (SamePrimary.IsValidCell() && SameExtra.IsValidCell() &&
-			!SamePrimary.IsFlankCell() && !SameExtra.IsFlankCell() &&
-			!IsBlockedByOther(SamePrimary) && !IsBlockedByOther(SameExtra))
-		{
-			Result.Add(SamePrimary);
-			Result.Add(SameExtra);
-		}
+		AppendShiftedFootprint(Metadata, FIntPoint::ZeroValue, TargetLayer, Result);
 	}
 	return Result;
+}
+
+bool UTacGridTargetingService::IsCellHeldByOther(const FUnitGridMetadata& Metadata,
+                                                 const FTacCoordinates& Cell) const
+{
+	if (Cell == Metadata.Coords || Cell == Metadata.ExtraCell) return false;
+	return DataManager->IsCellOccupied(Cell);
+}
+
+void UTacGridTargetingService::AppendShiftedFootprint(const FUnitGridMetadata& Metadata, FIntPoint Offset,
+                                                      ETacGridLayer TargetLayer,
+                                                      TArray<FTacCoordinates>& OutCells) const
+{
+	const FTacCoordinates Primary = Metadata.Coords;
+	const FTacCoordinates Extra = Metadata.ExtraCell;
+	const FTacCoordinates NewPrimary(Primary.Row + Offset.X, Primary.Col + Offset.Y, TargetLayer);
+	const FTacCoordinates NewExtra(Extra.Row + Offset.X, Extra.Col + Offset.Y, TargetLayer);
+
+	if (!NewPrimary.IsValidCell() || !NewExtra.IsValidCell()) return;
+	if (NewPrimary.IsFlankCell() || NewExtra.IsFlankCell()) return;
+	if (IsCellHeldByOther(Metadata, NewPrimary) || IsCellHeldByOther(Metadata, NewExtra)) return;
+
+	OutCells.AddUnique(NewPrimary);
+	// A one-cell slide along the unit's own axis offers only the primary: the other cell is the current footprint
+	if (NewPrimary != Extra && NewExtra != Primary)
+		OutCells.AddUnique(NewExtra);
 }
 
 void UTacGridTargetingService::AppendFlankCells(const FUnitGridMetadata& Metadata,

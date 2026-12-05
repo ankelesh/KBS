@@ -42,7 +42,6 @@ void AUnit::BeginPlay()
 
 	if (!UnitDefinition)
 	{
-		//UE_LOG(LogTemp, Warning, TEXT("Unit has no UnitDefinition assigned!"));
 		return;
 	}
 	ActiveVisualDefinition = UnitDefinition->VisualDefinition;
@@ -61,12 +60,8 @@ void AUnit::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
 #if WITH_EDITOR
-	//UE_LOG(LogTemp, Warning, TEXT("AUnit::OnConstruction - Actor: %s, WorldType: %d"),
-	//	*GetName(),
-	//		GetWorld() ? (int32)GetWorld()->WorldType : -1);
 	if (GetWorld() && GetWorld()->WorldType == EWorldType::Editor)
 	{
-		//UE_LOG(LogTemp, Warning, TEXT("AUnit::OnConstruction - Editor world, initializing visuals"));
 		if (UnitDefinition && VisualsComponent)
 		{
 			ActiveVisualDefinition = UnitDefinition->VisualDefinition;
@@ -75,11 +70,6 @@ void AUnit::OnConstruction(const FTransform& Transform)
 			VisualsComponent->InitializeFromDefinition(ActiveVisualDefinition);
 		}
 	}
-	//else
-	//{
-	//	UE_LOG(LogTemp, Warning, TEXT("AUnit::OnConstruction - NOT Editor world (WorldType=%d), skipping visual init"),
-	//		GetWorld() ? (int32)GetWorld()->WorldType : -1);
-	//}
 #endif
 }
 

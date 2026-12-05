@@ -28,10 +28,7 @@ UMovePresentationAction* TacticalLogConverters::ConvertMoveStep(const FTacLogMov
 	}
 	Action->Context.Path.Add(FPresentationMoveSegment(Start, End, Duration, TargetRotation));
 
-	// Same rule as UGridDataManager::PlaceUnit: flank cell faces the opposite flank, any other cell faces the enemy side
-	const EUnitOrientation FinalOrientation = Step.ToCoords.IsFlankCell()
-		? Step.ToCoords.GetFlankOrientation()
-		: FUnitGridMetadata::DefaultOrientationForTeam(Unit->GetTeamSide());
+	const EUnitOrientation FinalOrientation = FUnitGridMetadata::OrientationForCell(Step.ToCoords, Unit->GetTeamSide());
 	Action->Context.FinalRotation = UUnitVisualsComponent::OrientationToRotation(FinalOrientation);
 	return Action;
 }
