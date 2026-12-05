@@ -10,6 +10,7 @@
 #include "TacGridTargetingService.generated.h"
 
 class AUnit;
+struct FUnitGridMetadata;
 class UGridDataManager;
 class UCombatDescriptor;
 enum class ETeamSide : uint8;
@@ -65,11 +66,14 @@ private:
 	TArray<FTacCoordinates> GetMultiCellOrthogonal (AUnit* Unit, const FTargetingDescriptor& Desc) const;
 	TArray<FTacCoordinates> GetMultiCellAnyToAny   (AUnit* Unit, const FTargetingDescriptor& Desc) const;
 	TArray<FTacCoordinates> GetMultiCellLinear     (AUnit* Unit, const FTargetingDescriptor& Desc) const;
+	// Adds the free flank cells a ground flank move can reach from the unit's cell. Beside a free entrance the rear
+	// is reachable too: stopping in the entrance first would only waste a move.
+	void AppendFlankCells(const FUnitGridMetadata& Metadata, TArray<FTacCoordinates>& OutCells) const;
 	TArray<FTacCoordinates> GetCellsInArea(AUnit* Unit, FTacCoordinates CenterCell,
 	                                       const FTargetingDescriptor& Desc, const FAreaShape& AreaShape) const;
 	bool CheckUnitAndData(AUnit* Unit) const;
-	bool TestCell(AUnit* SourceUnit, FTacCoordinates Cell, QueryPredicates::FCellFilterPredicate Predicate) const;
-	bool TestCell(FTacCoordinates Cell, QueryPredicates::FCorpseFilterPredicate Predicate) const;
+	bool TestCell(AUnit* SourceUnit, FTacCoordinates Cell, QueryPredicates::FCellFilterRef Predicate) const;
+	bool TestCell(FTacCoordinates Cell, QueryPredicates::FCorpseFilterRef Predicate) const;
 	FResolvedTargets BuildTargetsFromCells(FTacCoordinates ClickedCell, const TArray<FTacCoordinates>& QueriedCells) const;
 	FResolvedTargets BuildTargetFromCell(FTacCoordinates ClickedCell, bool bHasPassedFilter) const;
 };

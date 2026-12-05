@@ -5,7 +5,6 @@
 
 class UUnitDefinition;
 class UTextBlock;
-class UImage;
 
 UCLASS(Blueprintable)
 class KBS_API UUnitRosterSlot : public UUserWidget

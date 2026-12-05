@@ -1,6 +1,9 @@
 #include "UI/Tactical/HUD/TacticalHUD.h"
 #include "UI/Tactical/HUD/Popups/UnitDetailsPopup.h"
 #include "UI/Tactical/HUD/Popups/UnitSpellbookPopup.h"
+#include "UI/Tactical/HUD/Popups/BattleResultPopup.h"
+#include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
+#include "KbsGameInstance.h"
 #include "UI/Tactical/HUD/Panels/TurnQueuePanel.h"
 #include "UI/Tactical/HUD/Panels/AbilityPanel.h"
 #include "UI/Tactical/HUD/Panels/CurrentUnitPanel.h"
@@ -12,6 +15,12 @@
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 #include "Components/Overlay.h"
 #include "Components/CanvasPanel.h"
+
+namespace
+{
+	// Above the HUD itself.
+	constexpr int32 BattleResultZOrder = 10;
+}
 
 void UTacticalHUD::NativeConstruct()
 {
@@ -28,6 +37,37 @@ void UTacticalHUD::NativeConstruct()
 	SpellbookPopup->OnCloseRequired.AddDynamic(this, &UTacticalHUD::OnSpellbookPopupCloseRequested);
 	SpellbookPopup->OnAbilitySelected.AddDynamic(this, &UTacticalHUD::HandleSpellbookAbilitySelected);
 	SpellbookPopup->SetVisibility(ESlateVisibility::Collapsed);
+
+	TurnSubsystem->OnBattleEnd.AddUniqueDynamic(this, &UTacticalHUD::HandleBattleEnd);
+	if (TurnSubsystem->IsBattleOver())
+	{
+		HandleBattleEnd(GetWorld()->GetSubsystem<UTacGridSubsystem>()->GetWinnerTeam());
+	}
+}
+
+void UTacticalHUD::NativeDestruct()
+{
+	TurnSubsystem->OnBattleEnd.RemoveDynamic(this, &UTacticalHUD::HandleBattleEnd);
+	Super::NativeDestruct();
+}
+
+void UTacticalHUD::HandleBattleEnd(UBattleTeam* WinnerTeam)
+{
+	// Only picker-started battles have somewhere to return to
+	if (!GetGameInstance<UKbsGameInstance>()->HasPendingBattle())
+	{
+		return;
+	}
+
+	// An open popup would hand input back to the game when closed.
+	HideUnitDetailsPopup();
+	HideSpellbookPopup();
+
+	checkf(BattleResultPopupClass, TEXT("BattleResultPopupClass is not set in HUD Blueprint"));
+	UBattleResultPopup* Popup = CreateWidget<UBattleResultPopup>(GetOwningPlayer(), BattleResultPopupClass);
+	Popup->AddToViewport(BattleResultZOrder);
+	Popup->Setup(WinnerTeam, GetWorld()->GetSubsystem<UTacGridSubsystem>()->GetPlayerTeam());
+	ShowPopup(Popup);
 }
 
 void UTacticalHUD::ShowUnitDetailsPopup(AUnit* Unit)
@@ -68,8 +108,7 @@ void UTacticalHUD::OnSpellbookPopupCloseRequested()
 
 void UTacticalHUD::HandleSpellbookAbilitySelected(UUnitAbility* Ability)
 {
-	AbilityPanel->SelectAbility(Ability);
-	TurnSubsystem->AbilityClicked(Ability);
+	// AbilityPanel listens to the same popup and forwards the selection to the turn subsystem.
 	OnSpellbookAbilitySelected.Broadcast(Ability);
 }
 

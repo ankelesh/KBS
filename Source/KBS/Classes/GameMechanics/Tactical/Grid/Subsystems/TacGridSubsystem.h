@@ -37,6 +37,7 @@ public:
 	TArray<AUnit*> GetAllAliveUnits();     // on-field + off-field alive
 	TArray<AUnit*> GetAllUnits();          // everything
 	TArray<AUnit*> GetDeadUnits();
+	bool IsCorpse(const AUnit* Unit) const;
 	UBattleTeam* GetAttackerTeam();
 	UBattleTeam* GetDefenderTeam();
 	UBattleTeam* GetPlayerTeam();

@@ -25,11 +25,13 @@ Never edit .uasset/.umap as files (use the editor asset tooling below)
 - After editing, check Rider inspections/problems for touched files.
 - Builds: only via Rider MCP, Development Editor, incremental. Never call UBT/Build.bat from shell.
 - Report errors only; summarize warnings as a count unless asked.
-- If UE editor is running (Live Coding), don't build — ask me.
+- If UE editor is running (Live Coding), don't build. Once I approve closing it per session: save dirty assets, `QUIT_EDITOR` via `ue_execute_python`, wait for the process to exit, build, check "Result:" in the UBT log.
+- `unreal-mcp` (VibeUE plugin) is also available: `capture_image` for visual checks (PIE HUD), `unreal.WidgetService` for UMG edits, `ue_play` for PIE.
 
 ## Asset tooling (editor MCP)
 - Assets are read/edited only via the running editor: `ue_execute_python` + scripts in ./MCPTools/ (use the `ue-asset-tools` skill). Editor-API edits are allowed when the task needs them.
 - Writes: /Game/_KBS/ only, never /Game/Fab/. Dry-run first, then apply. Existing assets need `allow_existing`.
+- The /Game/_KBS/-only rule also applies to VibeUE/`WidgetService` edits (they have no dry-run or path guard: read first, report changes).
 - The Rider MCP build tool can report "failed without diagnostics" on successful builds; the real result is in %LOCALAPPDATA%\UnrealBuildTool\Log.txt ("Result:").
 - New module/UCLASS changes need an editor restart; no builds while the editor runs.
 

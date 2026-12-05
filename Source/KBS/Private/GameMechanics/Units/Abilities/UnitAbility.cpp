@@ -56,6 +56,11 @@ FTargetingDescriptor UUnitAbility::GetTargeting() const
 	return FTargetingDescriptor::FromReach(Config->Targeting);
 }
 
+bool UUnitAbility::IsSelfCast() const
+{
+	return GetTargeting().Strategy == ETargetingStrategy::Self;
+}
+
 bool UUnitAbility::IsPassive() const
 {
 	if (Config)

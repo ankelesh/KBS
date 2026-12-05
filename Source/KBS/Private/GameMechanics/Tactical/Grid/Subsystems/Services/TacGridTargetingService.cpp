@@ -25,6 +25,22 @@ void UTacGridTargetingService::Initialize(UGridDataManager* InDataManager)
 	checkf(DataManager, TEXT("TacGridTargetingService: DataManager must be valid after Initialize"));
 }
 
+namespace
+{
+	ETacGridLayer ResolveTargetLayer(ETacGridLayer UnitLayer, EMovementLayer MovementLayer)
+	{
+		switch (MovementLayer)
+		{
+		case EMovementLayer::CrossLayer:
+			return UnitLayer == ETacGridLayer::Ground ? ETacGridLayer::Air : ETacGridLayer::Ground;
+		case EMovementLayer::Air:
+			return ETacGridLayer::Air;
+		default:
+			return ETacGridLayer::Ground;
+		}
+	}
+}
+
 // === Public interface ===
 
 TArray<FTacCoordinates> UTacGridTargetingService::GetValidTargetCells(AUnit* Unit, FTargetingDescriptor Desc) const
@@ -209,23 +225,6 @@ bool UTacGridTargetingService::HasAnyValidTargets(AUnit* Source, FTargetingDescr
 		                              Desc.bAllowFlank ? EmptyCellPredicate : EmptyNotFlankPredicate);
 	case ETargetFastCheck::Corpse:
 		return DataManager->TestCorpseCells(Source, CorpseAffiliationPredicateFactory(Source, Desc));
-	case ETargetFastCheck::Movement:
-		{
-			ETacGridLayer QueryLayer;
-			if (Desc.MovementLayer == EMovementLayer::CrossLayer)
-				QueryLayer = (Metadata.Coords.Layer == ETacGridLayer::Ground) ? ETacGridLayer::Air : ETacGridLayer::Ground;
-			else if (Desc.MovementLayer == EMovementLayer::Air)
-				QueryLayer = ETacGridLayer::Air;
-			else
-				QueryLayer = ETacGridLayer::Ground;
-
-			if (QueryLayer == ETacGridLayer::Air && Desc.MovementPattern == EMovementPattern::AnyToAny)
-				return DataManager->TestCells(Source, ETacGridLayer::Air, AirMovePredicate);
-			if (QueryLayer == ETacGridLayer::Ground && !Metadata.IsMultiCell() &&
-				Desc.MovementPattern == EMovementPattern::Orthogonal)
-				return DataManager->TestCells(Source, ETacGridLayer::Ground, MovePredicateFactory(false));
-		}
-		break;
 	default:
 		break;
 	}
@@ -319,7 +318,10 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetValidMovementCells(AUnit* U
 	const FUnitGridMetadata& Metadata = Unit->GetGridMetadata();
 	if (Metadata.IsMultiCell() && Metadata.HasExtraCell())
 		return GetMultiCellMoveCells(Unit, Desc);
-	return GetSingleCellMoveCells(Unit, Desc);
+	TArray<FTacCoordinates> Cells = GetSingleCellMoveCells(Unit, Desc);
+	// A multi-cell unit currently collapsed to one cell (flank) must still fit where it unfolds
+	Cells.RemoveAll([&](const FTacCoordinates& Cell) { return DataManager->IsExtraCellBlocked(Unit, Cell); });
+	return Cells;
 }
 
 TArray<FTacCoordinates> UTacGridTargetingService::GetSingleCellMoveCells(AUnit* Unit,
@@ -351,22 +353,13 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetSingleCellOrthogonal(AUnit*
 {
 	const FUnitGridMetadata& Metadata = Unit->GetGridMetadata();
 	const ETacGridLayer UnitLayer = Metadata.Coords.Layer;
-	const ETacGridLayer TargetLayer = (Desc.MovementLayer == EMovementLayer::CrossLayer)
-		? (UnitLayer == ETacGridLayer::Ground ? ETacGridLayer::Air : ETacGridLayer::Ground)
-		: (Desc.MovementLayer == EMovementLayer::Air ? ETacGridLayer::Air : ETacGridLayer::Ground);
-	auto Pred = (TargetLayer == ETacGridLayer::Air) ? AirMovePredicate : MovePredicateFactory(false);
-
+	const ETacGridLayer TargetLayer = ResolveTargetLayer(UnitLayer, Desc.MovementLayer);
 	TArray<FTacCoordinates> Result;
 	if (TargetLayer == UnitLayer)
 	{
 		Result = KbsAlgo::CollectAdjacentCellsIf<TArray>(
-			Unit, DataManager, Pred, false, KbsAlgo::EAdjacencyMode::OrthogonalOnly);
-		if (FTacCoordinates FlankCoord = FFlankCellDefinitions::GetAvailableFlankCell(Metadata.Coords, Metadata.Team);
-			FlankCoord.IsValidCell())
-		{
-			if (!DataManager->IsCellOccupied(FlankCoord))
-				Result.Add(FlankCoord);
-		}
+			Unit, DataManager, MovePredicate, false, KbsAlgo::EAdjacencyMode::OrthogonalOnly);
+		AppendFlankCells(Metadata, Result);
 	}
 	else
 	{
@@ -374,11 +367,11 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetSingleCellOrthogonal(AUnit*
 		{
 			FTacCoordinates Candidate(Metadata.Coords.Row + Off.X, Metadata.Coords.Col + Off.Y, TargetLayer);
 			if (!Candidate.IsValidCell()) continue;
-			if (Pred(Unit, DataManager->GetUnit(Candidate), Candidate))
+			if (MovePredicate(Unit, DataManager->GetUnit(Candidate), Candidate))
 				Result.Add(Candidate);
 		}
 		FTacCoordinates SamePos(Metadata.Coords.Row, Metadata.Coords.Col, TargetLayer);
-		if (SamePos.IsValidCell() && Pred(Unit, DataManager->GetUnit(SamePos), SamePos))
+		if (SamePos.IsValidCell() && MovePredicate(Unit, DataManager->GetUnit(SamePos), SamePos))
 			Result.Add(SamePos);
 	}
 	return Result;
@@ -388,12 +381,9 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetSingleCellAnyToAny(AUnit* U
                                                                           const FTargetingDescriptor& Desc) const
 {
 	const ETacGridLayer UnitLayer = Unit->GetGridMetadata().Coords.Layer;
-	const ETacGridLayer TargetLayer = (Desc.MovementLayer == EMovementLayer::CrossLayer)
-		? (UnitLayer == ETacGridLayer::Ground ? ETacGridLayer::Air : ETacGridLayer::Ground)
-		: (Desc.MovementLayer == EMovementLayer::Air ? ETacGridLayer::Air : ETacGridLayer::Ground);
-	auto Pred = (TargetLayer == ETacGridLayer::Air) ? AirMovePredicate : MovePredicateFactory(false);
+	const ETacGridLayer TargetLayer = ResolveTargetLayer(UnitLayer, Desc.MovementLayer);
 	TArray<FTacCoordinates> Result;
-	DataManager->FilterCells(Unit, TargetLayer, Pred, Result);
+	DataManager->FilterCells(Unit, TargetLayer, MovePredicate, Result);
 	return Result;
 }
 
@@ -402,11 +392,7 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetSingleCellLinear(AUnit* Uni
 {
 	const FUnitGridMetadata& Metadata = Unit->GetGridMetadata();
 	const ETacGridLayer UnitLayer = Metadata.Coords.Layer;
-	const ETacGridLayer TargetLayer = (Desc.MovementLayer == EMovementLayer::CrossLayer)
-		? (UnitLayer == ETacGridLayer::Ground ? ETacGridLayer::Air : ETacGridLayer::Ground)
-		: (Desc.MovementLayer == EMovementLayer::Air ? ETacGridLayer::Air : ETacGridLayer::Ground);
-	auto Pred = (TargetLayer == ETacGridLayer::Air) ? AirMovePredicate : MovePredicateFactory(false);
-
+	const ETacGridLayer TargetLayer = ResolveTargetLayer(UnitLayer, Desc.MovementLayer);
 	TArray<FTacCoordinates> Result;
 	const bool bRowAxis = (Metadata.Orientation == EUnitOrientation::GridTop ||
 	                       Metadata.Orientation == EUnitOrientation::GridBottom);
@@ -414,19 +400,17 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetSingleCellLinear(AUnit* Uni
 	{
 		FTacCoordinates Candidate(Metadata.Coords.Row + Off.X, Metadata.Coords.Col + Off.Y, TargetLayer);
 		if (!Candidate.IsValidCell()) continue;
-		if (Pred(Unit, DataManager->GetUnit(Candidate), Candidate))
+		if (MovePredicate(Unit, DataManager->GetUnit(Candidate), Candidate))
 			Result.Add(Candidate);
 	}
 	if (TargetLayer == UnitLayer)
 	{
-		if (FTacCoordinates FlankCoord = FFlankCellDefinitions::GetAvailableFlankCell(Metadata.Coords, Metadata.Team);
-			FlankCoord.IsValidCell() && !DataManager->IsCellOccupied(FlankCoord))
-			Result.Add(FlankCoord);
+		AppendFlankCells(Metadata, Result);
 	}
 	else
 	{
 		FTacCoordinates SamePos(Metadata.Coords.Row, Metadata.Coords.Col, TargetLayer);
-		if (SamePos.IsValidCell() && Pred(Unit, DataManager->GetUnit(SamePos), SamePos))
+		if (SamePos.IsValidCell() && MovePredicate(Unit, DataManager->GetUnit(SamePos), SamePos))
 			Result.Add(SamePos);
 	}
 	return Result;
@@ -439,9 +423,7 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetMultiCellOrthogonal(AUnit* 
 	const FTacCoordinates Primary = Metadata.Coords;
 	const FTacCoordinates Extra = Metadata.ExtraCell;
 	const ETacGridLayer UnitLayer = Primary.Layer;
-	const ETacGridLayer TargetLayer = (Desc.MovementLayer == EMovementLayer::CrossLayer)
-		? (UnitLayer == ETacGridLayer::Ground ? ETacGridLayer::Air : ETacGridLayer::Ground)
-		: (Desc.MovementLayer == EMovementLayer::Air ? ETacGridLayer::Air : ETacGridLayer::Ground);
+	const ETacGridLayer TargetLayer = ResolveTargetLayer(UnitLayer, Desc.MovementLayer);
 
 	auto IsBlockedByOther = [&](const FTacCoordinates& Cell) -> bool
 	{
@@ -472,9 +454,7 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetMultiCellOrthogonal(AUnit* 
 	Algo::Copy(Candidates, Result);
 	if (TargetLayer == UnitLayer)
 	{
-		if (FTacCoordinates FlankCoord = FFlankCellDefinitions::GetAvailableFlankCell(Primary, Metadata.Team);
-			FlankCoord.IsValidCell() && !DataManager->IsCellOccupied(FlankCoord))
-			Result.Add(FlankCoord);
+		AppendFlankCells(Metadata, Result);
 	}
 	else
 	{
@@ -498,13 +478,11 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetMultiCellAnyToAny(AUnit* Un
 	const FTacCoordinates Primary = Metadata.Coords;
 	const FTacCoordinates Extra = Metadata.ExtraCell;
 	const ETacGridLayer UnitLayer = Primary.Layer;
-	const ETacGridLayer TargetLayer = (Desc.MovementLayer == EMovementLayer::CrossLayer)
-		? (UnitLayer == ETacGridLayer::Ground ? ETacGridLayer::Air : ETacGridLayer::Ground)
-		: (Desc.MovementLayer == EMovementLayer::Air ? ETacGridLayer::Air : ETacGridLayer::Ground);
+	const ETacGridLayer TargetLayer = ResolveTargetLayer(UnitLayer, Desc.MovementLayer);
 	const FIntPoint ExtraOffset(Extra.Row - Primary.Row, Extra.Col - Primary.Col);
 
 	TArray<FTacCoordinates> Result;
-	QueryPredicates::FCellFilterPredicate Pred = [&](const AUnit* /*Source*/, const AUnit* /*Target*/, const FTacCoordinates& NewPrimary) -> bool
+	const auto Pred = [&](const AUnit* /*Source*/, const AUnit* /*Target*/, const FTacCoordinates& NewPrimary) -> bool
 	{
 		const FTacCoordinates NewExtra(NewPrimary.Row + ExtraOffset.X, NewPrimary.Col + ExtraOffset.Y, TargetLayer);
 		if (!NewExtra.IsValidCell() || NewPrimary.IsFlankCell() || NewExtra.IsFlankCell()) return false;
@@ -526,9 +504,7 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetMultiCellLinear(AUnit* Unit
 	const FTacCoordinates Primary = Metadata.Coords;
 	const FTacCoordinates Extra = Metadata.ExtraCell;
 	const ETacGridLayer UnitLayer = Primary.Layer;
-	const ETacGridLayer TargetLayer = (Desc.MovementLayer == EMovementLayer::CrossLayer)
-		? (UnitLayer == ETacGridLayer::Ground ? ETacGridLayer::Air : ETacGridLayer::Ground)
-		: (Desc.MovementLayer == EMovementLayer::Air ? ETacGridLayer::Air : ETacGridLayer::Ground);
+	const ETacGridLayer TargetLayer = ResolveTargetLayer(UnitLayer, Desc.MovementLayer);
 
 	auto IsBlockedByOther = [&](const FTacCoordinates& C) -> bool
 	{
@@ -559,9 +535,7 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetMultiCellLinear(AUnit* Unit
 	}
 	if (TargetLayer == UnitLayer)
 	{
-		if (FTacCoordinates FlankCoord = FFlankCellDefinitions::GetAvailableFlankCell(Primary, Metadata.Team);
-			FlankCoord.IsValidCell() && !DataManager->IsCellOccupied(FlankCoord))
-			Result.Add(FlankCoord);
+		AppendFlankCells(Metadata, Result);
 	}
 	else
 	{
@@ -576,6 +550,23 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetMultiCellLinear(AUnit* Unit
 		}
 	}
 	return Result;
+}
+
+void UTacGridTargetingService::AppendFlankCells(const FUnitGridMetadata& Metadata,
+                                                TArray<FTacCoordinates>& OutCells) const
+{
+	const FTacCoordinates Flank = FFlankCellDefinitions::GetAvailableFlankCell(Metadata.Coords, Metadata.Team);
+	if (!Flank.IsValidCell() || DataManager->IsCellOccupied(Flank))
+		return;
+	OutCells.AddUnique(Flank);
+
+	const bool bBesideEntrance = !Metadata.Coords.IsFlankCell() && Metadata.Coords.Row == Flank.Row
+		&& FFlankCellDefinitions::IsEntranceCell(Flank);
+	if (!bBesideEntrance)
+		return;
+	const FTacCoordinates Rear = FFlankCellDefinitions::GetAvailableFlankCell(Flank, Metadata.Team);
+	if (Rear.IsValidCell() && !DataManager->IsCellOccupied(Rear))
+		OutCells.AddUnique(Rear);
 }
 
 bool UTacGridTargetingService::TestMovementCell(AUnit* Unit, FTacCoordinates Cell,
@@ -593,13 +584,13 @@ bool UTacGridTargetingService::CheckUnitAndData(AUnit* Unit) const
 }
 
 bool UTacGridTargetingService::TestCell(AUnit* SourceUnit, FTacCoordinates Cell,
-                                        QueryPredicates::FCellFilterPredicate Predicate) const
+                                        QueryPredicates::FCellFilterRef Predicate) const
 {
 	AUnit* ClickedUnit = DataManager->GetUnit(Cell);
 	return Predicate(SourceUnit, ClickedUnit, Cell);
 }
 
-bool UTacGridTargetingService::TestCell(FTacCoordinates Cell, QueryPredicates::FCorpseFilterPredicate Predicate) const
+bool UTacGridTargetingService::TestCell(FTacCoordinates Cell, QueryPredicates::FCorpseFilterRef Predicate) const
 {
 	return Predicate(Cell, DataManager->IsCellOccupied(Cell), DataManager->GetTopCorpse(Cell),
 	                 DataManager->CorpsesNum(Cell));

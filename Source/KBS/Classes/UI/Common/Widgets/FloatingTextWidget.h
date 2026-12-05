@@ -15,6 +15,7 @@ class KBS_API UFloatingTextWidget : public UUserWidget
 public:
 	void SetupText(const FText& Text, const FLinearColor& Color);
 	void SetFadeColor(const FLinearColor& Color);
+	FVector2D GetTextDesiredSize() const;
 
 protected:
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))

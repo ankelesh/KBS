@@ -2,6 +2,8 @@
 #include "GameMechanics/Tactical/Grid/Subsystems/Logs/TacLogAbilitySteps.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
 #include "GameMechanics/Units/Unit.h"
+#include "GameMechanics/Units/UnitGridMetadata.h"
+#include "GameMechanics/Units/Components/UnitVisualsComponent.h"
 #include "Presentation/Tactical/Actions/TacticalMovePresentationAction.h"
 #include "GameplayTypes/TacticalMovementConstants.h"
 
@@ -13,14 +15,23 @@ UMovePresentationAction* TacticalLogConverters::ConvertMoveStep(const FTacLogMov
 
 	const FVector Start = Context.GridSubsystem->GetCellWorldLocation(Step.FromCoords);
 	const FVector End = Context.GridSubsystem->GetCellWorldLocation(Step.ToCoords);
-	const float Duration = FVector::Dist(Start, End) / Unit->GetMovementSpeed();
+	// Zero duration snaps to the destination on the first tick (teleport)
+	const float Duration = Step.bIsAnimated ? FVector::Dist(Start, End) / Unit->GetMovementSpeed() : 0.f;
 	FRotator TargetRotation = (End - Start).Rotation();
 	TargetRotation.Yaw += FTacMovementConstants::ModelForwardOffset;
 
-	// TODO: respect Step.bIsAnimated (snap vs animate) once decided how that maps to TransitionPolicy/PlaybackMode.
-
 	UMovePresentationAction* Action = NewObject<UTacticalMovePresentationAction>();
 	Action->Context.Actor = Unit;
+	if (Step.bConcurrentWithNext)
+	{
+		Action->Context.TransitionPolicy = EPresentationTransitionPolicy::KeepForSequence;
+	}
 	Action->Context.Path.Add(FPresentationMoveSegment(Start, End, Duration, TargetRotation));
+
+	// Same rule as UGridDataManager::PlaceUnit: flank cell faces the opposite flank, any other cell faces the enemy side
+	const EUnitOrientation FinalOrientation = Step.ToCoords.IsFlankCell()
+		? Step.ToCoords.GetFlankOrientation()
+		: FUnitGridMetadata::DefaultOrientationForTeam(Unit->GetTeamSide());
+	Action->Context.FinalRotation = UUnitVisualsComponent::OrientationToRotation(FinalOrientation);
 	return Action;
 }

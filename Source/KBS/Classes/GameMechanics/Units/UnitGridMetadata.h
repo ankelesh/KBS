@@ -63,11 +63,11 @@ struct KBS_API FUnitGridMetadata
 
 	// For 2-cell units: if Where has a non-zero lateral component (relative to orientation),
 	// resolves to the adjacent cell in that direction from primary. Otherwise returns Where.
-	// 2-cells collapse to 1-cell in flanks
+	// 2-cells collapse to 1-cell in flanks, so moves into or out of a flank are never resolved
 	// For 1-cell units: returns Where unchanged.
 	FTacCoordinates ResolveMovementTarget(FTacCoordinates Where) const
 	{
-		if (!IsMultiCell() || Where.IsFlankCell())
+		if (!IsMultiCell() || Coords.IsFlankCell() || Where.IsFlankCell())
 			return Where;
 		// Lateral axis: col for vertical orientations (GridTop/Bottom), row for horizontal (GridLeft/Right)
 		const bool bLateralIsCol = (Orientation == EUnitOrientation::GridTop || Orientation == EUnitOrientation::GridBottom);

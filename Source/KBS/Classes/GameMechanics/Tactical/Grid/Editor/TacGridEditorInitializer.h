@@ -35,12 +35,8 @@ public:
 	UTacGridEditorInitializer();
 
 	void SpawnAndPlaceUnits();
-	void SetupUnitEventBindings();
 
 private:
-	void SetupUnitsInLayer(ETacGridLayer Layer);
-	void BindUnitEvents(AUnit* Unit, int32 Row, int32 Col, ETacGridLayer Layer);
-
 	ATacBattleGrid* GetGrid() const;
 };
 

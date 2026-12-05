@@ -81,7 +81,7 @@ void UGridDataManager::Initialize(ATacBattleGrid* InGrid)
 }
 
 // Primary FTacCoordinates-based implementation
-bool UGridDataManager::PlaceUnit(AUnit* Unit, FTacCoordinates Coords)
+bool UGridDataManager::PlaceUnit(AUnit* Unit, FTacCoordinates Coords, bool bApplyVisuals)
 {
 	if (!Unit || !Coords.IsValidCell())
 	{
@@ -99,7 +99,10 @@ bool UGridDataManager::PlaceUnit(AUnit* Unit, FTacCoordinates Coords)
 	}
 
 	LayerArray[Coords.Row].Cells[Coords.Col] = Unit;
-	Unit->SetActorLocation(Coords.ToWorldLocation(GridWorldLocation, Grid->GetCellSize(), Grid->GetAirLayerHeight()));
+	if (bApplyVisuals)
+	{
+		Unit->SetActorLocation(Coords.ToWorldLocation(GridWorldLocation, Grid->GetCellSize(), Grid->GetAirLayerHeight()));
+	}
 
 	const int32 UnitSize = Unit->GetUnitDefinition()->UnitSize;
 	const bool bOnFlank = Coords.IsFlankCell();
@@ -126,7 +129,10 @@ bool UGridDataManager::PlaceUnit(AUnit* Unit, FTacCoordinates Coords)
 	Unit->GridMetadata = FUnitGridMetadata(Coords, Unit->GetTeamSide(), true, bOnFlank,
 		Orientation, ExtraCell, UnitSize);
 	Unit->GetVisualsComponent()->SetCellSize(Grid->GetCellSize());
-	Unit->NotifyOrientationChanged();
+	if (bApplyVisuals)
+	{
+		Unit->NotifyOrientationChanged();
+	}
 	UE_LOG(LogTacGrid, Log, TEXT("PlaceUnit: %s -> [%d,%d]"), *Unit->GetLogName(), Coords.Row, Coords.Col);
 	return true;
 }
@@ -243,15 +249,15 @@ void UGridDataManager::SetUnitOnFlank(AUnit* Unit, bool bOnFlank)
 }
 FVector UGridDataManager::GetCellWorldLocation(FTacCoordinates Coords) const
 {
-	if (!Grid || !Grid->Config)
+	if (!Grid)
 	{
 		return FVector::ZeroVector;
 	}
-	return FTacCoordinates::CellToWorldLocation(Coords.Row, Coords.Col, Coords.Layer, GridWorldLocation, Grid->Config->CellSize, Grid->Config->AirLayerHeight);
+	return FTacCoordinates::CellToWorldLocation(Coords.Row, Coords.Col, Coords.Layer, GridWorldLocation, Grid->GetCellSize(), Grid->GetAirLayerHeight());
 }
 FVector UGridDataManager::GetCellCenterWorldLocation(FTacCoordinates Coords) const
 {
-	return GetCellWorldLocation(Coords) + FVector(0.f, 0.f, Grid->Config->CellSize * 0.5f);
+	return GetCellWorldLocation(Coords) + FVector(0.f, 0.f, Grid->GetCellSize() * 0.5f);
 }
 UBattleTeam* UGridDataManager::GetTeamBySide(ETeamSide Side) const
 {
@@ -261,6 +267,18 @@ UBattleTeam* UGridDataManager::GetTeamBySide(ETeamSide Side) const
 bool UGridDataManager::IsCellOccupied(FTacCoordinates Coords) const
 {
 	return GetUnit(Coords) != nullptr;
+}
+bool UGridDataManager::IsExtraCellBlocked(const AUnit* Unit, FTacCoordinates Primary) const
+{
+	if (!Unit->GetGridMetadata().IsMultiCell() || Primary.IsFlankCell())
+	{
+		return false;
+	}
+	// Same orientation PlaceUnit assigns off-flank; the unit's current one may be a flank orientation
+	const FTacCoordinates Extra = GetExtraCellCoords(
+		Primary, FUnitGridMetadata::DefaultOrientationForTeam(Unit->GetTeamSide()));
+	const AUnit* Occupant = GetUnit(Extra);
+	return Occupant && Occupant != Unit;
 }
 void UGridDataManager::PushCorpse(AUnit* Unit, FTacCoordinates Coords)
 {
@@ -307,13 +325,13 @@ int32 UGridDataManager::CorpsesNum(FTacCoordinates Coords) const
 {
 	if (!Coords.IsValidCell())
 	{
-		return false;
+		return 0;
 	}
 	if (Coords.Row >= GroundLayer.Num() || Coords.Col >= GroundLayer[Coords.Row].CorpseStacks.Num())
 	{
-		return false;
+		return 0;
 	}
-	return !GroundLayer[Coords.Row].CorpseStacks[Coords.Col].Num();
+	return GroundLayer[Coords.Row].CorpseStacks[Coords.Col].Num();
 }
 const TArray<TObjectPtr<AUnit>>& UGridDataManager::GetCorpseStack(FTacCoordinates Coords) const
 {
@@ -351,7 +369,7 @@ TArray<AUnit*> UGridDataManager::GetUnitsInCells(const TArray<FTacCoordinates>& 
 	return Result;
 }
 
-void UGridDataManager::FilterCells(AUnit* SourceUnit, ETacGridLayer Layer, QueryPredicates::FCellFilterPredicate Predicate, TArray<FTacCoordinates>& OutCells) const
+void UGridDataManager::FilterCells(AUnit* SourceUnit, ETacGridLayer Layer, QueryPredicates::FCellFilterRef Predicate, TArray<FTacCoordinates>& OutCells) const
 {
 	for (int32 Row = 0; Row < FGridConstants::GridSize; ++Row)
 	{
@@ -369,7 +387,7 @@ void UGridDataManager::FilterCells(AUnit* SourceUnit, ETacGridLayer Layer, Query
 }
 
 bool UGridDataManager::TestCells(AUnit* SourceUnit, ETacGridLayer Layer,
-	QueryPredicates::FCellFilterPredicate Predicate) const
+	QueryPredicates::FCellFilterRef Predicate) const
 {
 	for (int32 Row = 0; Row < FGridConstants::GridSize; ++Row)
 	{
@@ -387,7 +405,7 @@ bool UGridDataManager::TestCells(AUnit* SourceUnit, ETacGridLayer Layer,
 	return false;
 }
 
-bool UGridDataManager::TestCorpseCells(AUnit* SourceUnit, QueryPredicates::FCorpseFilterPredicate Predicate) const
+bool UGridDataManager::TestCorpseCells(AUnit* SourceUnit, QueryPredicates::FCorpseFilterRef Predicate) const
 {
 	for (int32 Row = 0; Row < FGridConstants::GridSize; ++Row)
 	{
@@ -405,7 +423,7 @@ bool UGridDataManager::TestCorpseCells(AUnit* SourceUnit, QueryPredicates::FCorp
 	return false;
 }
 
-void UGridDataManager::FilterCorpseCells(AUnit* SourceUnit, QueryPredicates::FCorpseFilterPredicate Predicate,
+void UGridDataManager::FilterCorpseCells(AUnit* SourceUnit, QueryPredicates::FCorpseFilterRef Predicate,
                                          TArray<FTacCoordinates>& OutCells) const
 {
 	for (int32 Row = 0; Row < FGridConstants::GridSize; ++Row)

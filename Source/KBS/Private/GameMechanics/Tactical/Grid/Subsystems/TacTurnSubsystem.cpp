@@ -143,7 +143,8 @@ void UTacTurnSubsystem::AttemptTransition()
 
 void UTacTurnSubsystem::AttemptTransition(int32 Depth)
 {
-	if (bAwaitingPresentation)
+	// The end state is final: re-entering it would broadcast the battle end again.
+	if (bAwaitingPresentation || CurrentStateEnum == ETurnState::EBattleEndState)
 	{
 		return;
 	}
@@ -190,15 +191,6 @@ void UTacTurnSubsystem::AttemptTransition(int32 Depth)
 	AttemptTransition(Depth + 1);
 }
 
-void UTacTurnSubsystem::UnitClicked(AUnit* Unit)
-{
-	check(CurrentState);
-	RecordEvent(TEXT("UnitClicked"));
-	PendingTrigger = TEXT("UnitClicked");
-	CurrentState->UnitClicked(Unit);
-	AttemptTransition();
-}
-
 void UTacTurnSubsystem::CellClicked(FTacCoordinates Cell)
 {
 	check(CurrentState);
@@ -219,8 +211,13 @@ void UTacTurnSubsystem::AbilityClicked(UUnitAbility* Ability)
 
 void UTacTurnSubsystem::OnPresentationComplete()
 {
-	check(CurrentState);
 	bAwaitingPresentation = false;
+	if (bStartingPlayback)
+	{
+		// PresentPendingSlice's caller is still on the stack and carries on by itself.
+		return;
+	}
+	check(CurrentState);
 	RecordEvent(TEXT("PresentationComplete"));
 	PendingTrigger = TEXT("PresentationComplete");
 	CurrentState->OnPresentationComplete();
@@ -245,11 +242,18 @@ bool UTacTurnSubsystem::PresentPendingSlice()
 		// Set before Play: a sequence of synchronous actions completes (and clears the flag) inside Play.
 		bAwaitingPresentation = true;
 		UPresentationSequencePlayer* Player = UPresentationSequencePlayer::Get(this);
+		TGuardValue<bool> PlaybackGuard(bStartingPlayback, true);
 		Player->EnqueueSequence(Seq);
 		Player->Play();
-		return true;
+		return bAwaitingPresentation;
 	}
 	return false;
+}
+
+TArray<FTacCoordinates> UTacTurnSubsystem::GetSelectableCells() const
+{
+	// There is no state until the battle starts.
+	return CurrentState ? CurrentState->GetSelectableCells() : TArray<FTacCoordinates>();
 }
 
 void UTacTurnSubsystem::Wait()

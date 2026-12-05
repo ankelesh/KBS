@@ -172,7 +172,7 @@ void UTacGridSubsystem::PlaceUnitOffField(AUnit* Unit)
 UTacticalPresentationBuilderConfig* UTacGridSubsystem::GetPresentationConfig() const
 {
 	const ATacBattleGrid* Grid = DataManager ? DataManager->GetGrid() : nullptr;
-	return Grid && Grid->Config ? Grid->Config->PresentationConfig : nullptr;
+	return Grid ? Grid->GetConfig()->PresentationConfig : nullptr;
 }
 
 void UTacGridSubsystem::DespawnUnit(AUnit* Unit)
@@ -201,14 +201,15 @@ void UTacGridSubsystem::FinalizeDespawnedUnit(AUnit* Unit)
 	DataManager->RemoveUnitFromGrid(Despawned);
 
 	// Actual actor destruction is deferred pending investigation of turn-order/ability-event-subsystem
-	// cleanup - for now, finalize just hides the unit's model (same as a fully-cleared corpse).
-	for (USceneComponent* MeshComp : Despawned->GetVisualsComponent()->GetAllMeshComponents())
-	{
-		if (MeshComp)
-		{
-			MeshComp->SetVisibility(false, true);
-		}
-	}
+	// cleanup - for now, finalize just takes the actor out of sight and out of cursor traces.
+	Despawned->SetActorHiddenInGame(true);
+	Despawned->SetActorEnableCollision(false);
+}
+
+bool UTacGridSubsystem::IsCorpse(const AUnit* Unit) const
+{
+	checkf(Unit, TEXT("IsCorpse: Unit must not be null"));
+	return DataManager->GetCorpseStack(Unit->GetGridMetadata().Coords).Contains(Unit);
 }
 
 void UTacGridSubsystem::HandleUnitDied(AUnit* Unit)

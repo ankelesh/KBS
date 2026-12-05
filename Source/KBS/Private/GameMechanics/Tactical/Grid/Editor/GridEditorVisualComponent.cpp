@@ -31,16 +31,16 @@ void UGridEditorVisualComponent::DrawPreview()
 void UGridEditorVisualComponent::DrawUnitPlacements()
 {
 	ATacBattleGrid* Grid = GetGrid();
-	if (!Grid || !Grid->Config)
+	if (!Grid || !Grid->GetConfig())
 	{
 		return;
 	}
 
-	const float CellSize = Grid->Config->CellSize;
-	const float AirLayerHeight = Grid->Config->AirLayerHeight;
+	const float CellSize = Grid->GetConfig()->CellSize;
+	const float AirLayerHeight = Grid->GetConfig()->AirLayerHeight;
 	const FVector GridOrigin = Grid->GetActorLocation();
 
-	for (const FUnitPlacement& Placement : Grid->EditorUnitPlacements)
+	for (const FUnitPlacement& Placement : Grid->GetEditorUnitPlacements())
 	{
 		if (Placement.UnitClass)
 		{
@@ -55,13 +55,13 @@ void UGridEditorVisualComponent::DrawUnitPlacements()
 void UGridEditorVisualComponent::DrawGridCells()
 {
 	ATacBattleGrid* Grid = GetGrid();
-	if (!Grid || !Grid->Config)
+	if (!Grid || !Grid->GetConfig())
 	{
 		return;
 	}
 
-	const float CellSize = Grid->Config->CellSize;
-	const float AirLayerHeight = Grid->Config->AirLayerHeight;
+	const float CellSize = Grid->GetConfig()->CellSize;
+	const float AirLayerHeight = Grid->GetConfig()->AirLayerHeight;
 	const FVector GridOrigin = Grid->GetActorLocation();
 
 	for (int32 Row = 0; Row < FGridConstants::GridSize; ++Row)

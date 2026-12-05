@@ -1,18 +1,43 @@
 #include "UI/Picker/Panels/UnitRosterPanel.h"
 #include "UI/Picker/Slots/UnitRosterSlot.h"
+#include "GameMechanics/Units/UnitDefinition.h"
 #include "Components/ScrollBox.h"
+#include "Engine/AssetManager.h"
 
-void UUnitRosterPanel::NativeConstruct()
+void UUnitRosterPanel::NativeOnInitialized()
 {
-	Super::NativeConstruct();
+	Super::NativeOnInitialized();
 	checkf(SlotClass, TEXT("UUnitRosterPanel: SlotClass not set in Blueprint defaults"));
 
-	for (UUnitDefinition* Def : UnitRoster)
+	TArray<UUnitDefinition*> Definitions(UnitRoster);
+	if (Definitions.IsEmpty())
 	{
-		if (!Def) continue;
-		UUnitRosterSlot* Slot = CreateWidget<UUnitRosterSlot>(GetOwningPlayer(), SlotClass);
-		Slot->SetDefinition(Def);
-		Slot->OnRightClicked.BindLambda([this](UUnitDefinition* D) { OnUnitInfoRequested.ExecuteIfBound(D); });
-		RosterScrollBox->AddChild(Slot);
+		Definitions = LoadAllDefinitions();
 	}
+
+	for (UUnitDefinition* Definition : Definitions)
+	{
+		UUnitRosterSlot* RosterSlot = CreateWidget<UUnitRosterSlot>(this, SlotClass);
+		RosterSlot->SetDefinition(Definition);
+		RosterSlot->OnRightClicked.BindWeakLambda(this, [this](UUnitDefinition* D) { OnUnitInfoRequested.ExecuteIfBound(D); });
+		RosterScrollBox->AddChild(RosterSlot);
+	}
+}
+
+TArray<UUnitDefinition*> UUnitRosterPanel::LoadAllDefinitions()
+{
+	UAssetManager& AssetManager = UAssetManager::Get();
+	TArray<FPrimaryAssetId> Ids;
+	AssetManager.GetPrimaryAssetIdList(FPrimaryAssetType("UnitDefinition"), Ids);
+
+	TArray<UUnitDefinition*> Result;
+	for (const FPrimaryAssetId& Id : Ids)
+	{
+		if (UUnitDefinition* Definition = Cast<UUnitDefinition>(AssetManager.GetPrimaryAssetPath(Id).TryLoad()))
+		{
+			Result.Add(Definition);
+		}
+	}
+	Result.Sort([](const UUnitDefinition& A, const UUnitDefinition& B) { return A.UnitName < B.UnitName; });
+	return Result;
 }

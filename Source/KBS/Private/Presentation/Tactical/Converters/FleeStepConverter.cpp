@@ -17,9 +17,11 @@ UMovePresentationAction* TacticalLogConverters::ConvertFleeStep(const FTacLogFle
 		: FTacMovementConstants::AttackerDefaultYaw;
 
 	// TODO: rotation currently snaps (zero-duration segment) since no standard turn-in-place
-	// duration is defined yet - mirrors the bIsAnimated TODO in MoveStepConverter.cpp.
+	// duration is defined yet.
 	UMovePresentationAction* Action = NewObject<UMovePresentationAction>();
 	Action->Context.Actor = Unit;
-	Action->Context.Path.Add(FPresentationMoveSegment(Pos, Pos, 0.f, FRotator(0.f, FleeYaw, 0.f)));
+	const FRotator FleeRotation(0.f, FleeYaw, 0.f);
+	Action->Context.Path.Add(FPresentationMoveSegment(Pos, Pos, 0.f, FleeRotation));
+	Action->Context.FinalRotation = FleeRotation;
 	return Action;
 }

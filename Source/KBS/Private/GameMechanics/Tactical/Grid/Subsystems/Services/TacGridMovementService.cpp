@@ -2,9 +2,11 @@
 
 #include "GameMechanics/Tactical/Grid/Subsystems/Services/TacGridMovementService.h"
 #include "GameMechanics/Tactical/Grid/Components/GridDataManager.h"
+#include "GameMechanics/Tactical/Grid/Subsystems/Services/TacGridQueryPredicates.h"
 #include "GameMechanics/Units/Unit.h"
 #include "GameplayTypes/GridCoordinates.h"
 #include "GameplayTypes/FlankCellDefinitions.h"
+#include "GameplayTypes/TargetingDescriptor.h"
 #include "GameplayTypes/TacticalMovementConstants.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
 
@@ -64,10 +66,11 @@ bool UTacGridMovementService::ExecuteDataMove(AUnit* Unit, FTacCoordinates From,
 		return false;
 	}
 
-	if (!DataManager->PlaceUnit(Unit, To))
+	// Visuals are driven by the move presentation action; placing here must not pre-empt it
+	if (!DataManager->PlaceUnit(Unit, To, /*bApplyVisuals=*/false))
 	{
 		UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: Failed to place unit at [%d,%d]"), To.Row, To.Col);
-		DataManager->PlaceUnit(Unit, From);
+		DataManager->PlaceUnit(Unit, From, /*bApplyVisuals=*/false);
 		return false;
 	}
 	return true;
@@ -86,27 +89,27 @@ bool UTacGridMovementService::ExecuteSwapMove(AUnit* Unit1, FTacCoordinates Pos1
 	{
 		UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: Failed to remove unit from [%d,%d]"), Pos2.Row, Pos2.Col);
 		// Restore Unit1 to maintain consistency
-		DataManager->PlaceUnit(Unit1, Pos1);
+		DataManager->PlaceUnit(Unit1, Pos1, /*bApplyVisuals=*/false);
 		return false;
 	}
 
-	// Place both units in swapped positions
-	if (!DataManager->PlaceUnit(Unit1, Pos2))
+	// Both units are driven by their move presentation actions (the ability logs a step for each)
+	if (!DataManager->PlaceUnit(Unit1, Pos2, /*bApplyVisuals=*/false))
 	{
 		UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: Failed to place unit at [%d,%d]"), Pos2.Row, Pos2.Col);
 		// Restore both units
-		DataManager->PlaceUnit(Unit1, Pos1);
-		DataManager->PlaceUnit(Unit2, Pos2);
+		DataManager->PlaceUnit(Unit1, Pos1, /*bApplyVisuals=*/false);
+		DataManager->PlaceUnit(Unit2, Pos2, /*bApplyVisuals=*/false);
 		return false;
 	}
 
-	if (!DataManager->PlaceUnit(Unit2, Pos1))
+	if (!DataManager->PlaceUnit(Unit2, Pos1, /*bApplyVisuals=*/false))
 	{
 		UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: Failed to place unit at [%d,%d]"), Pos1.Row, Pos1.Col);
 		// Restore both units
 		DataManager->RemoveUnit(Pos2);
-		DataManager->PlaceUnit(Unit1, Pos1);
-		DataManager->PlaceUnit(Unit2, Pos2);
+		DataManager->PlaceUnit(Unit1, Pos1, /*bApplyVisuals=*/false);
+		DataManager->PlaceUnit(Unit2, Pos2, /*bApplyVisuals=*/false);
 		return false;
 	}
 
@@ -250,8 +253,17 @@ bool UTacGridMovementService::TeleportUnit(AUnit* UnitToMove, FTacCoordinates Wh
 	return true;
 }
 
-bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where)
+bool UTacGridMovementService::IncursFlankDelay(FTacCoordinates From, FTacCoordinates To, EMovementPattern Pattern)
 {
+	return Pattern != EMovementPattern::AnyToAny && To.IsFlankCell() && From.Layer == ETacGridLayer::Ground && To.Layer == ETacGridLayer::Ground;
+}
+
+bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where, EMovementPattern Pattern, AUnit** OutSwappedUnit)
+{
+	if (OutSwappedUnit)
+	{
+		*OutSwappedUnit = nullptr;
+	}
 	// ===== VALIDATION PHASE =====
 	const FTacCoordinates EffectiveTarget = Unit->GetGridMetadata().ResolveMovementTarget(Where);
 	FTacCoordinates CurrentPos;
@@ -262,27 +274,20 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where)
 
 	AUnit* TargetOccupant = DataManager->GetUnit(EffectiveTarget);
 
-	// Swaps are only valid between two 1-cell units
 	const bool bIsSwap = (TargetOccupant != nullptr && TargetOccupant != Unit);
-	if (bIsSwap && (Unit->GetGridMetadata().IsMultiCell() || TargetOccupant->GetGridMetadata().IsMultiCell()))
+	if (bIsSwap && !TargetingPredicates::CanSwap(Unit->GetGridMetadata(), TargetOccupant->GetGridMetadata(),
+	                                             TargetOccupant->GetStats().Status))
 	{
-		UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: Swap not allowed when either unit is 2-cell"));
+		UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: %s cannot swap with %s"),
+		       *Unit->GetLogName(), *TargetOccupant->GetLogName());
 		return false;
 	}
 
-	// For 2-cell movers: ensure the secondary target cell is also free
-	if (Unit->GetGridMetadata().IsMultiCell())
+	if (DataManager->IsExtraCellBlocked(Unit, EffectiveTarget))
 	{
-		const FTacCoordinates NewSecondary = GetExtraCellCoords(EffectiveTarget, Unit->GetGridMetadata().Orientation);
-		if (NewSecondary.IsValidCell())
-		{
-			AUnit* SecondaryOccupant = DataManager->GetUnit(NewSecondary);
-			if (SecondaryOccupant != nullptr && SecondaryOccupant != Unit)
-			{
-				UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: 2-cell secondary target [%d,%d] blocked"), NewSecondary.Row, NewSecondary.Col);
-				return false;
-			}
-		}
+		UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: Extra cell of [%d,%d] is blocked"),
+		       EffectiveTarget.Row, EffectiveTarget.Col);
+		return false;
 	}
 
 	// ===== VISUAL GENERATION PHASE (no mutation) =====
@@ -297,8 +302,7 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where)
 	}
 
 	// ===== GRID MUTATION PHASE =====
-	// HandleMoved fires before ExecuteDataMove so bIsTranslating=true guards the orientation
-	// snap triggered by PlaceUnit->NotifyOrientationChanged. Movement visual data owns rotation.
+	// ExecuteDataMove/ExecuteSwapMove place the mover data-only; its move presentation action owns location and rotation.
 	if (bIsSwap)
 	{
 		Unit->HandleMoved(UnitVisuals);
@@ -307,6 +311,10 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where)
 		{
 			UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: Failed to execute swap move"));
 			return false;
+		}
+		if (OutSwappedUnit)
+		{
+			*OutSwappedUnit = TargetOccupant;
 		}
 	}
 	else
@@ -319,10 +327,11 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where)
 		}
 	}
 
-	// Ground → flank cell: apply per-definition arrival delay (air landings are exempt)
-	if (bTargetIsFlank && CurrentPos.Layer == ETacGridLayer::Ground)
+	if (IncursFlankDelay(CurrentPos, EffectiveTarget, Pattern))
 	{
-		const int32 Delay = Unit->GetFlankArrivalDelay(!FFlankCellDefinitions::IsEntranceCell(CurrentPos));
+		// Only pushing on from an entrance costs the rear delay. Reaching the rear straight from beside the
+		// entrance is the same manoeuvre as taking the entrance itself.
+		const int32 Delay = Unit->GetFlankArrivalDelay(FFlankCellDefinitions::IsEntranceCell(CurrentPos));
 		if (Delay > 0)
 		{
 			Unit->GetStats().Status.SetFlankDelay(Delay);

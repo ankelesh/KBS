@@ -3,6 +3,7 @@
 #include "Components/BoxComponent.h"
 #include "ProceduralMeshComponent.h"
 #include "GameplayTypes/GridCoordinates.h"
+#include "GameplayTypes/CollisionChannels.h"
 
 UGridVisualMeshComponent::UGridVisualMeshComponent()
 {
@@ -52,7 +53,7 @@ void UGridVisualMeshComponent::BuildCellBoxes()
 			GroundBox->SetBoxExtent(GroundExtent);
 			GroundBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 			GroundBox->SetCollisionResponseToAllChannels(ECR_Ignore);
-			GroundBox->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+			GroundBox->SetCollisionResponseToChannel(ECC_TacPick, ECR_Overlap);
 			if (bDebugDrawBoxes) { GroundBox->SetHiddenInGame(false); GroundBox->ShapeColor = FColor::Green; }
 			GroundCellBoxes.Add(GroundBox);
 
@@ -63,11 +64,28 @@ void UGridVisualMeshComponent::BuildCellBoxes()
 			AirBox->SetBoxExtent(AirExtent);
 			AirBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 			AirBox->SetCollisionResponseToAllChannels(ECR_Ignore);
-			AirBox->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+			AirBox->SetCollisionResponseToChannel(ECC_TacPick, ECR_Overlap);
 			if (bDebugDrawBoxes) { AirBox->SetHiddenInGame(false); AirBox->ShapeColor = FColor::Cyan; }
 			AirCellBoxes.Add(AirBox);
 		}
 	}
+}
+
+bool UGridVisualMeshComponent::FindCellByBox(const UPrimitiveComponent* Box, FTacCoordinates& OutCell) const
+{
+	ETacGridLayer Layer = ETacGridLayer::Ground;
+	int32 Index = GroundCellBoxes.IndexOfByKey(Box);
+	if (Index == INDEX_NONE)
+	{
+		Layer = ETacGridLayer::Air;
+		Index = AirCellBoxes.IndexOfByKey(Box);
+	}
+	if (Index == INDEX_NONE)
+	{
+		return false;
+	}
+	OutCell = FTacCoordinates(Index / FGridConstants::GridSize, Index % FGridConstants::GridSize, Layer);
+	return true;
 }
 
 void UGridVisualMeshComponent::BuildGroundMesh()
@@ -80,7 +98,7 @@ void UGridVisualMeshComponent::BuildGroundMesh()
 
 	const float CellSize = Grid->GetCellSize();
 	const float Z = Grid->GetMeshZOffset();
-	const UGridConfig* Config = Grid->Config;
+	const UGridConfig* Config = Grid->GetConfig();
 	constexpr int32 GridSize = FGridConstants::GridSize;
 
 	const TArray<FVector> Normals = { FVector(0,0,1), FVector(0,0,1), FVector(0,0,1), FVector(0,0,1) };
@@ -127,7 +145,7 @@ void UGridVisualMeshComponent::BuildAirMesh()
 
 	const float CellSize = Grid->GetCellSize();
 	const float Z = Grid->GetAirLayerHeight() + Grid->GetMeshZOffset();
-	UMaterialInterface* Mat = Grid->Config->AirCellMaterial;
+	UMaterialInterface* Mat = Grid->GetConfig()->AirCellMaterial;
 	constexpr int32 GridSize = FGridConstants::GridSize;
 
 	const TArray<FVector> Normals = { FVector(0,0,1), FVector(0,0,1), FVector(0,0,1), FVector(0,0,1) };

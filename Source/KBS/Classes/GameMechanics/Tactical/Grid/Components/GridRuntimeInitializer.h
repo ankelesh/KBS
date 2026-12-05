@@ -15,10 +15,8 @@ public:
 	UGridRuntimeInitializer();
 
 	void SpawnFromBattleSetup(const FTacticalBattleSetup& Setup, TSubclassOf<AUnit> DefaultUnitClass);
-	void SetupUnitEventBindings();
 
 private:
 	ATacBattleGrid* GetGrid() const;
-	void SpawnTeamUnits(const TArray<FBattleUnitPlacement>& Units, bool bIsAttacker,
-	                    TSubclassOf<AUnit> UnitClass, int32 StartCol);
+	void SpawnTeamUnits(const TArray<FBattleUnitPlacement>& Units, ETeamSide Side, TSubclassOf<AUnit> UnitClass);
 };

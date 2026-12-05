@@ -46,12 +46,12 @@ void UAbilityPanel::NativeConstruct()
 
 
 	// Bind to DefaultAbilitiesPanel
-	DefaultAbilitiesPanel->OnAbilitySelected.AddDynamic(this, &UAbilityPanel::OnDefaultAbilitySelected);
+	DefaultAbilitiesPanel->OnAbilitySelected.AddDynamic(this, &UAbilityPanel::ForwardSelection);
 
 	// Bind to Spellbook popup via HUD
 	UUnitSpellbookPopup* SpellbookPopup = OwningHUD->GetSpellbookPopup();
 	checkf(SpellbookPopup, TEXT("SpellbookPopup not found in AbilityPanel"));
-	SpellbookPopup->OnAbilitySelected.AddDynamic(this, &UAbilityPanel::OnSpellbookAbilitySelected);
+	SpellbookPopup->OnAbilitySelected.AddDynamic(this, &UAbilityPanel::ForwardSelection);
 
 	// Create active ability slots
 	ActiveAbilitySlots.Reserve(MAX_ACTIVE_ABILITY_SLOTS);
@@ -61,7 +61,7 @@ void UAbilityPanel::NativeConstruct()
 		checkf(AASlot, TEXT("Failed to create ActiveAbilitySlot %d"), i);
 
 		ActiveAbilitySlotsContainer->AddChild(AASlot);
-		AASlot->OnAbilitySelected.AddDynamic(this, &UAbilityPanel::OnActiveAbilitySlotSelected);
+		AASlot->OnAbilitySelected.AddDynamic(this, &UAbilityPanel::ForwardSelection);
 		ActiveAbilitySlots.Add(AASlot);
 	}
 	TurnSubsystem->OnTurnStart.AddDynamic(this, &UAbilityPanel::OnTurnStarted);
@@ -75,19 +75,20 @@ void UAbilityPanel::NativeDestruct()
 {
 	// Unbind from TurnSubsystem
 	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UAbilityPanel::OnTurnStarted);
+	UnbindFromInventory();
 
 	// Unbind from DefaultAbilitiesPanel
-	DefaultAbilitiesPanel->OnAbilitySelected.RemoveDynamic(this, &UAbilityPanel::OnDefaultAbilitySelected);
+	DefaultAbilitiesPanel->OnAbilitySelected.RemoveDynamic(this, &UAbilityPanel::ForwardSelection);
 
 	// Unbind from active ability slots
 	for (UActiveAbilitySlot* AASlot : ActiveAbilitySlots)
 	{
-		AASlot->OnAbilitySelected.RemoveDynamic(this, &UAbilityPanel::OnActiveAbilitySlotSelected);
+		AASlot->OnAbilitySelected.RemoveDynamic(this, &UAbilityPanel::ForwardSelection);
 	}
 
 	// Unbind from spellbook popup
 	UUnitSpellbookPopup* SpellbookPopup = OwningHUD->GetSpellbookPopup();
-	SpellbookPopup->OnAbilitySelected.RemoveDynamic(this, &UAbilityPanel::OnSpellbookAbilitySelected);
+	SpellbookPopup->OnAbilitySelected.RemoveDynamic(this, &UAbilityPanel::ForwardSelection);
 
 	Super::NativeDestruct();
 }
@@ -107,8 +108,17 @@ void UAbilityPanel::Clear()
 	SpellbookSlot->Clear();
 
 	// Reset state
+	UnbindFromInventory();
 	CurrentUnit = nullptr;
-	CurrentSelectedAbility = nullptr;
+}
+
+void UAbilityPanel::UnbindFromInventory()
+{
+	// No unit is shown between player turns.
+	if (CurrentUnit)
+	{
+		CurrentUnit->GetAbilityInventory()->OnActiveAbilityChanged.RemoveDynamic(this, &UAbilityPanel::SelectAbility);
+	}
 }
 
 void UAbilityPanel::OnTurnStarted(AUnit* Unit)
@@ -152,6 +162,9 @@ void UAbilityPanel::SetUnit(AUnit* Unit)
 
 	// Populate spellbook slot
 	SpellbookSlot->SetupUnit(Unit);
+
+	Inventory->OnActiveAbilityChanged.AddUniqueDynamic(this, &UAbilityPanel::SelectAbility);
+	SelectAbility(Inventory->GetCurrentActiveAbility());
 }
 
 void UAbilityPanel::PopulateActiveAbilitySlots(AUnit* Unit)
@@ -191,9 +204,6 @@ void UAbilityPanel::SelectAbility(UUnitAbility* Ability)
 		return;
 	}
 
-	// Update cached selection
-	CurrentSelectedAbility = Ability;
-
 	// Deselect all first
 	DeselectAllSlots();
 
@@ -223,45 +233,8 @@ void UAbilityPanel::DeselectAllSlots()
 	}
 }
 
-void UAbilityPanel::OnDefaultAbilitySelected(UUnitAbility* Ability)
+void UAbilityPanel::ForwardSelection(UUnitAbility* Ability)
 {
-	if (!Ability)
-	{
-		return;
-	}
-
-	// Update selection state
-	SelectAbility(Ability);
-
-	// Broadcast to TurnSubsystem
-	OnAbilitySelected.Broadcast(Ability);
-}
-
-void UAbilityPanel::OnActiveAbilitySlotSelected(UUnitAbility* Ability)
-{
-	if (!Ability)
-	{
-		return;
-	}
-
-	// Update selection state
-	SelectAbility(Ability);
-
-	// Broadcast to TurnSubsystem
-	OnAbilitySelected.Broadcast(Ability);
-}
-
-void UAbilityPanel::OnSpellbookAbilitySelected(UUnitAbility* Ability)
-{
-	if (!Ability)
-	{
-		return;
-	}
-
-	// Update selection state
-	SelectAbility(Ability);
-
-	// Broadcast to TurnSubsystem
 	OnAbilitySelected.Broadcast(Ability);
 }
 

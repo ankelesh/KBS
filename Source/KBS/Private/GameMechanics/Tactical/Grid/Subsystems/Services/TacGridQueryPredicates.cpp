@@ -1,28 +1,26 @@
 #include "GameMechanics/Tactical/Grid/Subsystems/Services/TacGridQueryPredicates.h"
 #include "GameMechanics/Units/Unit.h"
+#include "GameMechanics/Units/UnitGridMetadata.h"
+#include "GameMechanics/Units/Stats/UnitStatusContainer.h"
 
 namespace TargetingPredicates
 {
-	QueryPredicates::FCellFilterPredicate MovePredicateFactory(bool bIsMulticell)
+	bool CanSwap(const FUnitGridMetadata& Mover, const FUnitGridMetadata& Occupant,
+	             const FUnitStatusContainer& OccupantStatus)
 	{
-		if (bIsMulticell)
-			return [](const AUnit* SourceUnit, const AUnit* Occupant, const FTacCoordinates& Cell)-> bool
-			{
-				if (Occupant)
-				{
-					check(!Occupant->IsDead());
-					if (Occupant->GetGridMetadata().IsEnemy(SourceUnit->GetGridMetadata()))
-						return false;
-					if (Occupant->GetGridMetadata().IsMultiCell())
-						return false;
-				}
-				return true;
-			};
-		else
-			return [](const AUnit* SourceUnit, const AUnit* Occupant, const FTacCoordinates& Cell)-> bool
-			{
-				return !Occupant;
-			};
+		return !Mover.IsMultiCell() && !Occupant.IsMultiCell()
+			&& !Occupant.IsEnemy(Mover)
+			&& Occupant.Coords.Layer == Mover.Coords.Layer
+			&& OccupantStatus.CanMove();
+	}
+
+	bool MovePredicate(const AUnit* SourceUnit, const AUnit* Occupant, const FTacCoordinates& Cell)
+	{
+		if (!Occupant)
+			return true;
+		check(!Occupant->IsDead());
+		return Occupant != SourceUnit
+			&& CanSwap(SourceUnit->GetGridMetadata(), Occupant->GetGridMetadata(), Occupant->GetStats().Status);
 	}
 
 	bool EmptyCellPredicate(const AUnit* SourceUnit, const AUnit* Occupant, const FTacCoordinates& Cell)
@@ -73,33 +71,18 @@ namespace TargetingPredicates
 		return [=](const FTacCoordinates& Coords, bool bIsBlocked, const AUnit* TopCorpse,
 		           int32 CorpseNum) -> bool
 		{
-			if (bIsBlocked && !bAllowBlocked)
+			if (!TopCorpse || (bIsBlocked && !bAllowBlocked))
 				return false;
-			if (TopCorpse)
+			switch (Filter)
 			{
-				switch (Filter)
-				{
-				case ETargetAffiliation::Enemy:
-					return SourceUnit->GetGridMetadata().IsEnemy(TopCorpse->GetGridMetadata());
-				case ETargetAffiliation::Friendly:
-					return !SourceUnit->GetGridMetadata().IsEnemy(TopCorpse->GetGridMetadata());
-				case ETargetAffiliation::Any:
-				default:
-					return true;
-				}
+			case ETargetAffiliation::Enemy:
+				return SourceUnit->GetGridMetadata().IsEnemy(TopCorpse->GetGridMetadata());
+			case ETargetAffiliation::Friendly:
+				return !SourceUnit->GetGridMetadata().IsEnemy(TopCorpse->GetGridMetadata());
+			case ETargetAffiliation::Any:
+			default:
+				return true;
 			}
-			return true;
 		};
 	}
-
-	QueryPredicates::FCellFilterPredicate AirMovePredicate = [](const AUnit* SourceUnit, const AUnit* Occupant,
-	                                                            FTacCoordinates Coords)
-	{
-		if (Occupant)
-		{
-			if (Occupant->GetGridMetadata().IsEnemy(SourceUnit->GetGridMetadata()))
-				return false;
-		}
-		return true;
-	};
 }

@@ -85,6 +85,7 @@ void UAbilityInventoryComponent::EquipAbility(UUnitAbility* Ability)
 	if (CurrentActiveAbility) CurrentActiveAbility->ChangeSelection(false);
 	CurrentActiveAbility = Ability;
 	CurrentActiveAbility->ChangeSelection(true);
+	OnActiveAbilityChanged.Broadcast(CurrentActiveAbility);
 }
 void UAbilityInventoryComponent::AddOptionalAbility(UUnitAbility* Ability)
 {

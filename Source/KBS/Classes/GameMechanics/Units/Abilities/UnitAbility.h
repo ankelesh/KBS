@@ -43,6 +43,8 @@ public:
 	virtual bool RefreshAvailability() const;
 
 	virtual FTargetingDescriptor GetTargeting() const;
+	// Needs no target choice: fires on the owner's cell as soon as the player selects it.
+	virtual bool IsSelfCast() const;
 	virtual bool IsPassive() const;
 	virtual bool HasExplicitUses() const { return false; }
 	virtual TMap<FTacCoordinates, FPreviewHitResult> DamagePreview(FTacCoordinates TargetCell) const {return {};};

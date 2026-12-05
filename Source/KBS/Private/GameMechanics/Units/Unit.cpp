@@ -191,13 +191,6 @@ FUnitDisplayData AUnit::GetDisplayData() const
 	                            GridMetadata.Team);
 }
 
-void AUnit::NotifyActorOnClicked(FKey ButtonPressed)
-{
-	Super::NotifyActorOnClicked(ButtonPressed);
-	//UE_LOG(LogTemp, Warning, TEXT("[EVENT] Unit '%s' clicked with button '%s'"), *GetName(), *ButtonPressed.ToString());
-	OnUnitClicked.Broadcast(this, ButtonPressed);
-}
-
 float AUnit::GetMovementSpeed() const
 {
 	return UnitDefinition->MovementSpeed;

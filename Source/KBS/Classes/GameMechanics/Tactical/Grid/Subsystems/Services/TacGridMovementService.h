@@ -11,6 +11,7 @@ class UBattleTeam;
 class UGridDataManager;
 enum class ETeamSide : uint8;
 enum class ETacGridLayer : uint8;
+enum class EMovementPattern : uint8;
 
 
 
@@ -23,7 +24,13 @@ public:
 	void Initialize(UGridDataManager* InDataManager);
 
 	// Moves unit in grid, builds path, notifies unit (which broadcasts to listeners including visuals)
-	bool MoveUnit(AUnit* Unit, FTacCoordinates Where);
+	// OutSwappedUnit receives the unit that was displaced into the mover's old cell, or nullptr
+	// Flank arrival delay is applied to the mover only, as defined by IncursFlankDelay
+	bool MoveUnit(AUnit* Unit, FTacCoordinates Where, EMovementPattern Pattern, AUnit** OutSwappedUnit = nullptr);
+	// Contract: only the active mover of MoveUnit is delayed, and only on a ground-to-ground move into a flank cell
+	// by a pattern other than AnyToAny: the delay is for units unable to travel that far in one move.
+	// Swapped units, moves from or to the air layer, TeleportUnit and PushUnitToCell never incur flank delay.
+	static bool IncursFlankDelay(FTacCoordinates From, FTacCoordinates To, EMovementPattern Pattern);
 	// make visuals without actual movement
 	FTacMovementVisualData MakeMovementVisual(AUnit* UnitToMove, FTacCoordinates Where);
 	TArray<FTacMovementSegment> MakeUnitPath(AUnit* UnitToMove, FTacCoordinates Where);

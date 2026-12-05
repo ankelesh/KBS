@@ -34,7 +34,6 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Ability Panel")
 	void Clear();
 
-	// Notify panel that ability selection changed externally (updates visual selection)
 	UFUNCTION(BlueprintCallable, Category = "Ability Panel")
 	void SelectAbility(UUnitAbility* Ability);
 
@@ -60,16 +59,12 @@ private:
 	UFUNCTION()
 	void OnTurnStarted(AUnit* Unit);
 
+	// A click only requests a switch; the highlight moves when the inventory actually equips.
 	UFUNCTION()
-	void OnDefaultAbilitySelected(UUnitAbility* Ability);
-
-	UFUNCTION()
-	void OnActiveAbilitySlotSelected(UUnitAbility* Ability);
-
-	UFUNCTION()
-	void OnSpellbookAbilitySelected(UUnitAbility* Ability);
+	void ForwardSelection(UUnitAbility* Ability);
 
 	void SetUnit(AUnit* Unit);
+	void UnbindFromInventory();
 	void PopulateActiveAbilitySlots(AUnit* Unit);
 	void DeselectAllSlots();
 	bool IsPlayerUnit(AUnit* Unit) const;
@@ -91,10 +86,6 @@ private:
 	// Current unit being displayed
 	UPROPERTY()
 	TObjectPtr<AUnit> CurrentUnit = nullptr;
-
-	// Currently selected ability for tracking
-	UPROPERTY()
-	TObjectPtr<UUnitAbility> CurrentSelectedAbility = nullptr;
 
 	static constexpr int32 MAX_ACTIVE_ABILITY_SLOTS = 4;
 };

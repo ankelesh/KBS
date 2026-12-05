@@ -15,6 +15,8 @@ class UCanvasPanel;
 class AUnit;
 class UUnitAbility;
 class UTacTurnSubsystem;
+class UBattleResultPopup;
+class UBattleTeam;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSpellbookAbilitySelected, UUnitAbility*, Ability);
 
@@ -56,6 +58,10 @@ public:
 
 protected:
 	virtual void NativeConstruct() override;
+	virtual void NativeDestruct() override;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Popups")
+	TSubclassOf<UBattleResultPopup> BattleResultPopupClass;
 
 	// Generic popup management with input locking
 	void ShowPopup(UUserWidget* PopupWidget);
@@ -95,6 +101,9 @@ protected:
 	TObjectPtr<UAbilityPanel> AbilityPanel;
 
 private:
+	UFUNCTION()
+	void HandleBattleEnd(UBattleTeam* WinnerTeam);
+
 	UFUNCTION()
 	void OnUnitDetailsPopupCloseRequested();
 

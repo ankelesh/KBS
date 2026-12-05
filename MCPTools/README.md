@@ -41,6 +41,9 @@ Blueprint assets, parent class, and properties whose CDO value differs from the 
 args = {"path": "/Game/_KBS", "limit": 20}; exec(open(r"E:/Projects/unreal_projects/KBS/MCPTools/blueprint_report.py").read())
 ```
 
+# Widget blueprints (not covered by these scripts)
+Widget trees are edited through the VibeUE plugin's `unreal.WidgetService` via `mcp__unreal-mcp__execute_python_code` (see the `ue-asset-tools` skill, "UMG / widget blueprints"). Those calls bypass the `guard()` scope check and dry-run: keep to `/Game/_KBS/` manually.
+
 # KBSEditorTools (C++ module)
 
 Property reflection work lives in the Editor module `Source/KBSEditorTools` (`unreal.KBSAssetToolsLibrary`). The Python scripts are thin wrappers; if the module is not loaded they print `KBSEditorTools module not loaded - build and restart the editor` and the property scripts stop. Move/delete/folder scripts keep working with a Python fallback guard.

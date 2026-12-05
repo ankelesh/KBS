@@ -165,11 +165,21 @@ UPresentationSequence* UTacticalPresentationBuilder::Build_Implementation(FGuid 
 			continue;
 		}
 
+		UMovePresentationAction* ConcurrentMove = nullptr;
 		for (const TInstancedStruct<FTacLogStepBase>& Step : *Steps)
 		{
 			if (const FTacLogMoveStep* MoveStep = Step.GetPtr<FTacLogMoveStep>())
 			{
-				Sequence->Actions.Add(TacticalLogConverters::ConvertMoveStep(*MoveStep, Context));
+				UMovePresentationAction* Move = TacticalLogConverters::ConvertMoveStep(*MoveStep, Context);
+				// A concurrent move is snapped at sequence end, so the pair shares the longer duration
+				if (ConcurrentMove)
+				{
+					float& FirstDuration = ConcurrentMove->Context.Path[0].Duration;
+					float& SecondDuration = Move->Context.Path[0].Duration;
+					FirstDuration = SecondDuration = FMath::Max(FirstDuration, SecondDuration);
+				}
+				ConcurrentMove = MoveStep->bConcurrentWithNext ? Move : nullptr;
+				Sequence->Actions.Add(Move);
 				continue;
 			}
 

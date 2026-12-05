@@ -1,152 +1,109 @@
 #include "UI/Picker/HUD/PickerHUD.h"
 #include "UI/Picker/Panels/UnitRosterPanel.h"
 #include "UI/Picker/Panels/TeamGridPanel.h"
+#include "GameMechanics/Tactical/Grid/BattleTeam.h"
 #include "GameMechanics/Units/UnitDefinition.h"
 #include "KbsGameInstance.h"
+#include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "Kismet/GameplayStatics.h"
 
-void UPickerHUD::NativeConstruct()
+namespace
 {
-	Super::NativeConstruct();
-
-	for (int32 i = 0; i < NumTeams; ++i)
+	FString PickerTeamName(ETeamSide Side)
 	{
-		TeamSlots[i].Init(nullptr, TotalSlots);
+		return Side == ETeamSide::Attacker ? TEXT("Attacker") : TEXT("Defender");
 	}
+}
 
-	RosterPanel->OnUnitInfoRequested.BindUObject(this, &UPickerHUD::OnUnitInfoRequested);
+void UPickerHUD::NativeOnInitialized()
+{
+	Super::NativeOnInitialized();
+
+	RosterPanel->OnUnitInfoRequested.BindUObject(this, &UPickerHUD::ShowUnitInfo);
 	TeamGridPanel->OnUnitDropped.BindUObject(this, &UPickerHUD::OnUnitDropped);
 	TeamGridPanel->OnSlotCleared.BindUObject(this, &UPickerHUD::OnSlotCleared);
+	SwapTeamButton->OnClicked.AddDynamic(this, &UPickerHUD::SwapActiveTeam);
+	AITeamButton->OnClicked.AddDynamic(this, &UPickerHUD::ToggleAIControlledTeam);
+	StartBattleButton->OnClicked.AddDynamic(this, &UPickerHUD::TryStartBattle);
 
-	UpdateActiveTeamLabel();
+	StatusLabel->SetText(FText::GetEmpty());
+	RefreshTeam();
+	RefreshAITeamLabel();
 }
 
 void UPickerHUD::SwapActiveTeam()
 {
-	ActiveTeamIndex = (ActiveTeamIndex + 1) % NumTeams;
-	RefreshTeamGrid();
-	UpdateActiveTeamLabel();
+	ActiveTeam = UBattleTeam::ReverseTeamSide(ActiveTeam);
+	RefreshTeam();
 }
 
-void UPickerHUD::SetAIControlledTeam(ETeamSide Team)
+void UPickerHUD::ToggleAIControlledTeam()
 {
-	AIControlledTeam = Team;
+	AIControlledTeam = UBattleTeam::ReverseTeamSide(AIControlledTeam);
+	RefreshAITeamLabel();
 }
 
 void UPickerHUD::TryStartBattle()
 {
-	TArray<FBattleUnitPlacement> Attacker = BuildTeamPlacements(0);
-	TArray<FBattleUnitPlacement> Defender = BuildTeamPlacements(1);
-	if (Attacker.IsEmpty() && Defender.IsEmpty()) return;
-
 	FTacticalBattleSetup Setup;
-	Setup.AttackerUnits = MoveTemp(Attacker);
-	Setup.DefenderUnits = MoveTemp(Defender);
+	Setup.AttackerUnits = AttackerFormation.BuildPlacements();
+	Setup.DefenderUnits = DefenderFormation.BuildPlacements();
 	Setup.AIControlledTeam = AIControlledTeam;
-	Setup.ReturnLevelName = PickerLevelName;
+	Setup.ReturnLevelName = FName(UGameplayStatics::GetCurrentLevelName(this));
+	if (!Setup.IsValid())
+	{
+		StatusLabel->SetText(FText::FromString(TEXT("Both teams need at least one unit")));
+		return;
+	}
 
 	UKbsGameInstance* GI = GetWorld()->GetGameInstance<UKbsGameInstance>();
 	checkf(GI, TEXT("PickerHUD: GameInstance is not UKbsGameInstance - set it in Project Settings"));
 	GI->SetPendingBattle(Setup);
 
-	UGameplayStatics::OpenLevel(GetWorld(), TacticalLevelName);
+	// UI-only input mode lives on the viewport and would survive the level change, blocking grid clicks
+	GetOwningPlayer()->SetInputMode(FInputModeGameAndUI());
+	UGameplayStatics::OpenLevel(this, TacticalLevelName);
 }
 
-void UPickerHUD::OnUnitDropped(UUnitDefinition* Definition, int32 Row, int32 Col)
+void UPickerHUD::OnUnitDropped(UUnitDefinition* Definition, int32 Lane, int32 Rank)
 {
-	if (!Definition || !CanPlaceUnit(Definition, Row, Col)) return;
-	PlaceUnit(Definition, Row, Col);
-	RefreshTeamGrid();
+	const bool bPlaced = GetFormation(ActiveTeam).TryPlace(Definition, Lane, Rank);
+	StatusLabel->SetText(bPlaced ? FText::GetEmpty()
+		: FText::FromString(TEXT("No room: large units need both cells of a lane")));
+	RefreshTeam();
 }
 
-void UPickerHUD::OnSlotCleared(int32 Row, int32 Col)
+void UPickerHUD::OnSlotCleared(int32 Lane, int32 Rank)
 {
-	TArray<TObjectPtr<UUnitDefinition>>& Slots = GetActiveSlots();
-	const int32 I0 = SlotIndex(Row, 0);
-	const int32 I1 = SlotIndex(Row, 1);
-
-	// If a 2-cell unit occupies this row, clear both
-	if (Slots[I0] && Slots[I0] == Slots[I1])
-	{
-		Slots[I0] = nullptr;
-		Slots[I1] = nullptr;
-	}
-	else
-	{
-		Slots[SlotIndex(Row, Col)] = nullptr;
-	}
-	RefreshTeamGrid();
+	GetFormation(ActiveTeam).Remove(Lane, Rank);
+	StatusLabel->SetText(FText::GetEmpty());
+	RefreshTeam();
 }
 
-void UPickerHUD::OnUnitInfoRequested(UUnitDefinition* Definition)
+void UPickerHUD::ShowUnitInfo(UUnitDefinition* Definition)
 {
-	// Info panel display is handled entirely in Blueprint (bind to this event from WBP)
-}
-
-bool UPickerHUD::CanPlaceUnit(UUnitDefinition* Definition, int32 Row, int32 Col) const
-{
-	const TArray<TObjectPtr<UUnitDefinition>>& Slots = GetSlots(ActiveTeamIndex);
-	if (Definition->UnitSize == 2)
+	const FUnitCoreStats& Stats = Definition->BaseStatsTemplate;
+	FString Info = FString::Printf(TEXT("%s\nHealth %d\nInitiative %d\nAccuracy %d\nSize %d"),
+		*Definition->UnitName, Stats.Health.GetMaximum(), Stats.Initiative.GetBase(), Stats.Accuracy.GetBase(),
+		Definition->UnitSize);
+	for (const FWeaponData& Weapon : Definition->DefaultWeapons)
 	{
-		// 2-cell unit must occupy the full row; row must be entirely empty
-		return !Slots[SlotIndex(Row, 0)] && !Slots[SlotIndex(Row, 1)];
-	}
-	// 1-cell unit: target cell must be empty and not part of a 2-cell unit's row
-	const int32 I0 = SlotIndex(Row, 0);
-	const int32 I1 = SlotIndex(Row, 1);
-	const bool bRowHas2Cell = Slots[I0] && Slots[I0] == Slots[I1];
-	return !bRowHas2Cell && !Slots[SlotIndex(Row, Col)];
-}
-
-void UPickerHUD::PlaceUnit(UUnitDefinition* Definition, int32 Row, int32 Col)
-{
-	TArray<TObjectPtr<UUnitDefinition>>& Slots = GetActiveSlots();
-	if (Definition->UnitSize == 2)
-	{
-		Slots[SlotIndex(Row, 0)] = Definition;
-		Slots[SlotIndex(Row, 1)] = Definition; // same pointer marks the 2-cell pair
-	}
-	else
-	{
-		Slots[SlotIndex(Row, Col)] = Definition;
-	}
-}
-
-TArray<FBattleUnitPlacement> UPickerHUD::BuildTeamPlacements(int32 TeamIndex) const
-{
-	const TArray<TObjectPtr<UUnitDefinition>>& Slots = GetSlots(TeamIndex);
-	TArray<FBattleUnitPlacement> Result;
-
-	for (int32 Row = 0; Row < SlotRows; ++Row)
-	{
-		UUnitDefinition* S0 = Slots[SlotIndex(Row, 0)];
-		UUnitDefinition* S1 = Slots[SlotIndex(Row, 1)];
-
-		if (S0 && S0 == S1)
+		if (!Weapon.Name.IsEmpty())
 		{
-			// 2-cell unit: emit one entry at col 0; DataManager handles the extra cell
-			Result.Add({S0, Row, 0, ETacGridLayer::Ground});
-		}
-		else
-		{
-			if (S0) Result.Add({S0, Row, 0, ETacGridLayer::Ground});
-			if (S1) Result.Add({S1, Row, 1, ETacGridLayer::Ground});
+			Info += TEXT("\nWeapon: ") + Weapon.Name.ToString();
 		}
 	}
-	return Result;
+	UnitInfoLabel->SetText(FText::FromString(Info));
 }
 
-void UPickerHUD::RefreshTeamGrid()
+void UPickerHUD::RefreshTeam()
 {
-	TeamGridPanel->RefreshFromSlots(GetActiveSlots());
+	TeamGridPanel->RefreshFromFormation(GetFormation(ActiveTeam));
+	ActiveTeamLabel->SetText(FText::FromString(TEXT("Editing: ") + PickerTeamName(ActiveTeam)));
 }
 
-void UPickerHUD::UpdateActiveTeamLabel()
+void UPickerHUD::RefreshAITeamLabel()
 {
-	if (ActiveTeamLabel)
-	{
-		const FString TeamName = ActiveTeamIndex == 0 ? TEXT("Attacker") : TEXT("Defender");
-		ActiveTeamLabel->SetText(FText::FromString(TeamName));
-	}
+	AITeamLabel->SetText(FText::FromString(TEXT("AI plays: ") + PickerTeamName(AIControlledTeam)));
 }

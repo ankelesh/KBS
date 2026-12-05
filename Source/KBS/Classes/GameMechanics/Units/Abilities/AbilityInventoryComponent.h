@@ -11,6 +11,7 @@ struct FAbilityDisplayData;
 struct FUnitStatusContainer;
 enum class EDefaultAbilitySlot : uint8;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnActiveAbilityChanged, UUnitAbility*, Ability);
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class KBS_API UAbilityInventoryComponent : public UActorComponent
@@ -18,6 +19,9 @@ class KBS_API UAbilityInventoryComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
+	UPROPERTY(BlueprintAssignable, Category = "Abilities|Events")
+	FOnActiveAbilityChanged OnActiveAbilityChanged;
+
 	// Lifecycle
 	UAbilityInventoryComponent();
 	virtual void BeginPlay() override;

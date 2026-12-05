@@ -5,63 +5,61 @@
 #include "Components/TextBlock.h"
 #include "Components/Image.h"
 
-void UTeamUnitSlot::Setup(int32 InRow, int32 InCol, UTeamGridPanel* InParent)
+void UTeamUnitSlot::Setup(int32 InLane, int32 InRank, UTeamGridPanel* InParent)
 {
-	SlotRow = InRow;
-	SlotCol = InCol;
+	Lane = InLane;
+	Rank = InRank;
 	ParentPanel = InParent;
+	SetEmpty();
 }
 
-void UTeamUnitSlot::SetOccupied(UUnitDefinition* Definition)
+void UTeamUnitSlot::SetOccupied(const UUnitDefinition* Definition, bool bIsExtension)
 {
-	if (UnitNameLabel)
-	{
-		UnitNameLabel->SetText(FText::FromString(Definition->UnitName));
-		UnitNameLabel->SetVisibility(ESlateVisibility::Visible);
-	}
-	BP_OnSetOccupied(Definition->UnitName);
+	const FString Label = bIsExtension ? TEXT("(") + Definition->UnitName + TEXT(")") : Definition->UnitName;
+	UnitNameLabel->SetText(FText::FromString(Label));
+	SetRestingColor(bIsExtension ? ExtensionColor : OccupiedColor);
 }
 
 void UTeamUnitSlot::SetEmpty()
 {
-	if (UnitNameLabel)
-	{
-		UnitNameLabel->SetText(FText::GetEmpty());
-	}
-	BP_OnSetEmpty();
+	UnitNameLabel->SetText(FText::GetEmpty());
+	SetRestingColor(EmptyColor);
 }
 
-void UTeamUnitSlot::SetSecondaryCell(bool bIsSecondary)
+void UTeamUnitSlot::SetRestingColor(const FLinearColor& Color)
 {
-	BP_OnSetSecondary(bIsSecondary);
+	RestingColor = Color;
+	SlotBackground->SetColorAndOpacity(Color);
 }
 
 bool UTeamUnitSlot::NativeOnDrop(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation)
 {
-	UUnitDragDropOperation* UnitOp = Cast<UUnitDragDropOperation>(InOperation);
+	const UUnitDragDropOperation* UnitOp = Cast<UUnitDragDropOperation>(InOperation);
 	if (!UnitOp || !ParentPanel.IsValid()) return false;
-	ParentPanel->NotifyDrop(UnitOp->Definition, SlotRow, SlotCol);
-	BP_OnDragLeave();
+	SlotBackground->SetColorAndOpacity(RestingColor);
+	ParentPanel->NotifyDrop(UnitOp->Definition, Lane, Rank);
 	return true;
 }
 
-bool UTeamUnitSlot::NativeOnDragOver(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation)
+void UTeamUnitSlot::NativeOnDragEnter(const FGeometry& InGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation)
 {
-	BP_OnDragEnter(Cast<UUnitDragDropOperation>(InOperation) != nullptr);
-	return true;
+	if (Cast<UUnitDragDropOperation>(InOperation))
+	{
+		SlotBackground->SetColorAndOpacity(DragHoverColor);
+	}
 }
 
 void UTeamUnitSlot::NativeOnDragLeave(const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation)
 {
-	BP_OnDragLeave();
+	SlotBackground->SetColorAndOpacity(RestingColor);
 }
 
 FReply UTeamUnitSlot::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
 {
-	if (InMouseEvent.IsMouseButtonDown(EKeys::RightMouseButton) && ParentPanel.IsValid())
+	if (InMouseEvent.GetEffectingButton() == EKeys::RightMouseButton && ParentPanel.IsValid())
 	{
-		ParentPanel->NotifyClear(SlotRow, SlotCol);
+		ParentPanel->NotifyClear(Lane, Rank);
 		return FReply::Handled();
 	}
-	return UUserWidget::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
+	return Super::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
 }

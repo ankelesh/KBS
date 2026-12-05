@@ -41,12 +41,13 @@ public:
 		: TurnProcessing(Substate), ParentTurnSubsystem(Parent) {}
 	virtual void Enter();
 	virtual void Exit();
-	virtual void UnitClicked(AUnit * Unit) {}
 	virtual void CellClicked(FTacCoordinates Cell) {}
 	virtual void AbilityClicked(UUnitAbility * Ability) {}
 	virtual void OnPresentationComplete() {}
 	void SetParentTurnSubsystem(UTacTurnSubsystem * Parent) { ParentTurnSubsystem = Parent; };
 	virtual ETurnProcessingSubstate CanReleaseState(){ return TurnProcessing; };
+	// Cells the player is currently being asked to choose from.
+	virtual TArray<FTacCoordinates> GetSelectableCells() const { return {}; }
 	virtual ETurnState NextState() = 0;
 protected:
 	FTacTurnOrder* GetTurnOrder();

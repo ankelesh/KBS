@@ -93,8 +93,7 @@ void UMovePresentationAction::ApplyFinalTransform()
 	{
 		return;
 	}
-	const FPresentationMoveSegment& Last = Context.Path.Last();
-	Context.Actor->SetActorLocationAndRotation(Last.End, Last.TargetRotation);
+	Context.Actor->SetActorLocationAndRotation(Context.Path.Last().End, Context.FinalRotation);
 }
 
 void UMovePresentationAction::StartSFX()

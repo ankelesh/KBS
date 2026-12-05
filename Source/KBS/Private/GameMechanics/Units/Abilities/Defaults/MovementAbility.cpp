@@ -28,21 +28,33 @@ FAbilityExecutionResult UMovementAbility::Execute(FTacCoordinates TargetCell)
 
 	const UMovementAbilityDefinition* MoveDef = CastChecked<UMovementAbilityDefinition>(Config);
 	const FTacCoordinates FromCoords = Owner->GetGridMetadata().Coords;
+	// Read before moving: targeting depends on the layer the owner is on
+	const EMovementPattern Pattern = GetTargeting().MovementPattern;
 
 	FGuid EventId = LogSubsystem->OpenEvent(ETacLogEventType::Ability, ETacLogEventOrigin::Initiated,
 	                                        Owner->GetUnitID(), FGuid());
 
+	AUnit* SwappedUnit = nullptr;
 	const bool bSuccess = MoveDef->bIsAnimated
-		? MovementService->MoveUnit(Owner, TargetCell)
+		? MovementService->MoveUnit(Owner, TargetCell, Pattern, &SwappedUnit)
 		: MovementService->TeleportUnit(Owner, TargetCell);
 	check(bSuccess);
+
+	// May differ from TargetCell: multi-cell movers resolve the clicked cell to their new primary cell
+	const FTacCoordinates ToCoords = Owner->GetGridMetadata().Coords;
 
 	FAbilityUsePayload Payload;
 	Payload.AbilityAssetId    = Config->GetPrimaryAssetId();
 	Payload.AbilityInstanceId = AbilityId;
 	Payload.Command           = TargetCell;
+	if (SwappedUnit)
+	{
+		Payload.Steps.Add(TInstancedStruct<FTacLogStepBase>::Make<FTacLogMoveStep>(
+			FTacLogMoveStep::Make(SwappedUnit->GetUnitID(), ToCoords, FromCoords,
+			                      MoveDef->bIsAnimated, /*bConcurrentWithNext=*/true)));
+	}
 	Payload.Steps.Add(TInstancedStruct<FTacLogStepBase>::Make<FTacLogMoveStep>(
-		FTacLogMoveStep::Make(Owner->GetUnitID(), FromCoords, TargetCell, MoveDef->bIsAnimated)));
+		FTacLogMoveStep::Make(Owner->GetUnitID(), FromCoords, ToCoords, MoveDef->bIsAnimated)));
 	LogSubsystem->CloseEvent(EventId, TInstancedStruct<FTacLogPayload>::Make<FAbilityUsePayload>(MoveTemp(Payload)));
 
 	ConsumeUse();

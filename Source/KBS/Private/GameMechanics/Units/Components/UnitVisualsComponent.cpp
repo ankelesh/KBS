@@ -5,6 +5,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInterface.h"
+#include "GameplayTypes/CollisionChannels.h"
 UUnitVisualsComponent::UUnitVisualsComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
@@ -234,6 +235,7 @@ void UUnitVisualsComponent::SetupCollisionForMesh(UPrimitiveComponent* MeshCompo
 	{
 		MeshComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 		MeshComponent->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+		MeshComponent->SetCollisionResponseToChannel(ECC_TacPick, ECR_Overlap);
 	}
 }
 void UUnitVisualsComponent::AttachWeaponMesh(UStaticMesh* WeaponMesh, FName SocketName)

@@ -44,6 +44,10 @@ struct FMoveActionContext
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Move")
 	TArray<FPresentationMoveSegment> Path;
 
+	// Orientation the actor settles into after the last segment; segment TargetRotation is travel-facing only
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Move")
+	FRotator FinalRotation = FRotator::ZeroRotator;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Move|Effects")
 	TObjectPtr<USoundBase> SFX;
 

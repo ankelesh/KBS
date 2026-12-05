@@ -29,6 +29,8 @@ protected:
 private:
 	bool OnTick(float DeltaTime);
 	void UpdateFacing();
+	// Draw area is a minimum; long text grows it so nothing is clipped.
+	void FitDrawSizeToText(UFloatingTextWidget& Widget);
 
 	// Slow ease for the first FastFadeStart of Duration, quick ease for the remainder.
 	static float ComputeFadeAlpha(float t);

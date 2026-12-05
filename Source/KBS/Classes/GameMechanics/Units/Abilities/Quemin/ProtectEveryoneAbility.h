@@ -29,6 +29,7 @@ public:
 	virtual FAbilityExecutionResult Execute(FTacCoordinates TargetCell) override;
 	virtual bool CanExecute(FTacCoordinates TargetCell) const override { return CanExecute(); }
 	virtual bool CanExecute() const override;
+	virtual bool IsSelfCast() const override { return true; }
 	virtual void Subscribe() override;
 	virtual void Unsubscribe() override;
 

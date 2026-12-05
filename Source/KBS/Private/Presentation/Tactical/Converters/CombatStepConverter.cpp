@@ -7,10 +7,13 @@
 #include "GameMechanics/Tactical/Grid/Subsystems/Logs/TacLogPayloads.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
 #include "GameMechanics/Units/Unit.h"
+#include "GameMechanics/Units/UnitGridMetadata.h"
 #include "GameMechanics/Units/Components/UnitVisualsComponent.h"
 #include "GameplayTypes/Tags/Visual/UnitVisualTags.h"
 #include "Presentation/Tactical/Actions/FloatingTextPresentationAction.h"
 #include "Presentation/Core/Actions/MontagePresentationAction.h"
+#include "Presentation/Core/Actions/MovePresentationAction.h"
+#include "GameplayTypes/TacticalMovementConstants.h"
 #include "Presentation/Tactical/Actions/AoEReactionPresentationAction.h"
 #include "Math/RandomStream.h"
 #include "NiagaraSystem.h"
@@ -55,6 +58,53 @@ namespace
 		UMontagePresentationAction* Action = NewObject<UMontagePresentationAction>();
 		Action->Context = Context;
 		return Action;
+	}
+
+	UMovePresentationAction* MakeSnapRotationAction(AUnit* Actor, const FVector& Location, const FRotator& Rotation)
+	{
+		UMovePresentationAction* Action = NewObject<UMovePresentationAction>();
+		Action->Context.Actor = Actor;
+		Action->Context.Path.Add(FPresentationMoveSegment(Location, Location, 0.f, Rotation));
+		Action->Context.FinalRotation = Rotation;
+		return Action;
+	}
+
+	UMovePresentationAction* MakeFaceTargetAction(AUnit* Attacker, const FTacLogCombatStep& Step,
+	                                              const FPresentationBuildContext& Context)
+	{
+		FTacCoordinates FaceCoords = FTacCoordinates::Invalid();
+		if (Context.AbilityPayload && Context.AbilityPayload->Command.IsValidCell())
+		{
+			FaceCoords = Context.AbilityPayload->Command;
+		}
+		else if (!Step.HitRecords.IsEmpty())
+		{
+			FaceCoords = Step.HitRecords[0].TargetCoords;
+		}
+		if (!FaceCoords.IsValidCell())
+		{
+			return nullptr;
+		}
+
+		const FVector From = Context.GridSubsystem->GetCellWorldLocation(Attacker->GetGridMetadata().Coords);
+		FVector Direction = Context.GridSubsystem->GetCellWorldLocation(FaceCoords) - From;
+		Direction.Z = 0.f;
+		if (Direction.IsNearlyZero())
+		{
+			return nullptr;
+		}
+
+		FRotator Facing = Direction.Rotation();
+		Facing.Yaw += FTacMovementConstants::ModelForwardOffset;
+		return MakeSnapRotationAction(Attacker, From, Facing);
+	}
+
+	// Returns the attacker to the orientation its grid metadata owns, undoing the face-target turn.
+	UMovePresentationAction* MakeRestoreOrientationAction(AUnit* Attacker, const FPresentationBuildContext& Context)
+	{
+		const FUnitGridMetadata& Metadata = Attacker->GetGridMetadata();
+		const FVector From = Context.GridSubsystem->GetCellWorldLocation(Metadata.Coords);
+		return MakeSnapRotationAction(Attacker, From, UUnitVisualsComponent::OrientationToRotation(Metadata.Orientation));
 	}
 
 	UFloatingTextPresentationAction* MakeHitText(AUnit* Target, const FTacLogHitRecord& Hit,
@@ -225,9 +275,16 @@ void TacticalLogConverters::ConvertCombatStep(const FTacLogCombatStep& Step,
 	const float HitReactionTimeout = Context.Config ? Context.Config->HitReactionTimeout : 1.5f;
 	const float DeathTimeout       = Context.Config ? Context.Config->DeathTimeout       : 4.f;
 
-	// Phase 1: Attacker swing montage.
+	// Phase 1: Attacker turns to the target, then swing montage.
+	bool bAttackerTurned = false;
 	if (AUnit* const* FoundAttacker = Context.UnitLookup->Find(Step.AttackerId))
 	{
+		if (UMovePresentationAction* TurnAction = MakeFaceTargetAction(*FoundAttacker, Step, Context))
+		{
+			OutActions.Add(TurnAction);
+			bAttackerTurned = true;
+		}
+
 		if (UMontagePresentationAction* SwingAction = MakeMontageAction(*FoundAttacker, Step.WeaponAnimTag, ImpactNotify))
 		{
 			OutActions.Add(SwingAction);
@@ -305,9 +362,15 @@ void TacticalLogConverters::ConvertCombatStep(const FTacLogCombatStep& Step,
 		}
 	}
 
+	// Phase 6: Attacker turns back to its grid orientation (only if Phase 1 turned it).
+	if (AUnit* const* FoundAttacker = Context.UnitLookup->Find(Step.AttackerId); FoundAttacker && bAttackerTurned)
+	{
+		OutActions.Add(MakeRestoreOrientationAction(*FoundAttacker, Context));
+	}
+
 	if (bDump)
 	{
-		const int32 Added   = OutActions.Num() - BaseActionCount;
+		const int32 Added  = OutActions.Num() - BaseActionCount;
 		const FString EventStr = Context.EventId.IsValid() ? Context.EventId.ToString() : TEXT("(no event)");
 		UE_LOG(LogKBSPresentation, Log,
 			TEXT("[PresentationDump] CombatStep event=%s attacker=%s: +%d actions"),

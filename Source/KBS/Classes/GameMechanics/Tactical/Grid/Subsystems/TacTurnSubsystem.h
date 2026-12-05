@@ -59,12 +59,14 @@ public:
 	void RegisterSummonedUnit(AUnit* Unit);
 
 	// Input forwarding
-	void UnitClicked(AUnit* Unit);
 	void CellClicked(FTacCoordinates Cell);
 	void AbilityClicked(UUnitAbility* Ability);
 
 	int32 GetCurrentRound() const { return CurrentRound; }
 	bool HasBattleStarted() const { return bBattleStarted; }
+	bool IsBattleOver() const { return CurrentStateEnum == ETurnState::EBattleEndState; }
+	// Cells the player may currently target; empty when no input is awaited.
+	TArray<FTacCoordinates> GetSelectableCells() const;
 	UTacAICombatService* GetAICombatService() const { return AICombatService; }
 
 	// Turn order queries
@@ -77,8 +79,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void OnPresentationComplete();
 
-	// Builds + plays the spine slice appended since LastPresentedEventId. Returns true if a non-empty
-	// sequence was enqueued+played (caller should park until OnPresentationComplete).
+	// Builds + plays the spine slice appended since LastPresentedEventId. Returns true if playback is still
+	// running (caller should park until OnPresentationComplete); false if there was nothing to play or it
+	// finished immediately, in which case OnPresentationComplete is not forwarded to the current state.
 	bool PresentPendingSlice();
 
 private:
@@ -132,6 +135,7 @@ private:
 
 	FGuid LastPresentedEventId;          // spine cursor: last event already converted+played
 	bool  bAwaitingPresentation = false; // subsystem-level park flag (between-state gate)
+	bool  bStartingPlayback = false;     // completion arriving now is synchronous and must not re-enter
 
 	TArray<ETurnState>        PhaseHistory;
 	TArray<FTransitionRecord> TransitionHistory;

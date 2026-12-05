@@ -6,6 +6,7 @@
 class ATacBattleGrid;
 class UBoxComponent;
 class UProceduralMeshComponent;
+struct FTacCoordinates;
 
 UCLASS()
 class KBS_API UGridVisualMeshComponent : public UActorComponent
@@ -14,6 +15,7 @@ class KBS_API UGridVisualMeshComponent : public UActorComponent
 public:
 	UGridVisualMeshComponent();
 	void Initialize(ATacBattleGrid* InGrid);
+	bool FindCellByBox(const UPrimitiveComponent* Box, FTacCoordinates& OutCell) const;
 
 	UPROPERTY(EditAnywhere, Category = "Debug")
 	bool bDebugDrawBoxes = false;

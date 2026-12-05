@@ -6,18 +6,18 @@
 class UUnitDefinition;
 class UTeamUnitSlot;
 class UGridPanel;
+struct FTeamFormation;
 
 UCLASS(Blueprintable)
 class KBS_API UTeamGridPanel : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	// Refresh slot visuals from the HUD's authoritative slot data (6 elements: [Row*2+Col])
-	void RefreshFromSlots(const TArray<TObjectPtr<UUnitDefinition>>& Slots);
+	void RefreshFromFormation(const FTeamFormation& Formation);
 
-	// Called by TeamUnitSlot on drop/clear — routed to PickerHUD
-	void NotifyDrop(UUnitDefinition* Definition, int32 Row, int32 Col);
-	void NotifyClear(int32 Row, int32 Col);
+	// Called by TeamUnitSlot on drop/clear, routed to PickerHUD
+	void NotifyDrop(UUnitDefinition* Definition, int32 Lane, int32 Rank);
+	void NotifyClear(int32 Lane, int32 Rank);
 
 	DECLARE_DELEGATE_ThreeParams(FOnUnitDropped, UUnitDefinition*, int32, int32);
 	FOnUnitDropped OnUnitDropped;
@@ -26,17 +26,12 @@ public:
 	FOnSlotCleared OnSlotCleared;
 
 protected:
-	virtual void NativeConstruct() override;
+	virtual void NativeOnInitialized() override;
 
-	// Designer places a UGridPanel named SlotGrid (3 rows x 2 cols) in the BP
+	// Filled at runtime: one column per lane, one row per rank (front rank on top)
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<UGridPanel> SlotGrid;
-	UPROPERTY(EditDefaultsOnly) TSubclassOf<UTeamUnitSlot> SlotClass;
+	UPROPERTY(EditDefaultsOnly, Category = "Picker") TSubclassOf<UTeamUnitSlot> SlotClass;
 
 private:
-	static constexpr int32 Rows = 3;
-	static constexpr int32 Cols = 2;
-
-	TObjectPtr<UTeamUnitSlot> GetSlot(int32 Row, int32 Col) const;
-
-	UPROPERTY() TArray<TObjectPtr<UTeamUnitSlot>> CreatedSlots; // [Row*Cols+Col]
+	UPROPERTY() TArray<TObjectPtr<UTeamUnitSlot>> CreatedSlots; // [Rank*Lanes+Lane]
 };

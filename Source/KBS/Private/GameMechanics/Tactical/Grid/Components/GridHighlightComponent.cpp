@@ -19,18 +19,8 @@ void UGridHighlightComponent::Initialize(USceneComponent* InRoot, UGridConfig* I
 
 void UGridHighlightComponent::CreateHighlightPool()
 {
-	if (!Root || !Config)
-	{
-		UE_LOG(LogTemp, Error, TEXT("GridHighlightComponent: Cannot create highlight pool, missing Root or Config!"));
-		return;
-	}
-
-	ATacBattleGrid* Grid = Cast<ATacBattleGrid>(GetOwner());
-	if (!Grid)
-	{
-		UE_LOG(LogTemp, Error, TEXT("GridHighlightComponent: Cannot create highlight pool, Grid is null!"));
-		return;
-	}
+	checkf(Root && Config, TEXT("GridHighlightComponent: Initialize must run before CreateHighlightPool"));
+	ATacBattleGrid* Grid = CastChecked<ATacBattleGrid>(GetOwner());
 
 	const float DecalHalfSize = Config->CellSize * 0.5f;
 	constexpr int32 PoolSize = FGridConstants::TotalCells * 2; // 50 total
@@ -45,7 +35,7 @@ void UGridHighlightComponent::CreateHighlightPool()
 		Instance.Decal = NewObject<UDecalComponent>(Grid);
 		Instance.Decal->RegisterComponent();
 		Instance.Decal->AttachToComponent(Root, FAttachmentTransformRules::KeepRelativeTransform);
-		Instance.Decal->DecalSize = FVector(10.0f, DecalHalfSize, DecalHalfSize);
+		Instance.Decal->DecalSize = FVector(Config->DecalHalfDepth, DecalHalfSize, DecalHalfSize);
 		Instance.Decal->SetVisibility(false);
 
 		// Create Niagara component (if systems are configured)
@@ -181,7 +171,7 @@ void UGridHighlightComponent::ShowHighlights(const TArray<FTacCoordinates>& Cell
 
 		// Setup decal
 		Instance.Decal->SetDecalMaterial(Material);
-		Instance.Decal->SetWorldLocation(CellLocation);
+		Instance.Decal->SetWorldLocation(CellLocation - FVector(0.f, 0.f, Config->DecalHalfDepth));
 		Instance.Decal->SetWorldRotation(FRotator(-90.0f, 0.0f, 0.0f));
 		Instance.Decal->SetVisibility(true);
 
@@ -189,8 +179,7 @@ void UGridHighlightComponent::ShowHighlights(const TArray<FTacCoordinates>& Cell
 		if (NiagaraSystem)
 		{
 			Instance.Niagara->SetAsset(NiagaraSystem);
-			Instance.Niagara->SetWorldLocation(CellLocation + NIAGARA_CELL_OFFSET);
-			Instance.Niagara->Activate(true);
+			Instance.Niagara->SetWorldLocation(CellLocation + NIAGARA_CELL_OFFSET);			Instance.Niagara->Activate(true);
 		}
 		else
 		{

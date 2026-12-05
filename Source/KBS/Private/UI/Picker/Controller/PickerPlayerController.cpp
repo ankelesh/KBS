@@ -4,12 +4,11 @@
 void APickerPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
+	checkf(PickerHUDClass, TEXT("APickerPlayerController: PickerHUDClass not set in Blueprint defaults"));
+
 	bShowMouseCursor = true;
 	SetInputMode(FInputModeUIOnly());
 
-	if (PickerHUDClass)
-	{
-		PickerHUD = CreateWidget<UPickerHUD>(this, PickerHUDClass);
-		PickerHUD->AddToViewport();
-	}
+	PickerHUD = CreateWidget<UPickerHUD>(this, PickerHUDClass);
+	PickerHUD->AddToViewport();
 }

@@ -68,7 +68,8 @@ public:
 	void Initialize(ATacBattleGrid* InGrid);
 
 	// Primary FTacCoordinates-based interface
-	bool PlaceUnit(AUnit* Unit, FTacCoordinates Coords);
+	// bApplyVisuals=false: data-only placement; actor location/rotation are left to a presentation action
+	bool PlaceUnit(AUnit* Unit, FTacCoordinates Coords, bool bApplyVisuals = true);
 	AUnit* GetUnit(FTacCoordinates Coords) const;
 	bool RemoveUnit(FTacCoordinates Coords);
 	bool RemoveUnit(AUnit* Unit);
@@ -97,13 +98,16 @@ public:
 	ATacBattleGrid* GetGrid() const { return Grid; }
 
 	bool IsCellOccupied(FTacCoordinates Coords) const;
+	// True if placing a multi-cell Unit at Primary would find its extra cell held by another unit.
+	// Flank cells compress units to one cell and are never blocked this way.
+	bool IsExtraCellBlocked(const AUnit* Unit, FTacCoordinates Primary) const;
 	TArray<FTacCoordinates> GetValidPlacementCells(ETacGridLayer Layer) const;
 	// Iterates all cells in Layer; adds coords where Predicate returns true
-	void FilterCells(AUnit* SourceUnit, ETacGridLayer Layer, QueryPredicates::FCellFilterPredicate Predicate,
+	void FilterCells(AUnit* SourceUnit, ETacGridLayer Layer, QueryPredicates::FCellFilterRef Predicate,
 	                 TArray<FTacCoordinates>& OutCells) const;
-	bool TestCells(AUnit* SourceUnit, ETacGridLayer Layer, QueryPredicates::FCellFilterPredicate Predicate) const;
-	void FilterCorpseCells(AUnit* SourceUnit, QueryPredicates::FCorpseFilterPredicate Predicate, TArray<FTacCoordinates>& OutCells) const;
-	bool TestCorpseCells(AUnit* SourceUnit, QueryPredicates::FCorpseFilterPredicate Predicate) const;
+	bool TestCells(AUnit* SourceUnit, ETacGridLayer Layer, QueryPredicates::FCellFilterRef Predicate) const;
+	void FilterCorpseCells(AUnit* SourceUnit, QueryPredicates::FCorpseFilterRef Predicate, TArray<FTacCoordinates>& OutCells) const;
+	bool TestCorpseCells(AUnit* SourceUnit, QueryPredicates::FCorpseFilterRef Predicate) const;
 	
 	void PushCorpse(AUnit* Unit, FTacCoordinates Coords);
 	AUnit* GetTopCorpse(FTacCoordinates Coords) const;

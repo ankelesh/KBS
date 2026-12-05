@@ -4,4 +4,5 @@
 APickerGameMode::APickerGameMode()
 {
 	PlayerControllerClass = APickerPlayerController::StaticClass();
+	DefaultPawnClass = nullptr;
 }

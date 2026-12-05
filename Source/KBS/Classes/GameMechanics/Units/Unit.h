@@ -23,8 +23,6 @@ class UUnitChargeComponent;
 class UUnitActionHistoryComponent;
 struct FUnitInstantChange;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnUnitClicked, AUnit*, ClickedUnit, FKey, ButtonPressed);
-
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnUnitAttacked, AUnit*, Victim, AUnit*, Attacker);
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnUnitDamaged, AUnit*, Victim, AUnit*, Attacker);
@@ -91,8 +89,6 @@ public:
 
 	// --- Outgoing Events ---
 	UPROPERTY(BlueprintAssignable, Category = "Events")
-	FOnUnitClicked OnUnitClicked;
-	UPROPERTY(BlueprintAssignable, Category = "Events")
 	FOnUnitAttacked OnUnitAttacked;
 	UPROPERTY(BlueprintAssignable, Category = "Events")
 	FOnUnitDamaged OnUnitDamaged;
@@ -149,7 +145,6 @@ public:
 	FOnUnitCombatResolutionHook OnCombatResolutionEffectApplied;
 
 	// --- Incoming Event Handlers ---
-	virtual void NotifyActorOnClicked(FKey ButtonPressed = EKeys::LeftMouseButton) override;
 	UFUNCTION()
 	void HandleTurnStart(bool Emits = true);
 	UFUNCTION()

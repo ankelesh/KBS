@@ -12,7 +12,7 @@ class KBS_API UUnitRosterPanel : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	// Populated manually in BP defaults or via code before NativeConstruct
+	// Optional hand-picked roster. Empty means every UnitDefinition known to the AssetManager.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Roster")
 	TArray<TObjectPtr<UUnitDefinition>> UnitRoster;
 
@@ -20,8 +20,11 @@ public:
 	FOnUnitInfoRequested OnUnitInfoRequested;
 
 protected:
-	virtual void NativeConstruct() override;
+	virtual void NativeOnInitialized() override;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<UScrollBox> RosterScrollBox;
-	UPROPERTY(EditDefaultsOnly) TSubclassOf<UUnitRosterSlot> SlotClass;
+	UPROPERTY(EditDefaultsOnly, Category = "Roster") TSubclassOf<UUnitRosterSlot> SlotClass;
+
+private:
+	static TArray<UUnitDefinition*> LoadAllDefinitions();
 };

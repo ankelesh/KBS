@@ -5,28 +5,34 @@
 
 void UUnitRosterSlot::SetDefinition(UUnitDefinition* InDefinition)
 {
+	checkf(InDefinition, TEXT("UUnitRosterSlot: null definition"));
 	Definition = InDefinition;
-	if (UnitNameLabel && Definition)
-	{
-		UnitNameLabel->SetText(FText::FromString(Definition->UnitName));
-	}
+	const FString SizeSuffix = Definition->UnitSize > 1 ? TEXT("  [large]") : TEXT("");
+	UnitNameLabel->SetText(FText::FromString(Definition->UnitName + SizeSuffix));
 }
 
 FReply UUnitRosterSlot::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
 {
-	if (InMouseEvent.IsMouseButtonDown(EKeys::RightMouseButton))
+	if (InMouseEvent.GetEffectingButton() == EKeys::RightMouseButton)
 	{
 		OnRightClicked.ExecuteIfBound(Definition);
 		return FReply::Handled();
 	}
-	return UUserWidget::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
+	if (InMouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
+	{
+		return FReply::Handled().DetectDrag(TakeWidget(), EKeys::LeftMouseButton);
+	}
+	return Super::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
 }
 
 void UUnitRosterSlot::NativeOnDragDetected(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent, UDragDropOperation*& OutOperation)
 {
-	if (!Definition) return;
-	UUnitDragDropOperation* Op = NewObject<UUnitDragDropOperation>(this);
-	Op->Definition = Definition;
-	Op->DefaultDragVisual = this;
-	OutOperation = Op;
+	// A copy: using this widget itself as the visual would pull it out of the roster
+	UUnitRosterSlot* Visual = CreateWidget<UUnitRosterSlot>(GetOwningPlayer(), GetClass());
+	Visual->SetDefinition(Definition);
+
+	UUnitDragDropOperation* Operation = NewObject<UUnitDragDropOperation>(this);
+	Operation->Definition = Definition;
+	Operation->DefaultDragVisual = Visual;
+	OutOperation = Operation;
 }

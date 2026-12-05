@@ -201,13 +201,19 @@ struct KBS_API FTacLogMoveStep : public FTacLogStepBase
 	UPROPERTY()
 	bool bIsAnimated = false;
 
-	static FTacLogMoveStep Make(FGuid InUnitId, FTacCoordinates From, FTacCoordinates To, bool bInIsAnimated)
+	// Presentation plays this move alongside the next step instead of before it (swap partner)
+	UPROPERTY()
+	bool bConcurrentWithNext = false;
+
+	static FTacLogMoveStep Make(FGuid InUnitId, FTacCoordinates From, FTacCoordinates To, bool bInIsAnimated,
+	                            bool bInConcurrentWithNext = false)
 	{
 		FTacLogMoveStep Step;
 		Step.UnitId = InUnitId;
 		Step.FromCoords = From;
 		Step.ToCoords = To;
 		Step.bIsAnimated = bInIsAnimated;
+		Step.bConcurrentWithNext = bInConcurrentWithNext;
 		return Step;
 	}
 };

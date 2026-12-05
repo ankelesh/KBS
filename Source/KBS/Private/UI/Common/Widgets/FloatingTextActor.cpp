@@ -7,6 +7,7 @@ namespace
 {
 	const TCHAR* FloatingTextWidgetPath = TEXT("/Game/_KBS/Blueprints/HUD/Tactical/Labels/WBP_FloatingText.WBP_FloatingText_C");
 	const FVector2D FloatingTextDrawSize(200.f, 50.f);
+	constexpr float FloatingTextPadding = 20.f;
 }
 
 AFloatingTextActor::AFloatingTextActor()
@@ -30,6 +31,7 @@ void AFloatingTextActor::Init(const FText& Text, const FLinearColor& Color)
 	UFloatingTextWidget* Widget = Cast<UFloatingTextWidget>(WidgetComponent->GetUserWidgetObject());
 	checkf(Widget, TEXT("FloatingTextActor requires WidgetClass to be assigned to a UFloatingTextWidget Blueprint"));
 	Widget->SetupText(Text, Color);
+	FitDrawSizeToText(*Widget);
 
 	StartLocation = GetActorLocation();
 	StartColor = Color;
@@ -39,6 +41,15 @@ void AFloatingTextActor::Init(const FText& Text, const FLinearColor& Color)
 
 	TickerHandle = FTSTicker::GetCoreTicker().AddTicker(
 		FTickerDelegate::CreateUObject(this, &AFloatingTextActor::OnTick), 0.f);
+}
+
+void AFloatingTextActor::FitDrawSizeToText(UFloatingTextWidget& Widget)
+{
+	Widget.ForceLayoutPrepass();
+	const FVector2D TextSize = Widget.GetTextDesiredSize();
+	WidgetComponent->SetDrawSize(FVector2D(
+		FMath::Max(FloatingTextDrawSize.X, TextSize.X + FloatingTextPadding),
+		FMath::Max(FloatingTextDrawSize.Y, TextSize.Y + FloatingTextPadding)));
 }
 
 bool AFloatingTextActor::OnTick(float DeltaTime)

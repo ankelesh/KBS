@@ -31,6 +31,7 @@ public:
 	UAnimMontage* ResolveAnimation(FGameplayTag Tag) const;
 	void SetIsDead(bool bDead);
 	void SetIsMoving(bool bMoving);
+	static FRotator OrientationToRotation(EUnitOrientation Orientation);
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<USceneComponent> VisualsRoot;
@@ -43,7 +44,6 @@ private:
 	void SetupCollisionForMesh(UPrimitiveComponent* MeshComponent);
 	UFUNCTION() void OnOwnerFieldPresenceChanged(AUnit* Unit, bool bIsOnField);
 	void OnOwnerOrientationChanged(EUnitOrientation NewOrientation);
-	static FRotator OrientationToRotation(EUnitOrientation Orientation);
 
 	TObjectPtr<UUnitAnimationSet> AnimationSet;
 
