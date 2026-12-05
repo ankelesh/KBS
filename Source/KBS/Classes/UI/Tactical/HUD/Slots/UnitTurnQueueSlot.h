@@ -47,8 +47,20 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	class UTextBlock* InitiativeLabel;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
+	FLinearColor CurrentUnitFrameColor = FLinearColor(0.942708f, 0.610009f, 0.106143f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
+	FLinearColor AttackerFrameColor = FLinearColor(0.376736f, 0.038498f, 0.025096f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals")
+	FLinearColor DefenderFrameColor = FLinearColor(0.148269f, 0.335069f, 0.020116f);
+
 	UPROPERTY(BlueprintReadOnly)
 	TObjectPtr<AUnit> TrackedUnit = nullptr;
+
+private:
+	void UpdateFrameColor(bool bIsCurrentUnit);
 
 public:
 	// Blueprint hooks for custom visual styling (empty by default, override to add styling)

@@ -49,9 +49,6 @@ protected:
 	class USizeBox* SizeBox;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	class UOverlay* SlotRoot;
-
-	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	class UBorder* SelectionBorder;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))

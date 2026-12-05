@@ -16,6 +16,8 @@ void UHoveredUnitPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
 
+	Clear();
+
 	// Get owning HUD
 	ATacticalGameController* TacticalController = Cast<ATacticalGameController>(GetOwningPlayer());
 	checkf(TacticalController, TEXT("UHoveredUnitPanel::NativeConstruct - TacticalGameController is null"));
@@ -84,6 +86,8 @@ void UHoveredUnitPanel::Clear()
 
 	UnbindFromHoveredUnit();
 	HoveredUnit = nullptr;
+
+	SetVisibility(ESlateVisibility::Hidden);
 }
 
 void UHoveredUnitPanel::UnbindFromHoveredUnit()
@@ -118,6 +122,7 @@ void UHoveredUnitPanel::RefreshPanel(AUnit* Unit)
 
 	UnbindFromHoveredUnit();
 	HoveredUnit = Unit;
+	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 	HoveredUnit->EffectManager->OnActiveEffectsChanged.AddDynamic(this, &UHoveredUnitPanel::OnEffectsChanged);
 
 	// Stats are a snapshot; effects stay live through OnActiveEffectsChanged

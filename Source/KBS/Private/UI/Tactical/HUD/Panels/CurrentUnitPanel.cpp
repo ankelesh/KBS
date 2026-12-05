@@ -20,6 +20,8 @@ void UCurrentUnitPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
 
+	Clear();
+
 	// Get TurnSubsystem
 	if (UWorld* World = GetWorld())
 	{
@@ -122,6 +124,8 @@ void UCurrentUnitPanel::Clear()
 	}
 
 	CurrentUnit = nullptr;
+
+	SetVisibility(ESlateVisibility::Hidden);
 }
 
 void UCurrentUnitPanel::OnTurnStarted(AUnit* Unit)
@@ -161,6 +165,7 @@ void UCurrentUnitPanel::RefreshPanel(AUnit* Unit)
 
 	UnbindFromCurrentUnit();
 	CurrentUnit = Unit;
+	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 
 	// Bind to unit events
 	CurrentUnit->OnHealthChanged.AddDynamic(this, &UCurrentUnitPanel::OnHealthChanged);

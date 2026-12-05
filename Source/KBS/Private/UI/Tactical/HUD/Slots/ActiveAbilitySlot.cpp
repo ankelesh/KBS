@@ -1,8 +1,5 @@
 #include "UI/Tactical/HUD/Slots/ActiveAbilitySlot.h"
 #include "Components/SizeBox.h"
-#include "Components/Overlay.h"
-#include "Blueprint/WidgetTree.h"
-#include "Components/OverlaySlot.h"
 #include "Components/Border.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
@@ -13,36 +10,6 @@
 void UActiveAbilitySlot::NativeConstruct()
 {
 	Super::NativeConstruct();
-
-	// Only build hierarchy programmatically if Blueprint didn't bind widgets via BindWidget.
-	// If Super already resolved SizeBox from the Blueprint designer, use those widgets as-is.
-	if (!SizeBox)
-	{
-		SizeBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-		WidgetTree->RootWidget = SizeBox;
-
-		SlotRoot = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass());
-		SizeBox->AddChild(SlotRoot);
-
-		UOverlay* VisualOverlay = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass());
-		SlotRoot->AddChildToOverlay(VisualOverlay);
-
-		SelectionBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
-		VisualOverlay->AddChildToOverlay(SelectionBorder);
-
-		UOverlay* IconOverlay = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass());
-		VisualOverlay->AddChildToOverlay(IconOverlay);
-
-		AbilityIcon = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-		IconOverlay->AddChildToOverlay(AbilityIcon);
-
-		Charges = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
-		Charges->SetText(FText::FromString(TEXT("0")));
-		IconOverlay->AddChildToOverlay(Charges);
-
-		SlotButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass());
-		SlotRoot->AddChildToOverlay(SlotButton);
-	}
 
 	SlotButton->OnClicked.AddDynamic(this, &UActiveAbilitySlot::OnSlotButtonClicked);
 

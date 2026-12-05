@@ -41,10 +41,20 @@ void UUnitTurnQueueSlot::SetupSlot(AUnit* Unit, int32 RolledInitiative, bool bIs
 	if (SlotBorder)
 	{
 		SlotBorder->SetVisibility(ESlateVisibility::Visible);
+		UpdateFrameColor(bIsCurrentUnit);
 	}
 
 	// Call BP hook for custom styling
 	BP_OnSetupSlot(Unit, RolledInitiative, bIsCurrentUnit);
+}
+
+void UUnitTurnQueueSlot::UpdateFrameColor(bool bIsCurrentUnit)
+{
+	const FLinearColor& TeamColor = TrackedUnit->GetTeamSide() == ETeamSide::Defender
+		? DefenderFrameColor
+		: AttackerFrameColor;
+
+	SlotBorder->SetBrushColor(bIsCurrentUnit ? CurrentUnitFrameColor : TeamColor);
 }
 
 void UUnitTurnQueueSlot::Clear()

@@ -28,7 +28,7 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Unit Charge Panel|Events")
 	void BP_OnUnitSet(AUnit* NewUnit);
 
-	// Called when unit has no charge component — hide your root here
+	// Called when unit has no charge component
 	UFUNCTION(BlueprintImplementableEvent, Category = "Unit Charge Panel|Events")
 	void BP_OnHidden();
 

@@ -9,6 +9,8 @@ void UUnitChargePanel::NativeConstruct()
 {
 	Super::NativeConstruct();
 
+	Clear();
+
 	if (UWorld* World = GetWorld())
 	{
 		TurnSubsystem = World->GetSubsystem<UTacTurnSubsystem>();
@@ -46,6 +48,8 @@ void UUnitChargePanel::Clear()
 
 	SlotMap.Empty();
 	CurrentUnit = nullptr;
+
+	SetVisibility(ESlateVisibility::Hidden);
 }
 
 void UUnitChargePanel::OnTurnStarted(AUnit* Unit)
@@ -85,6 +89,7 @@ void UUnitChargePanel::SetupForUnit(AUnit* Unit)
 	BoundComponent->OnChargeChanged.AddDynamic(this, &UUnitChargePanel::OnChargeChangedHandler);
 
 	RebuildSlots(ChargeComponent);
+	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 	BP_OnUnitSet(Unit);
 }
 

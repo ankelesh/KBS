@@ -1,17 +1,7 @@
 #include "UI/Tactical/HUD/Slots/PassiveAbilitySlot.h"
 #include "Components/Image.h"
-#include "Blueprint/WidgetTree.h"
 #include "GameMechanics/Units/Abilities/AbilityDisplayData.h"
 #include "GameMechanics/Units/Abilities/UnitAbility.h"
-
-void UPassiveAbilitySlot::NativeConstruct()
-{
-	Super::NativeConstruct();
-
-	// Create AbilityIcon image
-	AbilityIcon = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-	WidgetTree->RootWidget = AbilityIcon;
-}
 
 void UPassiveAbilitySlot::NativeDestruct()
 {
