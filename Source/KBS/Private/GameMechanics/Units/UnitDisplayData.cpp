@@ -100,6 +100,7 @@ FString ConvertArmourMap(const TMap<EDamageSource, int32>& ArmourMap)
 }
 FUnitDisplayData BuildUnitDisplayData(
 	const FString& UnitName,
+	const FText& Description,
 	float CurrentHealth,
 	const FUnitCoreStats& Stats,
 	UTexture2D* PortraitTexture,
@@ -110,6 +111,7 @@ FUnitDisplayData BuildUnitDisplayData(
 {
 	FUnitDisplayData DisplayData;
 	DisplayData.UnitName = UnitName;
+	DisplayData.Description = Description;
 	DisplayData.CurrentHealth = CurrentHealth;
 	DisplayData.MaxHealth = Stats.Health.GetMaximum();
 	DisplayData.Initiative = Stats.Initiative.GetValue();

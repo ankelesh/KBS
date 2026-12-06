@@ -177,8 +177,9 @@ FUnitDisplayData AUnit::GetDisplayData() const
 	const TArray<TObjectPtr<UBattleEffect>> Effects = EffectManager
 		                                                  ? EffectManager->GetActiveEffects()
 		                                                  : TArray<TObjectPtr<UBattleEffect>>();
-	return BuildUnitDisplayData(Name, BaseStats.Health.GetCurrent(), BaseStats, Portrait, Effects, Weapons,
-	                            GridMetadata.Team);
+	checkf(UnitDefinition, TEXT("GetDisplayData: unit has no definition"));
+	return BuildUnitDisplayData(Name, UnitDefinition->Description, BaseStats.Health.GetCurrent(), BaseStats, Portrait, Effects,
+	                            Weapons, GridMetadata.Team);
 }
 
 float AUnit::GetMovementSpeed() const

@@ -33,6 +33,8 @@ public:
 	// returns up to Trunc units from queue except current
 	TArray<AUnit*> GetRemainingUnits(int32 TruncList=-1) const;
 	int32 GetUnitInitiative(AUnit* Unit) const;
+	// true while the unit sits in the queue after waiting, until its delayed turn is over
+	bool HasWaited(const AUnit* Unit) const;
 	// returns previous current unit, pops queue and replaces current unit
 	AUnit* Advance();
 	// Resorts queue by Unit ModifiedStats->Initiative

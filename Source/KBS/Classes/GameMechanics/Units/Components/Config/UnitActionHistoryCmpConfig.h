@@ -2,12 +2,22 @@
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
 #include "GameMechanics/Units/Components/Config/UnitComponentConfig.h"
+#include "GameMechanics/Units/Components/Config/ActionHistoryDisplay.h"
 #include "UnitActionHistoryCmpConfig.generated.h"
+
 
 USTRUCT(BlueprintType)
 struct KBS_API FUnitActionHistoryCmpConfig : public FUnitComponentConfig
 {
 	GENERATED_BODY()
+
+	// Must contain every tracked action
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "History|Display")
+	TMap<FGameplayTag, FActionHistoryDisplay> ActionDisplay;
+
+	// What completing the sequence grants; icon is required
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "History|Display")
+	FActionHistoryDisplay SequenceReward;
 
 	// Ability tags that count as actions. The first one an ability carries is its action; abilities with none are ignored.
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "History")

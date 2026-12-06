@@ -280,6 +280,11 @@ int32 UTacTurnSubsystem::GetUnitInitiative(AUnit* Unit) const
 	return TurnOrder ? TurnOrder->GetUnitInitiative(Unit) : 0;
 }
 
+bool UTacTurnSubsystem::HasWaited(const AUnit* Unit) const
+{
+	return TurnOrder->HasWaited(Unit);
+}
+
 void UTacTurnSubsystem::HandleUnitDied(AUnit* Unit)
 {
 	TurnOrder->RemoveUnit(Unit);

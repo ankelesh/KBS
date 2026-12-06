@@ -18,8 +18,27 @@ void UUnitActionHistoryComponent::InitializeFromConfig(const FUnitActionHistoryC
 		checkf(Config.TrackedActions.Contains(Step), TEXT("Action history: sequence step '%s' is not a tracked action"),
 		       *Step.ToString());
 	}
+	for (const FGameplayTag& Tracked : Config.TrackedActions)
+	{
+		const FActionHistoryDisplay* Display = Config.ActionDisplay.Find(Tracked);
+		checkf(Display && Display->Icon, TEXT("Action history: tracked action '%s' has no display icon"), *Tracked.ToString());
+	}
+	checkf(Config.SequenceReward.Icon || Config.TargetSequence.IsEmpty(), TEXT("Action history: sequence reward has no icon"));
 	TrackedActions = Config.TrackedActions;
+	ActionDisplay = Config.ActionDisplay;
+	SequenceReward = Config.SequenceReward;
 	Tracker.Init(Config.TargetSequence);
+}
+
+void UUnitActionHistoryComponent::ResetSequence()
+{
+	Tracker.ResetSequence();
+	OnHistoryChanged.Broadcast();
+}
+
+const FActionHistoryDisplay& UUnitActionHistoryComponent::GetActionDisplay(const FGameplayTag& Action) const
+{
+	return ActionDisplay.FindChecked(Action);
 }
 
 void UUnitActionHistoryComponent::OnAbilityUsed(AUnit* Unit, UUnitAbility* Ability)
@@ -39,4 +58,5 @@ void UUnitActionHistoryComponent::OnAbilityUsed(AUnit* Unit, UUnitAbility* Abili
 	OnActionRecorded.Broadcast(*Action, Result.bChangedFromPrevious);
 	if (Result.bCompleted)
 		OnSequenceCompleted.Broadcast();
+	OnHistoryChanged.Broadcast();
 }

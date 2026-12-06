@@ -12,10 +12,11 @@ struct FBattleUnitPlacement
 {
 	GENERATED_BODY()
 
-	static constexpr int32 Lanes = 3;
-	static constexpr int32 Ranks = 2;
+	static constexpr int32 Lanes = FGridConstants::TeamLanes;
+	static constexpr int32 Ranks = FGridConstants::TeamRanks;
 	static constexpr int32 FrontRank = 0;
 	static constexpr int32 RearRank = 1;
+	static_assert(Ranks == RearRank + 1, "Front/Rear rank constants assume a two-rank deployment area");
 	// Columns 0 and 4 are flanks and cannot be deployed to.
 	static constexpr int32 FirstLaneCol = 1;
 

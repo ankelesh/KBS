@@ -149,6 +149,22 @@ void UTacLogSubsystem::CloseEvent(FGuid EventId, TInstancedStruct<FTacLogPayload
 	}
 
 	OpenStack.RemoveAt(StackIndex);
+
+	// Formatting is skipped (and Abil#/Fx# numbering not advanced) while nobody listens
+	if (OnEventClosed.IsBound())
+	{
+		OnEventClosed.Broadcast(FormatEventText(*Event));
+	}
+}
+
+FString UTacLogSubsystem::FormatEventText(const FTacLogEvent& Event)
+{
+	checkf(Event.State == ETacLogEventState::Closed, TEXT("FormatEventText: event is still open"));
+	if (!LiveFormatCtx)
+	{
+		LiveFormatCtx = MakeShared<FTacLogFormatCtx>(FTacLogFormatCtx{UnitNameRegistry});
+	}
+	return FormatEventHeader(Event) + TEXT("\n") + DispatchFormatPayload(Event.Payload, *LiveFormatCtx);
 }
 
 const FTacLogEvent* UTacLogSubsystem::GetEvent(FGuid EventId) const

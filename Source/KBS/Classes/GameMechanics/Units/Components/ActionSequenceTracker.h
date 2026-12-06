@@ -40,6 +40,7 @@ struct FActionSequenceTracker
 	int32 GetStep() const { return Step; }
 	int32 GetLength() const { return Sequence.Num(); }
 	const FGameplayTag& GetPrevious() const { return Previous; }
+	const TArray<FGameplayTag>& GetSequence() const { return Sequence; }
 
 private:
 	TArray<FGameplayTag> Sequence;

@@ -186,6 +186,12 @@ struct KBS_API FGridConstants
 	static constexpr int32 ExcludedColLeft = 0;
 	static constexpr int32 ExcludedColRight = 4;
 
+	// Deployable area of one team: lanes across the non-flank columns, ranks towards the center row
+	static constexpr int32 TeamLanes = ExcludedColRight - ExcludedColLeft - 1;
+	static constexpr int32 TeamRanks = CenterRow;
+	// Extra rows a team list shows once summons outgrow the deployable area
+	static constexpr int32 SummonOverflowRows = 1;
+
 	static inline const TArray<FIntPoint> OrthogonalOffsets = {
 		FIntPoint(0, -1), FIntPoint(0, 1), FIntPoint(-1, 0), FIntPoint(1, 0)
 	};

@@ -5,6 +5,10 @@
 #include "TacLogSubsystem.generated.h"
 
 class UBattleTeam;
+struct FTacLogFormatCtx;
+
+// Fired after an event is sealed; carries its display text (header + payload)
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTacLogEventClosed, const FString&, EventText);
 
 UCLASS()
 class KBS_API UTacLogSubsystem : public UWorldSubsystem
@@ -12,6 +16,12 @@ class KBS_API UTacLogSubsystem : public UWorldSubsystem
 	GENERATED_BODY()
 
 public:
+	UPROPERTY(BlueprintAssignable, Category = "Events")
+	FOnTacLogEventClosed OnEventClosed;
+
+	// Display text of an event, with Abil#/Fx# numbering shared across all calls. Closed events only.
+	FString FormatEventText(const FTacLogEvent& Event);
+
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
 
@@ -80,4 +90,6 @@ private:
 
 	TMap<FGuid, FString> UnitNameRegistry;   // UnitId → "Warrior-alpha"
 	TMap<FString, int32> UnitTypeCounters;   // TypeName → next name index
+
+	TSharedPtr<FTacLogFormatCtx> LiveFormatCtx; // keeps Abil#/Fx# numbering stable for live display; shared so the type can stay incomplete here
 };

@@ -7,6 +7,7 @@ void UBattleTeam::AddUnit(AUnit* Unit)
 	if (Unit)
 	{
 		Units.Add(Unit);
+		OnUnitAdded.Broadcast(Unit);
 	}
 }
 

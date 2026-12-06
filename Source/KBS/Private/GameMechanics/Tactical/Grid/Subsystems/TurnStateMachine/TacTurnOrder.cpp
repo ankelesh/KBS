@@ -129,6 +129,12 @@ int32 FTacTurnOrder::GetUnitInitiative(AUnit* Unit) const
 	return Initiative ? Initiative->GetCurrent() : 0;
 }
 
+bool FTacTurnOrder::HasWaited(const AUnit* Unit) const
+{
+	const FRolledInitiative* Initiative = RolledInitiative.Find(Unit->GetUnitID());
+	return Initiative && !Initiative->CanWait();
+}
+
 AUnit* FTacTurnOrder::Advance()
 {
 	AUnit* PreviousUnit = CurrentUnit.Get();

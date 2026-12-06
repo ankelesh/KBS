@@ -5,11 +5,16 @@
 #include "BattleTeam.generated.h"
 class AUnit;
 
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnTeamUnitAdded, AUnit*);
+
 UCLASS()
 class KBS_API UBattleTeam : public UObject
 {
 	GENERATED_BODY()
 public:
+	// Fires after the unit is in the list; covers summons made mid-battle
+	FOnTeamUnitAdded OnUnitAdded;
+
 	void AddUnit(AUnit* Unit);
 	void RemoveUnit(AUnit* Unit);
 	bool ContainsUnit(AUnit* Unit) const;

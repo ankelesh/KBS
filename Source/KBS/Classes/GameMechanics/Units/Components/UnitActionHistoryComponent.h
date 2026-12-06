@@ -3,6 +3,7 @@
 #include "Components/ActorComponent.h"
 #include "GameplayTagContainer.h"
 #include "GameMechanics/Units/Components/ActionSequenceTracker.h"
+#include "GameMechanics/Units/Components/Config/ActionHistoryDisplay.h"
 #include "UnitActionHistoryComponent.generated.h"
 
 struct FUnitActionHistoryCmpConfig;
@@ -12,6 +13,7 @@ class UUnitAbility;
 // Fires for every tracked action. bChangedFromPrevious is false for the unit's first tracked action.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnActionRecorded, const FGameplayTag&, ActionTag, bool, bChangedFromPrevious);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnActionSequenceCompleted);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnActionHistoryChanged);
 
 /**
  * Records which tracked action (by tag) the owner used last and how far it got through a configured sequence.
@@ -31,12 +33,18 @@ public:
 	bool IsSequenceComplete() const { return Tracker.IsComplete(); }
 	int32 GetSequenceStep() const { return Tracker.GetStep(); }
 	int32 GetSequenceLength() const { return Tracker.GetLength(); }
-	void ResetSequence() { Tracker.ResetSequence(); }
+	void ResetSequence();
+	const TArray<FGameplayTag>& GetSequence() const { return Tracker.GetSequence(); }
+	const FActionHistoryDisplay& GetActionDisplay(const FGameplayTag& Action) const;
+	const FActionHistoryDisplay& GetSequenceReward() const { return SequenceReward; }
 
 	UPROPERTY(BlueprintAssignable, Category = "History")
 	FOnActionRecorded OnActionRecorded;
 	UPROPERTY(BlueprintAssignable, Category = "History")
 	FOnActionSequenceCompleted OnSequenceCompleted;
+	// Fires after any change of previous action or sequence progress (recording or reset); for views
+	UPROPERTY(BlueprintAssignable, Category = "History")
+	FOnActionHistoryChanged OnHistoryChanged;
 
 private:
 	UFUNCTION()
@@ -45,4 +53,6 @@ private:
 	// Abilities carrying none of these tags (e.g. movement) are invisible to the history.
 	TArray<FGameplayTag> TrackedActions;
 	FActionSequenceTracker Tracker;
+	TMap<FGameplayTag, FActionHistoryDisplay> ActionDisplay;
+	FActionHistoryDisplay SequenceReward;
 };

@@ -11,6 +11,8 @@ struct KBS_API FUnitDisplayData
 	UPROPERTY(BlueprintReadWrite)
 	FString UnitName;
 	UPROPERTY(BlueprintReadWrite)
+	FText Description;
+	UPROPERTY(BlueprintReadWrite)
 	float CurrentHealth = 0.0f;
 	UPROPERTY(BlueprintReadWrite)
 	float MaxHealth = 0.0f;
@@ -80,6 +82,7 @@ TArray<FString> ConvertWardMap(const FUnitWards& WardMap);
 TArray<FString> ConvertDamageSourceSet(const FDamageSourceSetStat& DamageSourceSet);
 FUnitDisplayData BuildUnitDisplayData(
 	const FString& UnitName,
+	const FText& Description,
 	float CurrentHealth,
 	const FUnitCoreStats& Stats,
 	UTexture2D* PortraitTexture,
