@@ -139,7 +139,9 @@ AUnit* FTacTurnOrder::Advance()
 {
 	AUnit* PreviousUnit = CurrentUnit.Get();
 
-	if (PreviousUnit)
+	// A unit that waited is back in the queue and keeps its delayed initiative
+	const bool bRequeued = Queue.ContainsByPredicate([PreviousUnit](const TWeakObjectPtr<AUnit>& Elem) { return Elem.Get() == PreviousUnit; });
+	if (PreviousUnit && !bRequeued)
 	{
 		RolledInitiative.Remove(PreviousUnit->GetUnitID());
 	}
