@@ -1,22 +1,7 @@
 #include "UI/Tactical/HUD/Snapshots/ActiveAbilitySlotSnapshot.h"
-#include "GameMechanics/Units/Abilities/UnitAbility.h"
-#include "GameMechanics/Units/Abilities/AbilityDisplayData.h"
 #include "UI/Tactical/ViewModels/AbilityViewModel.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
-
-void UActiveAbilitySlotSnapshot::SetupFromAbility(UUnitAbility* Ability)
-{
-	if (!Ability)
-	{
-		Clear();
-		return;
-	}
-
-	const FAbilityDisplayData DisplayData = Ability->GetAbilityDisplayData();
-	Show(DisplayData.Icon, Ability->HasExplicitUses(), DisplayData.RemainingUses, DisplayData.MaxUses,
-	     DisplayData.AbilityName, DisplayData.Description, DisplayData.TargetingInfo);
-}
 
 void UActiveAbilitySlotSnapshot::SetupFromViewModel(const UAbilityViewModel* Ability)
 {

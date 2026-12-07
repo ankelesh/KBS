@@ -5,7 +5,6 @@
 #include "UI/Common/Widgets/EffectBadgeSetup.h"
 #include "BattleEffectSlotSnapshot.generated.h"
 
-class UBattleEffect;
 class UImage;
 class UTextBlock;
 class UBorder;
@@ -18,10 +17,6 @@ class KBS_API UBattleEffectSlotSnapshot : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	// Setup from effect data (read-only, no event binding)
-	UFUNCTION(BlueprintCallable, Category = "Battle Effect Slot Snapshot")
-	void SetupFromEffect(UBattleEffect* Effect);
-
 	// Setup from plain data (shared with medallion sockets)
 	UFUNCTION(BlueprintCallable, Category = "Battle Effect Slot Snapshot")
 	void SetupFromBadge(const FEffectBadgeSetup& Badge);

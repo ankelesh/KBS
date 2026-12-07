@@ -1,70 +1,29 @@
 #include "UI/Tactical/HUD/Slots/WeaponSlot.h"
-#include "GameMechanics/Units/Combat/Weapon.h"
-#include "GameMechanics/Units/Combat/CombatDescriptorDisplayData.h"
-#include "GameMechanics/Units/Combat/CombatDescriptor.h"
-#include "GameMechanics/Units/Unit.h"
-#include "GameMechanics/Units/BattleEffects/BattleEffect.h"
-#include "UI/Tactical/HUD/Snapshots//BattleEffectSlotSnapshot.h"
+#include "UI/Tactical/ViewModels/UnitViewModel.h"
+#include "UI/Tactical/HUD/Snapshots/BattleEffectSlotSnapshot.h"
 #include "Components/TextBlock.h"
 #include "Components/HorizontalBox.h"
 
-void UWeaponSlot::SetupFromWeapon(UWeapon* Weapon, AUnit* Owner)
+void UWeaponSlot::ApplySetup(const FWeaponDetailsView& Weapon)
 {
-	// Get display data
-	FCombatDescriptorDisplayData DisplayData = ConvertWeapon(Weapon);
+	checkf(EffectSlotClass, TEXT("UWeaponSlot: EffectSlotClass is not set in the Blueprint"));
 
-	// Set weapon name
-	if (WeaponNameText)
+	WeaponNameText->SetText(Weapon.Name);
+	DamageText->SetText(FText::AsNumber(Weapon.Damage));
+	DamageTypesText->SetText(FText::FromString(Weapon.DamageTypes));
+	TargetTypeText->SetText(FText::FromString(Weapon.TargetType));
+
+	EffectIconList->ClearChildren();
+	CreatedEffectSlots.Empty();
+	for (const FEffectBadgeSetup& Effect : Weapon.Effects)
 	{
-		WeaponNameText->SetText(FText::FromString(DisplayData.DescriptorName));
+		UBattleEffectSlotSnapshot* EffectSlot = CreateWidget<UBattleEffectSlotSnapshot>(this, EffectSlotClass);
+		EffectSlot->SetupFromBadge(Effect);
+		EffectIconList->AddChild(EffectSlot);
+		CreatedEffectSlots.Add(EffectSlot);
 	}
 
-	// Set damage
-	if (DamageText)
-	{
-		DamageText->SetText(FText::AsNumber(DisplayData.Damage));
-	}
-
-	// Set damage types
-	if (DamageTypesText)
-	{
-		DamageTypesText->SetText(FText::FromString(DisplayData.DamageTypes));
-	}
-
-	// Set target type
-	if (TargetTypeText)
-	{
-		TargetTypeText->SetText(FText::FromString(DisplayData.TargetType));
-	}
-
-	// Populate effects
-	if (EffectIconList && EffectSlotClass)
-	{
-		EffectIconList->ClearChildren();
-		CreatedEffectSlots.Empty();
-
-		const TArray<UBattleEffect*>& Effects = Weapon->GetDescriptor()->GetEffects();
-		for (UBattleEffect* Effect : Effects)
-		{
-			if (!Effect) continue;
-
-			UBattleEffectSlotSnapshot* EffectSlot = CreateWidget<UBattleEffectSlotSnapshot>(this, EffectSlotClass);
-			if (EffectSlot)
-			{
-				EffectSlot->SetupFromEffect(Effect);
-				EffectIconList->AddChild(EffectSlot);
-				CreatedEffectSlots.Add(EffectSlot);
-			}
-		}
-	}
-
-	// Set tooltip with full weapon description
-	if (Owner)
-	{
-		FText TooltipText = Weapon->GetDescriptor()->GetEffectsTooltips(Owner);
-		SetToolTipText(TooltipText);
-	}
-
+	SetToolTipText(Weapon.Tooltip);
 	SetVisibility(ESlateVisibility::Visible);
 }
 

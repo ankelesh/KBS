@@ -7,7 +7,7 @@
 
 class UTextBlock;
 class UHorizontalBox;
-class UWeapon;
+struct FWeaponDetailsView;
 
 // Display widget for weapon information
 // Shows weapon name, damage, damage types, and effects
@@ -17,12 +17,9 @@ class KBS_API UWeaponSlot : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	// Setup from weapon data
-	UFUNCTION(BlueprintCallable, Category = "Weapon Slot")
-	void SetupFromWeapon(UWeapon* Weapon, class AUnit* Owner);
+	void ApplySetup(const FWeaponDetailsView& Weapon);
 
 	// Clear and hide widget
-	UFUNCTION(BlueprintCallable, Category = "Weapon Slot")
 	void Clear();
 
 protected:

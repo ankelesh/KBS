@@ -9,6 +9,7 @@
 #include "GameMechanics/Units/Combat/CombatDescriptor.h"
 #include "GameMechanics/Units/Combat/Weapon.h"
 #include "GameMechanics/Units/Unit.h"
+#include "GameMechanics/Units/UnitDisplayData.h"
 #include "GameMechanics/Units/BattleEffects/BattleEffect.h"
 #include "GameMechanics/Units/BattleEffects/BattleEffectComponent.h"
 #include "GameMechanics/Units/Components/UnitActionHistoryComponent.h"
@@ -33,6 +34,7 @@ void UUnitViewModel::Bind(AUnit* InUnit, const bool bInAlly)
 
 	Unit = InUnit;
 	UnitId = InUnit->GetUnitID();
+	Description = InUnit->GetUnitDefinition()->Description;
 	Side = InUnit->GetTeamSide();
 	bAlly = bInAlly;
 
@@ -183,15 +185,30 @@ void UUnitViewModel::RefreshPassives()
 void UUnitViewModel::RefreshWeapons()
 {
 	TArray<FWeaponBadgeSetup> NewWeapons;
-	for (const UWeapon* Weapon : Unit->GetWeapons())
+	TArray<FWeaponDetailsView> NewDetails;
+	for (UWeapon* Weapon : Unit->GetWeapons())
 	{
-		const FCombatDescriptorStats& WeaponStats = Weapon->GetDescriptor()->GetStats();
+		UCombatDescriptor* Descriptor = Weapon->GetDescriptor();
+		const FCombatDescriptorStats& WeaponStats = Descriptor->GetStats();
 		FWeaponBadgeSetup& Badge = NewWeapons.AddDefaulted_GetRef();
 		Badge.Sources = WeaponStats.DamageSources.GetValue().Array();
 		Badge.Damage = WeaponStats.BaseMagnitude.GetValue();
 		Badge.Reach = WeaponStats.TargetReach;
+
+		const FCombatDescriptorDisplayData DisplayData = ConvertWeapon(Weapon);
+		FWeaponDetailsView& Details = NewDetails.AddDefaulted_GetRef();
+		Details.Name = Weapon->GetDisplayName();
+		Details.Damage = DisplayData.Damage;
+		Details.DamageTypes = DisplayData.DamageTypes;
+		Details.TargetType = DisplayData.TargetType;
+		for (const UBattleEffect* Effect : Descriptor->GetEffects())
+		{
+			Details.Effects.Add(EffectBadge::FromEffect(Effect));
+		}
+		Details.Tooltip = Descriptor->GetEffectsTooltips(Unit);
 	}
 	UE_MVVM_SET_PROPERTY_VALUE(Weapons, NewWeapons);
+	UE_MVVM_SET_PROPERTY_VALUE(WeaponDetails, NewDetails);
 }
 
 void UUnitViewModel::RefreshActState()

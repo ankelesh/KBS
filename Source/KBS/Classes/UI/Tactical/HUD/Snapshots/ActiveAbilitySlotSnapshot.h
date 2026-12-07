@@ -5,7 +5,6 @@
 #include "ActiveAbilitySlotSnapshot.generated.h"
 
 class UAbilityViewModel;
-class UUnitAbility;
 class UImage;
 class UTexture2D;
 class UTextBlock;
@@ -18,10 +17,6 @@ class KBS_API UActiveAbilitySlotSnapshot : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	// Setup from ability data (read-only, no event binding); the details popup still uses it (removed in B7)
-	UFUNCTION(BlueprintCallable, Category = "Ability Slot Snapshot")
-	void SetupFromAbility(UUnitAbility* Ability);
-
 	void SetupFromViewModel(const UAbilityViewModel* Ability);
 
 	// Clear and hide widget

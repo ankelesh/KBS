@@ -69,12 +69,6 @@ void UTacHudViewModelSubsystem::SetHoveredUnit(const AUnit* Unit)
 	Battle->SetHoveredUnit(Unit ? GetUnit(Unit) : nullptr);
 }
 
-AUnit* UTacHudViewModelSubsystem::ResolveUnit(const UUnitViewModel* ViewModel) const
-{
-	checkf(ViewModel, TEXT("UTacHudViewModelSubsystem::ResolveUnit: ViewModel is null"));
-	return ViewModel->Unit;
-}
-
 UUnitAbility* UTacHudViewModelSubsystem::ResolveAbility(const UAbilityViewModel* ViewModel) const
 {
 	checkf(ViewModel, TEXT("UTacHudViewModelSubsystem::ResolveAbility: ViewModel is null"));

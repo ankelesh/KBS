@@ -95,6 +95,32 @@ struct FActionHistoryView
 	bool operator==(const FActionHistoryView&) const = default;
 };
 
+// Weapon row of the details popup
+USTRUCT()
+struct FWeaponDetailsView
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FText Name;
+	UPROPERTY()
+	int32 Damage = 0;
+	UPROPERTY()
+	FString DamageTypes;
+	UPROPERTY()
+	FString TargetType;
+	UPROPERTY()
+	TArray<FEffectBadgeSetup> Effects;
+	UPROPERTY()
+	FText Tooltip;
+
+	bool operator==(const FWeaponDetailsView& Other) const
+	{
+		return Name.EqualTo(Other.Name) && Damage == Other.Damage && DamageTypes == Other.DamageTypes
+			&& TargetType == Other.TargetType && Effects == Other.Effects && Tooltip.EqualTo(Other.Tooltip);
+	}
+};
+
 // HUD state of one unit; follows its own unit, turn-order state is refreshed by UTacHudViewModelSubsystem
 UCLASS()
 class KBS_API UUnitViewModel : public UMVVMViewModelBase
@@ -110,6 +136,7 @@ public:
 	bool IsAlly() const { return bAlly; }
 
 	const FString& GetName() const { return Name; }
+	const FText& GetDescription() const { return Description; }
 	const FUnitPortraitData& GetPortrait() const { return Portrait; }
 	const FUnitHealthView& GetHealth() const { return Health; }
 	EMedallionActState GetActState() const { return ActState; }
@@ -124,6 +151,8 @@ public:
 	// One shield per damage source; views arrange them with ArmourSetup::Arrange
 	const TArray<FArmourShieldSetup>& GetArmour() const { return Armour; }
 	const TArray<FWeaponBadgeSetup>& GetWeapons() const { return Weapons; }
+	// Same order as GetWeapons
+	const TArray<FWeaponDetailsView>& GetWeaponDetails() const { return WeaponDetails; }
 	const FStatlineSetup& GetStatline() const { return Statline; }
 	UAbilityViewModel* GetDefaultAbility(EDefaultAbilitySlot Slot) const;
 	// Optional abilities usable now, in inventory order
@@ -157,13 +186,11 @@ private:
 	// Created on first use; abilities granted later get theirs then
 	UAbilityViewModel* GetAbilityViewModel(UUnitAbility* Ability);
 
-	// For UTacHudViewModelSubsystem::ResolveUnit only
-	friend class UTacHudViewModelSubsystem;
-
 	UPROPERTY()
 	TObjectPtr<AUnit> Unit;
 
 	FGuid UnitId;
+	FText Description;
 	ETeamSide Side = ETeamSide::Attacker;
 	bool bAlly = false;
 	EUnitTurnState TurnState = EUnitTurnState::Queued;
@@ -206,6 +233,9 @@ private:
 
 	UPROPERTY(FieldNotify, Getter)
 	TArray<FWeaponBadgeSetup> Weapons;
+
+	UPROPERTY(FieldNotify, Getter)
+	TArray<FWeaponDetailsView> WeaponDetails;
 
 	UPROPERTY(FieldNotify, Getter)
 	FStatlineSetup Statline;

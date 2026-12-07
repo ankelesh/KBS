@@ -4,8 +4,10 @@
 #include "Blueprint/UserWidget.h"
 #include "UnitDetailsPopup.generated.h"
 
-class AUnit;
+class UUnitViewModel;
+class UPanelWidget;
 class UBorder;
+class UWidget;
 class UButton;
 class UImage;
 class UStatlineWidget;
@@ -15,7 +17,7 @@ class UTextBlock;
 class UVerticalBox;
 class UHorizontalBox;
 class UActiveAbilitySlotSnapshot;
-class UPassiveAbilitySlotSnapshot;
+class UPassiveAbilitySlot;
 class UBattleEffectSlotSnapshot;
 class UWeaponSlot;
 
@@ -25,7 +27,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FUnitDetailsPopupOnCloseRequired);
 
 // Modal popup displaying comprehensive unit information
 // Hidden by default, shows portrait, stats, weapons, abilities, and effects
-// Uses widget pooling for performance - pre-creates slots and reuses them
+// A snapshot of the unit ViewModel taken on open; slots are pooled and reused
 UCLASS(Blueprintable)
 class KBS_API UUnitDetailsPopup : public UUserWidget
 {
@@ -36,12 +38,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Events")
 	FUnitDetailsPopupOnCloseRequired OnCloseRequired;
 
-	// Setup popup with unit data (BP invokable)
-	UFUNCTION(BlueprintCallable, Category = "Unit Details Popup")
-	void SetupFromUnit(AUnit* Unit);
+	void SetupFromUnit(const UUnitViewModel* Unit);
 
-	// Clear popup and reset to empty state (hides unused slots, doesn't destroy them)
-	UFUNCTION(BlueprintCallable, Category = "Unit Details Popup")
+	// Clear popup and reset to empty state (hides used slots, doesn't destroy them)
 	void Clear();
 
 	// Common look of the HUD bricks; called by the HUD right after construction
@@ -56,12 +55,9 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	UButton* CloseButton;
 
-	// UI Components - Progression
+	// Level and experience; collapsed until units have progression
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UTextBlock* LevelValue;
-
-	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UTextBlock* ExpValue;
+	TObjectPtr<UWidget> ProgressionContainer;
 
 	// UI Components - Portrait
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
@@ -114,7 +110,7 @@ protected:
 	TSubclassOf<UActiveAbilitySlotSnapshot> ActiveAbilitySlotClass;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Widget Classes")
-	TSubclassOf<UPassiveAbilitySlotSnapshot> PassiveAbilitySlotClass;
+	TSubclassOf<UPassiveAbilitySlot> PassiveAbilitySlotClass;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Widget Classes")
 	TSubclassOf<UBattleEffectSlotSnapshot> BattleEffectSlotClass;
@@ -137,21 +133,15 @@ private:
 	void HandleCloseClicked();
 
 	void InitializePools();
-	void PopulateStats(AUnit* Unit);
-	void PopulateWeapons(AUnit* Unit);
-	void PopulateAbilities(AUnit* Unit);
-	void PopulateEffects(AUnit* Unit);
-	void PopulateDefence(AUnit* Unit);
+	void ReleasePools();
 
-	void ResetWeaponSlots();
-	void ResetAbilitySlots();
-	void ResetEffectSlots();
-
-	// Pool management - get slot from pool or create new one
-	UWeaponSlot* GetOrCreateWeaponSlot();
-	UActiveAbilitySlotSnapshot* GetOrCreateActiveAbilitySlot();
-	UPassiveAbilitySlotSnapshot* GetOrCreatePassiveAbilitySlot();
-	UBattleEffectSlotSnapshot* GetOrCreateEffectSlot();
+	// Next free slot of the pool; grows the pool when all slots are in use
+	template <typename TSlot>
+	TSlot* AcquireSlot(TArray<TObjectPtr<TSlot>>& Pool, int32& InUse, TSubclassOf<TSlot> SlotClass, UPanelWidget* List);
+	template <typename TSlot>
+	void PrefillPool(TArray<TObjectPtr<TSlot>>& Pool, int32 Count, TSubclassOf<TSlot> SlotClass, UPanelWidget* List);
+	template <typename TSlot>
+	static void ClearSlots(const TArray<TObjectPtr<TSlot>>& Pool, int32& InUse);
 
 	// Widget pools (never shrink, only grow as needed)
 	UPROPERTY()
@@ -161,7 +151,7 @@ private:
 	TArray<TObjectPtr<UActiveAbilitySlotSnapshot>> ActiveAbilitySlotPool;
 
 	UPROPERTY()
-	TArray<TObjectPtr<UPassiveAbilitySlotSnapshot>> PassiveAbilitySlotPool;
+	TArray<TObjectPtr<UPassiveAbilitySlot>> PassiveAbilitySlotPool;
 
 	UPROPERTY()
 	TArray<TObjectPtr<UBattleEffectSlotSnapshot>> EffectSlotPool;

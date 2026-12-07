@@ -27,10 +27,6 @@ class KBS_API UTacticalHUD : public UKbsHUD
 	GENERATED_BODY()
 
 public:
-	// Show unit details popup modally
-	UFUNCTION(BlueprintCallable, Category = "Tactical HUD")
-	void ShowUnitDetailsPopup(AUnit* Unit);
-
 	// Hide unit details popup
 	UFUNCTION(BlueprintCallable, Category = "Tactical HUD")
 	void HideUnitDetailsPopup();
@@ -105,7 +101,7 @@ private:
 
 	void HandleAbilityRequested(UAbilityViewModel* Ability);
 	void ShowSpellbookPopup(UUnitViewModel* Unit);
-	void HandleUnitDetailsRequested(UUnitViewModel* Unit);
+	void ShowUnitDetailsPopup(UUnitViewModel* Unit);
 
 	UPROPERTY()
 	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;

@@ -39,10 +39,10 @@ void UTacticalHUD::NativeConstruct()
 	CurrentUnitPanel->Init(Context);
 	HoveredUnitPanel->Init(Context);
 	AbilityPanel->Init(Context);
-	TurnQueuePanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
-	TeamPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
-	CurrentUnitPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
-	HoveredUnitPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
+	TurnQueuePanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::ShowUnitDetailsPopup);
+	TeamPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::ShowUnitDetailsPopup);
+	CurrentUnitPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::ShowUnitDetailsPopup);
+	HoveredUnitPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::ShowUnitDetailsPopup);
 
 	AbilityPanel->OnAbilityRequested.AddUObject(this, &UTacticalHUD::HandleAbilityRequested);
 	AbilityPanel->OnSpellbookRequested.AddUObject(this, &UTacticalHUD::ShowSpellbookPopup);
@@ -75,6 +75,7 @@ void UTacticalHUD::NativeDestruct()
 	HoveredUnitPanel->OnUnitDetailsRequested.RemoveAll(this);
 	AbilityPanel->OnAbilityRequested.RemoveAll(this);
 	AbilityPanel->OnSpellbookRequested.RemoveAll(this);
+	UnitDetailsPopup->OnCloseRequired.RemoveDynamic(this, &UTacticalHUD::OnUnitDetailsPopupCloseRequested);
 	SpellbookPopup->OnCloseRequired.RemoveDynamic(this, &UTacticalHUD::OnSpellbookPopupCloseRequested);
 	SpellbookPopup->OnAbilityRequested.RemoveAll(this);
 	Super::NativeDestruct();
@@ -111,16 +112,11 @@ void UTacticalHUD::HandleBattleEnd(UBattleTeam* WinnerTeam)
 	ShowPopup(Popup);
 }
 
-void UTacticalHUD::ShowUnitDetailsPopup(AUnit* Unit)
+void UTacticalHUD::ShowUnitDetailsPopup(UUnitViewModel* Unit)
 {
 	checkf(Unit, TEXT("UTacticalHUD::ShowUnitDetailsPopup - Unit is null"));
 	UnitDetailsPopup->SetupFromUnit(Unit);
 	ShowPopup(UnitDetailsPopup);
-}
-
-void UTacticalHUD::HandleUnitDetailsRequested(UUnitViewModel* Unit)
-{
-	ShowUnitDetailsPopup(ViewModels->ResolveUnit(Unit));
 }
 
 void UTacticalHUD::HideUnitDetailsPopup()

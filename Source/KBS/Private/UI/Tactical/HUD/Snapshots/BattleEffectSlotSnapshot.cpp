@@ -1,20 +1,8 @@
 #include "UI/Tactical/HUD/Snapshots/BattleEffectSlotSnapshot.h"
-#include "GameMechanics/Units/BattleEffects/BattleEffect.h"
-#include "UI/Common/HUD/EffectBadge.h"
 #include "GameplayTypes/EffectTypes.h"
 #include "Components/Border.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
-
-void UBattleEffectSlotSnapshot::SetupFromEffect(UBattleEffect* Effect)
-{
-	if (!Effect || !Effect->GetConfig())
-	{
-		Clear();
-		return;
-	}
-	SetupFromBadge(EffectBadge::FromEffect(Effect));
-}
 
 void UBattleEffectSlotSnapshot::SetupFromBadge(const FEffectBadgeSetup& Badge)
 {
