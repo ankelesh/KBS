@@ -54,20 +54,24 @@
   - Spellbook popup takes the unit VM (opened via FOnSpellbookRequested). Details popup keeps Snapshot::SetupFromAbility until B7.
   - Removed BP-facing: AbilityPanel OnAbilitySelected/Clear/SelectAbility, slot OnAbilitySelected/BoundAbility,
     HUD OnSpellbookAbilitySelected/ShowSpellbookPopup/GetSpellbookPopup, popup OnAbilitySelected/SetupFromUnit UFUNCTION.
-- B6 done (PIE-verified). Survey + decisions:
-  - Effects: unit-effect badges already on the unit VM (B4). UBattleEffectSlot (live) is dead (no C++/asset user) -> delete
-    class + WBP_BattleEffectSlot. Snapshot::SetupFromEffect stays for UnitDetailsPopup + WeaponSlot (both B7).
-  - Action history: FieldNotify FActionHistoryView field on UUnitViewModel (bTracked, sequence displays, step, previous, reward);
-    panel gets Init(Context) (new BindWidget ActionHistoryPanel on TacticalHUD), binds Battle.CurrentUnit then the field; ally only.
-  - Combat log: UCombatLogViewModel on the subsystem, FieldNotify TArray<FString> Lines (append + broadcast);
-    panel appends lines past its shown count; Init(Context) replaces SetStyle and resets text (fixes duplicate on HUD re-construct).
-  - ActionHistoryPanel lost BP Clear(); CombatLogPanel Accumulated issue fixed.
-- Side step after B6 (committed, PIE-verified): action type icon+name moved to DA_HudVisual ActionHistory.ActionTypes
-  (tag -> FActionTypeDisplay); unit config keeps ActionDescriptions (tag -> unit-specific text) + SequenceReward.
-  VM exposes FActionHistoryEntry{tag, description}; panel resolves icon/name (checkf on missing). Warrior/Recruit migrated.
-- NEXT: B7 (popups: UnitDetailsPopup + spellbook bind to unit VM; remove ResolveUnit; WeaponSlot/Snapshot SetupFromEffect).
-  Start with a survey of UnitDetailsPopup gameplay access (also its NativeConstruct binds without NativeDestruct cleanup).
-- Uncommitted, not part of B: UnitDefenseStats.cpp (pre-existing), DA_HudVisual.uasset (editor re-save?) - ask the user.
+- B6 done (86e5c18, PIE-verified):
+  - Effects: unit-effect badges were already on the unit VM (B4). Dead UBattleEffectSlot + WBP_BattleEffectSlot deleted.
+    Snapshot::SetupFromEffect stays for UnitDetailsPopup + WeaponSlot (both B7).
+  - Action history: FieldNotify FActionHistoryView on UUnitViewModel (bTracked, sequence, step, bComplete, reward, previous);
+    unit VM subscribes to UUnitActionHistoryComponent::OnHistoryChanged (component optional: FindComponentByClass).
+    ActionHistoryPanel::Init(Context) (new BindWidget on TacticalHUD) binds Battle.CurrentUnit, then the field; ally only.
+  - Combat log: UCombatLogViewModel on the VM subsystem (depends on UTacLogSubsystem), FieldNotify TArray<FString> Lines,
+    append + UE_MVVM_BROADCAST_FIELD_VALUE_CHANGED. Panel appends lines past its ShownLines; Init(Context) replaces SetStyle
+    and resets the text (fixed duplicate log on HUD re-construct).
+  - Removed BP-facing: ActionHistoryPanel Clear().
+- Side step after B6 (6d7e80b, PIE-verified): action type icon+name live in DA_HudVisual ActionHistory.ActionTypes
+  (tag -> FActionTypeDisplay, shared by all units); unit config keeps ActionDescriptions (tag -> unit-specific text, optional)
+  + SequenceReward. VM exposes FActionHistoryEntry{tag, description}; panel ResolveAction() merges both (checkf on missing type).
+  Quemin warrior/recruit migrated. New tracked tags need an entry in DA_HudVisual.
+- NEXT: B7 (popups: UnitDetailsPopup binds to the unit VM; remove ResolveUnit; WeaponSlot/Snapshot SetupFromEffect,
+  Snapshot SetupFromAbility). Start with a survey of UnitDetailsPopup gameplay access (its NativeConstruct binds have no
+  NativeDestruct cleanup); ask design questions before coding.
+- Uncommitted, not part of B: UnitDefenseStats.cpp (pre-existing) - user's call.
 - Debug tip: if VM->widget data is in doubt, add temporary UE_LOG and read via Rider ue_get_logs (pattern filter);
   if a color is wrong while C++ sets it right, check the WBP brush tint (multiplies ColorAndOpacity).
 
