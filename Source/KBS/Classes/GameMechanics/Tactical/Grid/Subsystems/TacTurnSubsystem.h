@@ -74,6 +74,7 @@ public:
 	TArray<AUnit*> GetRemainingUnits(int32 TruncList = -1) const;
 	int32 GetUnitInitiative(AUnit* Unit) const;
 	bool HasWaited(const AUnit* Unit) const;
+	EUnitTurnState GetTurnState(const AUnit* Unit) const;
 
 	UFUNCTION(BlueprintCallable)
 	void GridAvailable();

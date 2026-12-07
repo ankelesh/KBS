@@ -285,6 +285,11 @@ bool UTacTurnSubsystem::HasWaited(const AUnit* Unit) const
 	return TurnOrder->HasWaited(Unit);
 }
 
+EUnitTurnState UTacTurnSubsystem::GetTurnState(const AUnit* Unit) const
+{
+	return TurnOrder->GetTurnState(Unit);
+}
+
 void UTacTurnSubsystem::HandleUnitDied(AUnit* Unit)
 {
 	TurnOrder->RemoveUnit(Unit);

@@ -135,13 +135,18 @@ bool FTacTurnOrder::HasWaited(const AUnit* Unit) const
 	return Initiative && !Initiative->CanWait();
 }
 
+EUnitTurnState FTacTurnOrder::GetTurnState(const AUnit* Unit) const
+{
+	const FRolledInitiative* Initiative = RolledInitiative.Find(Unit->GetUnitID());
+	return Initiative ? Initiative->State : EUnitTurnState::Acted;
+}
+
 AUnit* FTacTurnOrder::Advance()
 {
 	AUnit* PreviousUnit = CurrentUnit.Get();
 
-	// A unit that waited is back in the queue and keeps its delayed initiative
-	const bool bRequeued = Queue.ContainsByPredicate([PreviousUnit](const TWeakObjectPtr<AUnit>& Elem) { return Elem.Get() == PreviousUnit; });
-	if (PreviousUnit && !bRequeued)
+	// A unit that waited is Queued again and keeps its delayed initiative; one still Active has acted
+	if (PreviousUnit && GetTurnState(PreviousUnit) == EUnitTurnState::Active)
 	{
 		RolledInitiative.Remove(PreviousUnit->GetUnitID());
 	}
@@ -150,6 +155,10 @@ AUnit* FTacTurnOrder::Advance()
 	{
 		CurrentUnit = Queue.Last();
 		Queue.RemoveAt(Queue.Num() - 1);
+		if (AUnit* NewCurrent = CurrentUnit.Get())
+		{
+			RolledInitiative.FindOrAdd(NewCurrent->GetUnitID()).State = EUnitTurnState::Active;
+		}
 	}
 	else
 	{
@@ -215,6 +224,7 @@ void FTacTurnOrder::Wait()
 	{
 		Queue.Add(CurrentUnit);
 		ini.Wait();
+		ini.State = EUnitTurnState::Queued;
 		SortQueue();
 	}
 }

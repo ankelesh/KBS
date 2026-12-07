@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "GameplayTypes/UnitTurnState.h"
 
 
 class AUnit;
@@ -9,6 +10,7 @@ struct FRolledInitiative
 	int32 Rolled;
 	int32 Basic;
 	int32 WaitModifier;
+	EUnitTurnState State = EUnitTurnState::Queued;
 	FRolledInitiative(int32 Base);
 	FRolledInitiative();
 	int32 MakeRoll();
@@ -35,6 +37,8 @@ public:
 	int32 GetUnitInitiative(AUnit* Unit) const;
 	// true while the unit sits in the queue after waiting, until its delayed turn is over
 	bool HasWaited(const AUnit* Unit) const;
+	// O(1); units without an entry (acted, removed or never inserted) report Acted
+	EUnitTurnState GetTurnState(const AUnit* Unit) const;
 	// returns previous current unit, pops queue and replaces current unit
 	AUnit* Advance();
 	// Resorts queue by Unit ModifiedStats->Initiative
