@@ -1,5 +1,5 @@
 # CURRENT STATE (update on resume)
-- Branch mvvm-ui-migration (from tactical-hud-rework @ 83ef658; Part A review of the HUD rework is done and committed there).
+- Branch mvvm-ui-migration. Part B (MVVM migration, B1-B8) is done and PIE-verified; Part C (review fixes) below is next.
 - Builds: Rider MCP build_solution_start; real result is "Result:" in %LOCALAPPDATA%\UnrealBuildTool\Log.txt
   (Rider may report "failed without diagnostics" on success). No builds while the editor runs.
   In auto mode the classifier may deny build_solution_start: then the user builds from Rider; just read the log.
@@ -7,151 +7,110 @@
   (BlueprintEditorLibrary.generated_class + MathLibrary.class_is_child_of, compile_blueprint, read status) - catches removed BP API.
 - Visual checks: PIE by the user; avoid capture_image (editor crashed after a failed capture).
 - Known, not this branch: FTurnChangePayload enums NewTurnTeam/ChangeKind uninitialized (TacLogPayloads.h:123) -> editor LogClass error.
-- Inherited from the HUD rework (fix while migrating the affected widget, not separately):
-  - HUD-level widgets bind delegates / create children in NativeConstruct without symmetric cleanup in NativeDestruct
-    (UnitDetailsPopup fixed in B7; CombatLogPanel fixed in B6; TacticalHUD/AbilityPanel fixed in B5); only breaks on HUD re-construct.
-  - Widgets that get re-parented (e.g. spellbook slots) rerun NativeConstruct: every NativeConstruct bind needs a NativeDestruct unbind.
-- B1 done: plugin ModelViewViewModel (Beta) enabled; FViewModelBindings (UI/Common/ViewModels); TurnCounterLabel bound to Battle VM.
-- B2 done:
-  - Ordering via the control plane: VM subsystem builds unit VMs on Control->TurnReadyForStart (units exist), so they are ready
-    before ReadyForStart builds the HUD (controller). TacticalHUD checkf(ViewModels->IsReady()). No extra "VMs ready" hook needed;
-    add one only if something needs strict ordering after VM init.
-  - Control-plane hooks with no subscribers (e.g. TurnReadyForStart before B2) are intentional phase points: never remove them.
-  - UUnitViewModel fields only for B3 consumers (name, portrait, health, act state, waited, defending, effect summary, wards, flank);
-    armour/weapons/passives/badges get added in the phase that migrates their widget. Side/ally are plain getters (team fixed at spawn).
-  - Battle VM: PlayerSide (plain), Round, CurrentUnit. TurnQueue VM: Current + Upcoming entries (unit VM + initiative).
-  - FTacticalHudContext{Visual, ViewModels}: HUD calls Panel->Init(Context) from its NativeConstruct (children construct first).
-    TurnQueuePanel and TeamPanel have Init; other panels get it when migrated.
-  - FUnitPortraitData is a USTRUCT now. GridDataManager::SpawnUnit adds the unit to its team after spawn + placement, so
-    UBattleTeam::OnUnitAdded delivers a fully spawned unit (was before SetTeamSide/BeginPlay).
-- B3 done (6f16797, PIE-verified):
-  - TeamPanel/TeamTable/UnitTeamSlot and TurnQueuePanel/UnitTurnQueueSlot bind unit/Battle/TurnQueue VMs; no gameplay access left.
-    Both panels get Init(Context); Init-time state is released in NativeDestruct; Init rebuilds children (safe on HUD re-construct).
-  - Details requests: slot -> table/panel -> HUD via native FOnUnitDetailsRequested(UUnitViewModel*) (HudRequests.h);
-    HUD resolves the AUnit with UTacHudViewModelSubsystem::ResolveUnit (temporary, remove in B7 when the popup takes the VM).
-  - TeamPanel switches team on Battle.CurrentUnit change (opposing side of the current unit; player side before the first turn).
-  - Dropped unused BP hooks (no WBP referenced them): UnitTeamSlot BP_OnUnitDamaged/BP_OnUnitDied, BlueprintCallable Setup/Clear.
-  - FMedallionStyle::ActColor(EMedallionActState) shared by both slots.
-  - Unit VM does a full RefreshFromUnit on turn start/end: e.g. Status.SetDefending raises no unit event.
-  - WBP_UnitTeamSlot Frame brush tint was dark blue (multiplies ColorAndOpacity -> all act states looked dark green); set to white.
-    Tint the frame only via ColorAndOpacity from C++.
-- B4 done (PIE-verified):
-  - UnitInfoPanel::Init(Context) binds a Battle VM field (subclass picks: CurrentUnit / new HoveredUnit) and then the unit VM fields;
-    no gameplay access left. Details button -> FOnUnitDetailsRequested -> HUD (same path as B3).
-  - Hover: controller -> UTacHudViewModelSubsystem::SetHoveredUnit(AUnit*); TacticalHUD::SetHoveredUnit/ClearHoveredUnit removed.
-  - Unit VM fields added: EffectBadges, Passives (FAbilityBadgeSetup), Armour (all sources; view uses ArmourSetup::Arrange by style),
-    Weapons, Statline. Brick setup structs got operator== (FText via EqualTo).
-  - EffectBadge::FromEffect replaces UBattleEffectSlotSnapshot::MakeBadge (UI/Common/HUD).
-  - UPassiveAbilitySlot is data-only (ApplySetup/Clear); the trigger flash hook BP_OnAbilityTriggered was unimplemented in all WBPs -> dropped.
-  - Dropped unused UnitInfoPanel BP_OnUnitChanged / Clear and bBindPassiveEvents.
-- B5 done (5cdfda9, PIE-verified):
-  - UAbilityViewModel per active ability, owned by its UUnitViewModel (created on first use, keyed by UUnitAbility):
-    plain Name/Icon/Description/Targeting; FieldNotify Uses, bAvailable (= CanExecute), bEquipped.
-  - Unit VM: GetDefaultAbility(slot), OptionalAbilities, Spellbook (empty = unavailable), EquippedAbility (inventory OnActiveAbilityChanged).
-  - Slot state derives from VM (Hidden/Disabled/Selected/Enabled); slots emit UAbilityViewModel* (native delegates).
-  - Input: panel/spellbook -> FOnAbilityRequested -> HUD -> ViewModels->ResolveAbility -> TurnSubsystem->AbilityClicked (permanent).
-  - AbilityPanel::Init(Context) binds Battle.CurrentUnit (shown only when ally); optional slots created in Init.
-  - Spellbook popup takes the unit VM (opened via FOnSpellbookRequested). Details popup keeps Snapshot::SetupFromAbility until B7.
-  - Removed BP-facing: AbilityPanel OnAbilitySelected/Clear/SelectAbility, slot OnAbilitySelected/BoundAbility,
-    HUD OnSpellbookAbilitySelected/ShowSpellbookPopup/GetSpellbookPopup, popup OnAbilitySelected/SetupFromUnit UFUNCTION.
-- B6 done (86e5c18, PIE-verified):
-  - Effects: unit-effect badges were already on the unit VM (B4). Dead UBattleEffectSlot + WBP_BattleEffectSlot deleted.
-    Snapshot::SetupFromEffect stays for UnitDetailsPopup + WeaponSlot (both B7).
-  - Action history: FieldNotify FActionHistoryView on UUnitViewModel (bTracked, sequence, step, bComplete, reward, previous);
-    unit VM subscribes to UUnitActionHistoryComponent::OnHistoryChanged (component optional: FindComponentByClass).
-    ActionHistoryPanel::Init(Context) (new BindWidget on TacticalHUD) binds Battle.CurrentUnit, then the field; ally only.
-  - Combat log: UCombatLogViewModel on the VM subsystem (depends on UTacLogSubsystem), FieldNotify TArray<FString> Lines,
-    append + UE_MVVM_BROADCAST_FIELD_VALUE_CHANGED. Panel appends lines past its ShownLines; Init(Context) replaces SetStyle
-    and resets the text (fixed duplicate log on HUD re-construct).
-  - Removed BP-facing: ActionHistoryPanel Clear().
-- Side step after B6 (6d7e80b, PIE-verified): action type icon+name live in DA_HudVisual ActionHistory.ActionTypes
-  (tag -> FActionTypeDisplay, shared by all units); unit config keeps ActionDescriptions (tag -> unit-specific text, optional)
-  + SequenceReward. VM exposes FActionHistoryEntry{tag, description}; panel ResolveAction() merges both (checkf on missing type).
-  Quemin warrior/recruit migrated. New tracked tags need an entry in DA_HudVisual.
-- B7 done (PIE-verified):
-  - Popup is a snapshot read from the unit VM on open (user's choice: no live binding): SetupFromUnit(const UUnitViewModel*).
-    HUD::ShowUnitDetailsPopup(UUnitViewModel*) is the details-request handler; ResolveUnit + UUnitViewModel friend removed.
-  - Unit VM: plain Description (from UnitDefinition at Bind); FieldNotify WeaponDetails (FWeaponDetailsView: name, damage,
-    damage/target text via ConvertWeapon, weapon effect badges, GetEffectsTooltips tooltip), same order as Weapons.
-  - Level/Exp were always 0: ProgressionContainer (BindWidget) collapsed until progression exists; LevelValue/ExpValue unbound.
-  - Popup uses WBP_PassiveAbilitySlot (UPassiveAbilitySlot); UPassiveAbilitySlotSnapshot + its WBP deleted.
-  - Pools via AcquireSlot/PrefillPool templates; NativeDestruct releases pools + unbinds CloseButton (HUD re-construct safe);
-    HUD unbinds OnCloseRequired.
-  - Removed BP-facing: popup SetupFromUnit/Clear UFUNCTION, HUD ShowUnitDetailsPopup(AUnit*), WeaponSlot SetupFromWeapon/Clear
-    UFUNCTION, snapshot SetupFromAbility / SetupFromEffect.
-  - Spellbook popup was migrated in B5.
-- B8 done (eef8420, PIE-verified):
-  - Removed AUnit::GetDisplayData, UnitDisplayData.h/.cpp (FUnitDisplayData, FUnitTurnQueueDisplay, Convert*/Build* helpers),
-    CombatDescriptorDisplayData.h. VM builds weapon text itself: UAbilityTypesLibrary::DamageSourceToString (new) +
-    TargetReachToString (now has the corpse reaches too).
-  - Charges: FieldNotify TArray<FUnitChargeView> Charges on UUnitViewModel (tag-sorted; empty without UUnitChargeComponent).
-    UnitChargePanel is a TacticalHUD BindWidget (ChargePanel) with Init(Context): binds Battle.CurrentUnit (any side), then Charges;
-    TagsToDisplay filters/orders; slots rebuilt only when the tag list changes. Dropped unimplemented BP hooks
-    (panel BP_OnUnitSet/BP_OnHidden/BP_OnCountersRefreshed/BP_OnChargeChanged, Clear; slot BP_OnSetup/BP_OnValueChanged, BoundTag).
-  - Battle result: FieldNotify FBattleResultView Result on UBattleViewModel (set from TurnSubsystem OnBattleEnd);
-    HUD binds it (Bind runs once = covers an already-ended battle); BattleResultPopup::Setup(const FBattleResultView&).
-    HUD no longer touches GridSubsystem; it keeps TurnSubsystem only for the AbilityClicked command.
-  - Widgets left with gameplay access: none in HUD/panels/slots (TacCursorPicker/controller are input, not views).
-- Part B complete. NEXT: merge mvvm-ui-migration (user's call); then the content TODO list at the end of this file.
 - Debug tip: if VM->widget data is in doubt, add temporary UE_LOG and read via Rider ue_get_logs (pattern filter);
   if a color is wrong while C++ sets it right, check the WBP brush tint (multiplies ColorAndOpacity).
+- C1-C3 done (f51e6f3, 869c3c6, 4c722b8; build + WBP compile OK, PIE by the user):
+  - C1: UAbilityViewModel::Bind(Ability, Inventory); bAvailable = Inventory->IsAbilityAvailable (now public; statuses first,
+    then CanExecute, targeting last in every CanExecute). Inventory::GetOptionalAbilities lists all; unit VM shows all of them.
+  - C2: UTacTurnSubsystem::OnTurnOrderChanged (wait/death/summon/repopulate) -> VM RefreshTurnQueue; FTurnQueueView Queue
+    is the single FieldNotify field; FTurnQueueEntry::bWaiting from HasWaited.
+  - C3: ActiveAbilitySlot always sets/clears the icon (checkf on the material), re-broadcasts hover when its ability changes.
+  - Noted for C4: AutoAttack computes SelectMaxReachDescriptor twice in CanExecute (HasUsableWeapon + GetTargeting).
+- NEXT: C4.
 
-# PART B - MVVM migration
-Goal: Model = gameplay (units, abilities, effects, subsystems). ViewModel = UI-side observable objects (UE ModelViewViewModel plugin,
-FieldNotify). View = widgets. Views never read gameplay or subsystems; they bind to ViewModel fields from C++ (no designer bindings).
-Input goes the other way: widget -> panel -> command to controller/turn subsystem; ViewModels never write gameplay.
-Each phase: build, fix WBPs whose Setup signatures changed (recompile), PIE (user visual check), commit.
+# Architecture facts the fixes rely on
+- UTacHudViewModelSubsystem builds unit VMs on Control->TurnReadyForStart (grid ready -> turn ready -> ReadyForStart builds HUD);
+  TacticalHUD checkf(ViewModels->IsReady()). Control-plane hooks with no subscribers are intentional phase points.
+- Panels get FTacticalHudContext{Visual, ViewModels} via Init from TacticalHUD::NativeConstruct; Init may rerun (HUD re-construct),
+  so Init-time state is reset in Init and released in NativeDestruct.
+- Every NativeConstruct bind needs a NativeDestruct unbind (spellbook slots are re-parented and rerun NativeConstruct).
+- Input: widget -> panel -> FOnAbilityRequested / FOnUnitDetailsRequested / FOnSpellbookRequested (HudRequests.h) -> HUD ->
+  ViewModels->ResolveAbility -> TurnSubsystem->AbilityClicked.
+- Details popup is a snapshot of the unit VM on open (user's choice, no live binding).
 
-## Decisions (made)
-- Plugin MVVM, C++ bindings only (no UMG View Bindings).
-- ViewModel owner: separate world subsystem UTacHudViewModelSubsystem (tactical worlds only), not the HUD.
-- One UUnitViewModel per unit (fields notify separately), not split per aspect.
-- Registry keyed by FGuid (unit ID); GetUnit(const AUnit*) convenience lookup with checkf.
+# PART C - review fixes (review of 83ef658..HEAD)
+Each phase: fix, build, WBP check if BP API changed, PIE (user), commit.
 
-## Target shape
-UTacHudViewModelSubsystem : UWorldSubsystem
-- TMap<FGuid, TObjectPtr<UUnitViewModel>> Units; UBattleViewModel Battle; UTurnQueueViewModel TurnQueue (+ later history/log VMs)
-- GetUnit(const AUnit*), GetBattle(), GetTurnQueue(), OnUnitAdded (summons -> panels add slots)
-- Lifetime: create VMs for all field units on UTacSubsystemControl::ReadyForStart; add on spawn; dead units keep VMs (team panel shows them);
-  release in Deinitialize.
-- Routes cross-unit events: turn start/end -> refresh turn/act state of all unit VMs via TacTurnSubsystem::GetTurnState (O(1));
-  updates Battle (round, player side, current/hovered unit) and TurnQueue.
-UUnitViewModel : UMVVMViewModelBase
-- Bind(AUnit*): subscribes to its own unit (health, died, status, stats, effects) and updates its fields (MVVM: VM may read the model).
-- FieldNotify fields: Portrait (FUnitPortraitData incl. bMirrored), Name, Health (cur/max/dead), ActState, bWaited, bDefending, bAlly,
-  EffectSummary + badges, StatusIcons, Wards/Flank, Armour, Weapons, Passives.
-- Absorbs UnitActState::Resolve and UnitPortrait::FromUnit.
-FTacticalHudContext { Visual, ViewModels (the subsystem) } -> Panel->Init(Context); panels never touch gameplay subsystems.
+## C1. Optional abilities list (bug) - DONE
+- UUnitViewModel::RefreshAbilities builds OptionalAbilities from Inventory->GetAvailableActiveAbilities(), which filters by
+  IsAbilityAvailable:
+  - OnAbilityAvailabilityChange refreshes only the ability VM, not the unit's list -> bar is stale until the next unit event.
+  - Unavailable abilities vanish instead of showing the Disabled slot state (Disabled only happens when listed but !CanExecute).
+  - UnitDetailsPopup uses the same list -> a stunned/fleeing/silenced unit shows no abilities.
+- Fix: list all optional abilities (inventory order); slot state from bAvailable. Check the MAX_ACTIVE_ABILITY_SLOTS warning still fits.
 
-## Phases
-B1. Plugin + pilot
-  - Enable ModelViewViewModel in KBS.uproject; add ModelViewViewModel + FieldNotification to KBS.Build.cs; rebuild; editor restart.
-    Check plugin maturity flag (Beta?) in Plugins window.
-  - Pilot: UBattleViewModel{Round} + TurnCounterLabel bound from C++.
-  - Helper: one-line bind field -> handler with automatic unbind in NativeDestruct.
-  - Document the pattern in CLAUDE.md.
-B2. ViewModel layer
-  - UTacHudViewModelSubsystem, UUnitViewModel, UBattleViewModel, UTurnQueueViewModel; update logic (unit events + turn events).
-  - Display packs -> USTRUCTs (FUnitPortraitData etc.).
-  - FTacticalHudContext + Init on panels; HUD builds it after checkf(Control->IsReadyForStart()).
-B3. Team panel + turn queue: slots bind to UUnitViewModel; panels manage lists from TurnQueue VM / OnUnitAdded;
-    slots lose TurnSubsystem/GridSubsystem; TeamTable OnUnitAdded replaced by subsystem.
-B4. Unit info panel: current/hovered panel shows the unit VM chosen by Battle VM; medallion/statline/armour/weapon bricks get packs.
-B5. Abilities: UAbilityViewModel (display data, availability, uses, selected); slots emit a handle, not UUnitAbility*.
-B6. Effects badges (from unit VM), action history VM, combat log VM.
-B7. Popups: unit details + spellbook bind to unit VM.
-B8. Cleanup: remove AUnit::GetDisplayData / FUnitDisplayData / FUnitTurnQueueDisplay if unused; remove gameplay-pointer Setup functions
-    (SetupUnit, SetupSlot(AUnit*), SetupFromAbility, SetupEffect/SetupFromEffect, SetupFromWeapon, BP_OnAbilityTriggered(UUnitAbility*));
-    no GetWorld()->GetSubsystem / GetTacticalHUD() left in widgets.
+## C2. Turn queue consistency (bug) - DONE
+- RefreshTurnQueue runs only on TurnStart: deaths, initiative effects (haste) and turn end leave the queue stale until the next turn.
+  Refresh also on TurnEnd and on unit death / initiative change (or a turn-order-changed event from the turn subsystem).
+- UTurnQueueViewModel::SetQueue fires Current and Upcoming separately -> views see new Current with old Upcoming.
+  Make the queue one FieldNotify struct (Current + Upcoming) or one field the panel binds.
+- FTurnQueueEntry: replace the "Initiative < 0 = waiting" convention (UnitTurnQueueSlot.cpp) with an explicit bWaiting.
 
-## Survey of gameplay access in widgets (baseline for Part B)
-- Slots: UnitTeamSlot (33 accesses: 5 unit delegates + turn start/end, stats, effects, turn state, player team),
-  UnitTurnQueueSlot (fetches subsystems, ally/act), ActiveAbilitySlot/PassiveAbilitySlot (ability delegates + GetAbilityDisplayData),
-  BattleEffectSlot (effect delegates, config/duration/polarity), WeaponSlot (descriptor), TurnCounterLabel (OnRoundStart),
-  Snapshots (take UUnitAbility*/UBattleEffect*).
-- Panels/popups: fetch subsystems + HUD themselves (GetWorld()->GetSubsystem, Controller->GetTacticalHUD(), OwningHUD);
-  raw stats/effects/weapons/abilities/teams; UnitInfoPanel 22 accesses, UnitDetailsPopup similar.
-- Player side queried in 7 places (TeamPanel, UnitInfoPanel, ActionHistoryPanel, AbilityPanel, UnitTurnQueueSlot, UnitTeamSlot portrait).
+## C3. ActiveAbilitySlot icon (bug) - DONE
+- SetAbility: when the new ability has no icon, the previous texture stays visible (icon visibility never reset).
+- The DynMaterial null check hides a contract violation: checkf the material once, always set/clear the icon.
+- A slot set to null while hovered never sends unhover -> AbilityPanel tip may keep a stale ability.
+
+## C4. Unit VM refresh granularity (performance, event ordering)
+- Every unit event calls RefreshFromUnit: rebuilds name, portrait, effects, armour, statline, passives, weapons
+  (GetEffectsTooltips text), charges, abilities and Refresh() on every ability VM.
+  A lethal hit = OnHealthChanged + OnUnitDied + OnUnitStatsModified + OnActiveEffectsChanged = 4 full rebuilds.
+  Turn start and turn end each run a full rebuild for every unit (RefreshTurnStates).
+- EffectBadge::FromEffect calls Image.LoadSynchronous inside that loop (also UnitChargeSlot); FText::Format pattern built per call.
+- Fix: split into RefreshHealth / RefreshEffects / RefreshDefense / RefreshStatline / RefreshAbilities etc., map each event to
+  what it touches; full refresh only at Bind and turn boundaries. Name/Description/Portrait are fixed -> set once in Bind.
+- Transient state: ChangeUnitHP broadcasts OnHealthChanged before HandleDeath sets dead -> views get Health{0, bDead=false}
+  for one notification. Harmless now; keep in mind if death presentation hooks the health field.
+
+## C5. Lifecycle and ownership
+- UTacHudViewModelSubsystem: Team->OnUnitAdded (AddUObject) never removed; UUnitViewModel::Bind / UAbilityViewModel::Bind
+  subscriptions (unit, effects, inventory, history, charges, ability) never removed. Add Unbind and call it from Deinitialize.
+- HandleTurnReady: checkf(!bReady) - a second TurnReadyForStart would duplicate VMs and subscriptions.
+- AbilityViewModels map keeps strong refs to removed abilities; prune on removal or accept and document.
+- TacticalHUD battle result popup: not tracked or removed in NativeDestruct; a HUD re-construct after the battle ends creates a
+  second popup (Bind runs the handler once). Keep a TObjectPtr and remove it in NativeDestruct.
+- UnitSpellbookPopup: InitializePools on every NativeConstruct grows the pool per HUD re-construct (release in NativeDestruct like
+  UnitDetailsPopup); NativeDestruct calls Super before Clear (reverse of all other widgets).
+- Shared ModalBlocker: hiding either popup collapses it while the other may still be open (ref-count or check both popups).
+- No ShouldCreateSubsystem: the VM subsystem (like the other tactical subsystems) exists in every world; plan said tactical only.
+
+## C6. API design
+- UAbilityViewModel::SetEquipped is public -> widgets can write VM state; make it private + friend UUnitViewModel.
+  HandleActiveAbilityChanged re-equipping the same ability fires false->true; early-out when unchanged.
+- UAbilityViewModel::Refresh calls GetAbilityDisplayData() only for MaxUses; cache MaxUses in Bind.
+- FieldNotify consistency: CurrentUnit, HoveredUnit, EquippedAbility lack Getter; mixed UPROPERTY() / UPROPERTY(Transient)
+  for runtime widget state.
+- UUnitInfoPanel: GetShownUnitField + GetShownUnit must agree; one virtual returning the field id, getter derived from it.
+- Localization: VM text is FString (Name, Description, DamageTypes, TargetType, ability texts). Move to FText;
+  DamageSourceToString (switch) and TargetReachToString (map) duplicate UENUM DisplayName -> UEnum::GetDisplayValueAsText.
+- ArmourSetup::FromDefense has no callers -> delete. AllSources iterates uint8 Physical..Mind (assumes contiguous enum).
+- SetHoveredUnit "null clears" is never used (controller only sends non-null); controller fetches the subsystem per hover change
+  -> cache in BeginPlay.
+
+## C7. DRY: widget pools
+- Four pool implementations: UnitInfoPanel::EnsureSlot, UnitDetailsPopup PrefillPool/AcquireSlot/ClearSlots,
+  UnitSpellbookPopup::GetOrCreateAbilitySlot, ad-hoc loops in ActionHistoryPanel / UnitChargePanel.
+  Hiding differs (Clear() vs Collapsed). Extract one helper (or use FUserWidgetPool, Blueprint/UserWidgetPool.h).
+- UnitInfoPanel::RefreshMedallion is bound to 5 fields: 5 redraws on unit switch, several per full refresh.
+  Give the VM one medallion field or coalesce (dirty flag, apply once).
+
+## C8. Smaller widget issues
+- CombatLogPanel: whole accumulated text re-set per line (quadratic over a battle); UCombatLogViewModel::Lines unbounded;
+  ScrollToEndNextTick always jumps to the end even while the player reads older lines.
+- UnitSpellbookPopup: null checks on BindWidget members (CloseButton, TitleText), raw UTextBlock*/UButton* instead of TObjectPtr,
+  DEFINE_LOG_CATEGORY(LogKBSUI) in this cpp, comments restating code.
+  Slot click -> OnAbilityRequested -> close -> RemoveFromParent of the clicked slot inside its own OnClicked; works (Slate keeps
+  the path alive) but deferring the close to next tick is safer.
+- AbilityPanel: spellbook "last spell" slot is cleared on every unit change, so it is empty on the unit's next turn;
+  if it should persist, it belongs on the unit VM.
+- UnitDetailsPopup: portrait uses the raw texture, ignoring Center/Radius/bMirrored (comment if intended).
+- TeamPanel: switches to the enemy team on every current-unit change, overriding the player's toggle (confirm intended).
+
+## Reviewed as OK
+- GridDataManager::SpawnUnit adds to team after spawn + placement (no add/remove on failure).
+- FUnitArmour: FindOrAdd / Find replace operator[] on missing keys (real crash fix).
+- Action history display split (shared ActionTypes in DA_HudVisual, per-unit descriptions); checkf on missing type is by contract.
+- Ordering via TurnReadyForStart; FViewModelBindings (weak lambda, Reset in dtor).
 
 # END OF REFACTOR - content TODO for the user (report, don't fix)
 Placeholder icons (reused from another ability):
