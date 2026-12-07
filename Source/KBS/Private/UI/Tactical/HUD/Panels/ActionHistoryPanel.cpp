@@ -67,7 +67,7 @@ void UActionHistoryPanel::HandleHistoryChanged()
 			continue;
 		}
 		const FLinearColor& Color = i < History.Step ? Style.DoneColor : (i == History.Step ? Style.ExpectedColor : Style.PendingColor);
-		SequenceSlots[i]->SetupSlot(History.Sequence[i], Color, false);
+		SequenceSlots[i]->SetupSlot(ResolveAction(History.Sequence[i]), Color, false);
 	}
 
 	if (History.bComplete || History.Sequence.IsEmpty())
@@ -76,12 +76,12 @@ void UActionHistoryPanel::HandleHistoryChanged()
 	}
 	else
 	{
-		NextActionSlot->SetupSlot(History.Sequence[History.Step], Style.ExpectedColor, false);
+		NextActionSlot->SetupSlot(ResolveAction(History.Sequence[History.Step]), Style.ExpectedColor, false);
 	}
 
-	if (History.bHasPrevious)
+	if (History.Previous.Action.IsValid())
 	{
-		ForbiddenActionSlot->SetupSlot(History.Previous, Style.ForbiddenColor, true);
+		ForbiddenActionSlot->SetupSlot(ResolveAction(History.Previous), Style.ForbiddenColor, true);
 	}
 	else
 	{
@@ -89,4 +89,16 @@ void UActionHistoryPanel::HandleHistoryChanged()
 	}
 
 	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+}
+
+FActionHistoryDisplay UActionHistoryPanel::ResolveAction(const FActionHistoryEntry& Entry) const
+{
+	const FActionTypeDisplay* Type = Style.ActionTypes.Find(Entry.Action);
+	checkf(Type && Type->Icon, TEXT("HUD visual: action type '%s' has no icon (ActionHistory.ActionTypes)"), *Entry.Action.ToString());
+
+	FActionHistoryDisplay Display;
+	Display.Icon = Type->Icon;
+	Display.Name = Type->Name;
+	Display.Description = Entry.Description;
+	return Display;
 }

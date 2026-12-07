@@ -11,9 +11,9 @@ struct KBS_API FUnitActionHistoryCmpConfig : public FUnitComponentConfig
 {
 	GENERATED_BODY()
 
-	// Must contain every tracked action
+	// Optional: what switching to the action does for this unit. Icon and name come from the HUD visual definition.
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "History|Display")
-	TMap<FGameplayTag, FActionHistoryDisplay> ActionDisplay;
+	TMap<FGameplayTag, FText> ActionDescriptions;
 
 	// What completing the sequence grants; icon is required
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "History|Display")

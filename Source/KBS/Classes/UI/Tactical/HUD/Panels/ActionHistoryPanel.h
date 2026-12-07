@@ -10,6 +10,8 @@ class UActionHistorySlot;
 class UBattleViewModel;
 class UPanelWidget;
 class UUnitViewModel;
+struct FActionHistoryDisplay;
+struct FActionHistoryEntry;
 struct FTacticalHudContext;
 
 // Explains the unit's action history: sequence progress on top, below it the reward, the next action to
@@ -48,6 +50,7 @@ protected:
 private:
 	void HandleCurrentUnitChanged();
 	void HandleHistoryChanged();
+	FActionHistoryDisplay ResolveAction(const FActionHistoryEntry& Entry) const;
 
 	FActionHistoryStyle Style;
 

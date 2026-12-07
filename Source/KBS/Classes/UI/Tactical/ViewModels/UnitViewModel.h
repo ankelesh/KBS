@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "MVVMViewModelBase.h"
+#include "GameplayTagContainer.h"
 #include "GameplayTypes/TeamConstants.h"
 #include "GameplayTypes/UnitTurnState.h"
 #include "UI/Common/HUD/UnitPortrait.h"
@@ -52,6 +53,24 @@ struct FUnitEffectSummary
 	bool operator==(const FUnitEffectSummary&) const = default;
 };
 
+// A tracked action; views take icon and name of the action type from the HUD visual definition
+USTRUCT()
+struct FActionHistoryEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FGameplayTag Action;
+	// What switching to the action does for this unit; may be empty
+	UPROPERTY()
+	FText Description;
+
+	bool operator==(const FActionHistoryEntry& Other) const
+	{
+		return Action == Other.Action && Description.EqualTo(Other.Description);
+	}
+};
+
 // Action history of a unit; bTracked is false for units without a history component
 USTRUCT()
 struct FActionHistoryView
@@ -61,7 +80,7 @@ struct FActionHistoryView
 	UPROPERTY()
 	bool bTracked = false;
 	UPROPERTY()
-	TArray<FActionHistoryDisplay> Sequence;
+	TArray<FActionHistoryEntry> Sequence;
 	// Index of the next step to collect
 	UPROPERTY()
 	int32 Step = 0;
@@ -69,11 +88,9 @@ struct FActionHistoryView
 	bool bComplete = false;
 	UPROPERTY()
 	FActionHistoryDisplay Reward;
-	// False before the unit's first tracked action
+	// Action is invalid before the unit's first tracked action
 	UPROPERTY()
-	bool bHasPrevious = false;
-	UPROPERTY()
-	FActionHistoryDisplay Previous;
+	FActionHistoryEntry Previous;
 
 	bool operator==(const FActionHistoryView&) const = default;
 };

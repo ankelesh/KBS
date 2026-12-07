@@ -62,6 +62,9 @@
   - Combat log: UCombatLogViewModel on the subsystem, FieldNotify TArray<FString> Lines (append + broadcast);
     panel appends lines past its shown count; Init(Context) replaces SetStyle and resets text (fixes duplicate on HUD re-construct).
   - ActionHistoryPanel lost BP Clear(); CombatLogPanel Accumulated issue fixed.
+- Side step after B6 (committed, PIE-verified): action type icon+name moved to DA_HudVisual ActionHistory.ActionTypes
+  (tag -> FActionTypeDisplay); unit config keeps ActionDescriptions (tag -> unit-specific text) + SequenceReward.
+  VM exposes FActionHistoryEntry{tag, description}; panel resolves icon/name (checkf on missing). Warrior/Recruit migrated.
 - NEXT: B7 (popups: UnitDetailsPopup + spellbook bind to unit VM; remove ResolveUnit; WeaponSlot/Snapshot SetupFromEffect).
   Start with a survey of UnitDetailsPopup gameplay access (also its NativeConstruct binds without NativeDestruct cleanup).
 - Uncommitted, not part of B: UnitDefenseStats.cpp (pre-existing), DA_HudVisual.uasset (editor re-save?) - ask the user.
@@ -135,3 +138,5 @@ Placeholder icons (reused from another ability):
 - AutoAttack: DA_ability_combined_warfare
 Missing icons: DA_quemin_protect_everyone (active), DA_passive_apply_effect_paralysis (passive)
 Missing presentation on a spell: DA_summon_skeleton_spell
+Action history placeholder icons (WhiteSquareTexture): DA_HudVisual ActionHistory.ActionTypes (AutoAttack/Defend/Wait),
+  SequenceReward of DA_quemin_warrior and DA_quemin_recruit

@@ -35,7 +35,8 @@ public:
 	int32 GetSequenceLength() const { return Tracker.GetLength(); }
 	void ResetSequence();
 	const TArray<FGameplayTag>& GetSequence() const { return Tracker.GetSequence(); }
-	const FActionHistoryDisplay& GetActionDisplay(const FGameplayTag& Action) const;
+	// Empty when the unit has no text for the action
+	const FText& GetActionDescription(const FGameplayTag& Action) const;
 	const FActionHistoryDisplay& GetSequenceReward() const { return SequenceReward; }
 
 	UPROPERTY(BlueprintAssignable, Category = "History")
@@ -53,6 +54,6 @@ private:
 	// Abilities carrying none of these tags (e.g. movement) are invisible to the history.
 	TArray<FGameplayTag> TrackedActions;
 	FActionSequenceTracker Tracker;
-	TMap<FGameplayTag, FActionHistoryDisplay> ActionDisplay;
+	TMap<FGameplayTag, FText> ActionDescriptions;
 	FActionHistoryDisplay SequenceReward;
 };

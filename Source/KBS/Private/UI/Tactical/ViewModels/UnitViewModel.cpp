@@ -64,17 +64,23 @@ void UUnitViewModel::HandleActionHistoryChanged()
 {
 	FActionHistoryView NewHistory;
 	NewHistory.bTracked = true;
+	auto MakeEntry = [this](const FGameplayTag& Action)
+	{
+		FActionHistoryEntry Entry;
+		Entry.Action = Action;
+		Entry.Description = History->GetActionDescription(Action);
+		return Entry;
+	};
 	for (const FGameplayTag& Action : History->GetSequence())
 	{
-		NewHistory.Sequence.Add(History->GetActionDisplay(Action));
+		NewHistory.Sequence.Add(MakeEntry(Action));
 	}
 	NewHistory.Step = History->GetSequenceStep();
 	NewHistory.bComplete = History->IsSequenceComplete();
 	NewHistory.Reward = History->GetSequenceReward();
-	NewHistory.bHasPrevious = History->GetPreviousAction().IsValid();
-	if (NewHistory.bHasPrevious)
+	if (History->GetPreviousAction().IsValid())
 	{
-		NewHistory.Previous = History->GetActionDisplay(History->GetPreviousAction());
+		NewHistory.Previous = MakeEntry(History->GetPreviousAction());
 	}
 	UE_MVVM_SET_PROPERTY_VALUE(ActionHistory, NewHistory);
 }

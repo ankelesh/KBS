@@ -1,13 +1,33 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "ActionHistoryTypes.generated.h"
 
-// Frame colors of the action history widget. Lives in the HUD visual definition.
+class UTexture2D;
+
+// How an action type (e.g. attack, defend) is shown, the same for every unit
+USTRUCT(BlueprintType)
+struct KBS_API FActionTypeDisplay
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	TObjectPtr<UTexture2D> Icon = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FText Name;
+};
+
+// Action types and frame colors of the action history widget. Lives in the HUD visual definition.
 USTRUCT(BlueprintType)
 struct KBS_API FActionHistoryStyle
 {
 	GENERATED_BODY()
+
+	// Must contain every action tracked by any unit; icon is required
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TMap<FGameplayTag, FActionTypeDisplay> ActionTypes;
 
 	// Sequence step already collected
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
