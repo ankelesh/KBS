@@ -18,10 +18,10 @@
     armour/weapons/passives/badges get added in the phase that migrates their widget. Side/ally are plain getters (team fixed at spawn).
   - Battle VM: PlayerSide (plain), Round, CurrentUnit. TurnQueue VM: Current + Upcoming entries (unit VM + initiative).
   - FTacticalHudContext{Visual, ViewModels}: HUD calls Panel->Init(Context) from its NativeConstruct (children construct first).
-    Only TurnQueuePanel has Init so far; other panels get it when migrated.
+    TurnQueuePanel and TeamPanel have Init; other panels get it when migrated.
   - FUnitPortraitData is a USTRUCT now. GridDataManager::SpawnUnit adds the unit to its team after spawn + placement, so
     UBattleTeam::OnUnitAdded delivers a fully spawned unit (was before SetTeamSide/BeginPlay).
-- B3 done (built; PIE check pending, then commit):
+- B3 done (6f16797, PIE-verified):
   - TeamPanel/TeamTable/UnitTeamSlot and TurnQueuePanel/UnitTurnQueueSlot bind unit/Battle/TurnQueue VMs; no gameplay access left.
     Both panels get Init(Context); Init-time state is released in NativeDestruct; Init rebuilds children (safe on HUD re-construct).
   - Details requests: slot -> table/panel -> HUD via native FOnUnitDetailsRequested(UUnitViewModel*) (HudRequests.h);
@@ -32,7 +32,11 @@
   - Unit VM does a full RefreshFromUnit on turn start/end: e.g. Status.SetDefending raises no unit event.
   - WBP_UnitTeamSlot Frame brush tint was dark blue (multiplies ColorAndOpacity -> all act states looked dark green); set to white.
     Tint the frame only via ColorAndOpacity from C++.
-- NEXT: B4 (unit info panel).
+- NEXT: B4 (unit info panel): Current/Hovered panels show the unit VM picked by Battle VM (CurrentUnit; add HoveredUnit);
+  add unit VM fields as the panel needs them (armour, weapons, passives, badges, stats); medallion/statline/armour/weapon bricks get packs.
+  UnitInfoPanel currently reads gameplay directly (22 accesses, incl. UnitActState::Resolve + TurnSubsystem->GetTurnState).
+- Debug tip: if VM->widget data is in doubt, add temporary UE_LOG and read via Rider ue_get_logs (pattern filter);
+  if a color is wrong while C++ sets it right, check the WBP brush tint (multiplies ColorAndOpacity).
 
 # PART B - MVVM migration
 Goal: Model = gameplay (units, abilities, effects, subsystems). ViewModel = UI-side observable objects (UE ModelViewViewModel plugin,
