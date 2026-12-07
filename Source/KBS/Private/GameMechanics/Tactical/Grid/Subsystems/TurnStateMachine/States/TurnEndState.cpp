@@ -5,7 +5,6 @@
 
 void FTurnEndState::Enter()
 {
-	BroadcastTurnEnd();
 	if (AUnit* Unit = GetTurnOrder()->GetCurrentUnit())
 	{
 		UE_LOG(LogKBSTurn, Log, TEXT("Turn end:   %s"), *Unit->GetLogName());
@@ -15,6 +14,8 @@ void FTurnEndState::Enter()
 	{
 		UE_LOG(LogKBSTurn, Log, TEXT("Turn end: acting unit is gone (died during its turn)"));
 	}
+	// Listeners see the unit's turn-end changes (flank tick, restored uses)
+	BroadcastTurnEnd();
 }
 
 ETurnState FTurnEndState::NextState()

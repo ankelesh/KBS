@@ -1,5 +1,6 @@
 #include "UI/Tactical/HUD/Snapshots/ActiveAbilitySlotSnapshot.h"
 #include "UI/Tactical/ViewModels/AbilityViewModel.h"
+#include "UI/Tactical/HUD/Slots/ActiveAbilitySlot.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 
@@ -25,7 +26,7 @@ void UActiveAbilitySlotSnapshot::Show(UTexture2D* Icon, const bool bShowUses, co
 	{
 		if (bShowUses)
 		{
-			ChargesText->SetText(FText::FromString(FString::Printf(TEXT("%d/%d"), Remaining, Maximum)));
+			ChargesText->SetText(FormatAbilityUses(Remaining, Maximum));
 			ChargesText->SetVisibility(ESlateVisibility::Visible);
 		}
 		else

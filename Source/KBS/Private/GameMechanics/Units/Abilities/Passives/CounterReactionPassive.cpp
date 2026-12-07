@@ -18,7 +18,7 @@ void UCounterReactionPassive::InitializeFromDefinition(UUnitAbilityDefinition* I
 	const UCounterReactionPassiveDefinition* CounterConfig = Cast<UCounterReactionPassiveDefinition>(Config);
 	checkf(CounterConfig, TEXT("UCounterReactionPassive requires a UCounterReactionPassiveDefinition"));
 	checkf(CounterConfig->bUseWeapon || CounterConfig->bUseOwnDescriptor,
-	       TEXT("UCounterReactionPassive %s: needs a weapon or an own descriptor to counter with"), *CounterConfig->AbilityName.ToString());
+	       TEXT("UCounterReactionPassive %s: needs a weapon or an own descriptor to counter with"), *GetLogName());
 
 	if (CounterConfig->bUseOwnDescriptor)
 	{

@@ -32,11 +32,6 @@ bool FRolledInitiative::CanWait() const
 	return WaitModifier == WAIT_MODIFIER_ACTIVE;
 }
 
-void FRolledInitiative::UpdateBasic(int32 Base)
-{
-	Basic = Base;
-}
-
 int32 FRolledInitiative::RollInitiative()
 {
 	return FMath::RandRange(LOWER_INITIATIVE_ROLL, UPPER_INITIATIVE_ROLL);
@@ -168,28 +163,6 @@ AUnit* FTacTurnOrder::Advance()
 	return PreviousUnit;
 }
 
-void FTacTurnOrder::UpdateAndResort()
-{
-	for (const TWeakObjectPtr<AUnit>& Unit : Queue)
-	{
-		AUnit* UnitPtr = Unit.Get();
-		if (UnitPtr)
-		{
-			RolledInitiative.FindOrAdd(UnitPtr->GetUnitID()).UpdateBasic(UnitPtr->GetStats().Initiative.GetValue());
-		}
-	}
-	SortQueue();
-}
-
-void FTacTurnOrder::UpdateUnitAndResort(AUnit* Unit)
-{
-	if (Unit)
-	{
-		RolledInitiative.FindOrAdd(Unit->GetUnitID()).UpdateBasic(Unit->GetStats().Initiative.GetValue());
-	}
-	SortQueue();
-}
-
 void FTacTurnOrder::Repopulate(TArray<AUnit*> Units, UBattleTeam* Attackers)
 {
 	Erase();
@@ -215,18 +188,17 @@ void FTacTurnOrder::Erase()
 	RolledInitiative.Empty();
 }
 
-void FTacTurnOrder::Wait()
+bool FTacTurnOrder::Wait()
 {
 	AUnit* CurrentUnitPtr = CurrentUnit.Get();
-	if (!CurrentUnitPtr) return;
+	if (!CurrentUnitPtr) return false;
 	FRolledInitiative& ini = RolledInitiative.FindOrAdd(CurrentUnitPtr->GetUnitID());
-	if (ini.CanWait())
-	{
-		Queue.Add(CurrentUnit);
-		ini.Wait();
-		ini.State = EUnitTurnState::Queued;
-		SortQueue();
-	}
+	if (!ini.CanWait()) return false;
+	Queue.Add(CurrentUnit);
+	ini.Wait();
+	ini.State = EUnitTurnState::Queued;
+	SortQueue();
+	return true;
 }
 
 void FTacTurnOrder::InsertUnit(AUnit* Unit)

@@ -18,7 +18,7 @@
 FString AUnit::GetLogName() const
 {
 	const UUnitDefinition* Def = GetUnitDefinition();
-	const FString Name = Def ? Def->UnitName.ToString() : TEXT("?");
+	const FString Name = Def ? Def->GetLogName() : TEXT("?");
 	return FString::Printf(TEXT("%s [%s]"), *Name, *UnitID.ToString().Left(8));
 }
 
@@ -78,7 +78,7 @@ void AUnit::SetUnitDefinition(UUnitDefinition* InDefinition)
 	UnitDefinition = InDefinition;
 	if (UnitDefinition)
 	{
-		SetActorLabel(FString::Printf(TEXT("%s_%s"), *UnitDefinition->UnitName.ToString(), *UnitID.ToString().Left(8)));
+		SetActorLabel(FString::Printf(TEXT("%s_%s"), *UnitDefinition->GetLogName(), *UnitID.ToString().Left(8)));
 		BaseStats.InitFromBase(UnitDefinition->BaseStatsTemplate);
 		ActiveVisualDefinition = UnitDefinition->VisualDefinition;
 

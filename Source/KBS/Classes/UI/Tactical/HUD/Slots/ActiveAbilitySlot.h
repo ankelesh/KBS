@@ -12,6 +12,12 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FActiveAbilitySlotOnClicked, UAbilityViewMod
 // Ability is the shown ability on hover start, nullptr when the pointer leaves
 DECLARE_MULTICAST_DELEGATE_OneParam(FActiveAbilitySlotOnHoverChanged, UAbilityViewModel*);
 
+// Shared by the slot and its snapshot
+inline FText FormatAbilityUses(const int32 Remaining, const int32 Maximum)
+{
+	return FText::Format(NSLOCTEXT("KBS", "AbilityUses", "{0}/{1}"), Remaining, Maximum);
+}
+
 // Clickable brick of one active ability, state follows its ViewModel:
 // Hidden (no ability), Disabled (unavailable), Selected (equipped), Enabled
 UCLASS(Blueprintable)

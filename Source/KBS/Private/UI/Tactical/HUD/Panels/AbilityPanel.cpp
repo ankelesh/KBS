@@ -13,12 +13,6 @@
 #include "Components/Button.h"
 #include "Components/SizeBox.h"
 
-namespace
-{
-	const TCHAR* DefaultSlotHotkeys[] = {TEXT("1"), TEXT("2"), TEXT("3"), TEXT("4"), TEXT("5")};
-	const TCHAR* OptionalSlotHotkeys[] = {TEXT("Q"), TEXT("W"), TEXT("E"), TEXT("R"), TEXT("T")};
-}
-
 void UAbilityPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
@@ -28,15 +22,14 @@ void UAbilityPanel::NativeConstruct()
 	checkf(ActiveAbilitySlotsContainer, TEXT("ActiveAbilitySlotsContainer not bound in AbilityPanel"));
 	checkf(SpellbookContainer && SpellbookButton && SpellbookSpellSlot, TEXT("Spellbook widgets not bound in AbilityPanel"));
 	checkf(TipPanel && TipBox && MainRow, TEXT("TipPanel, TipBox or MainRow not bound in AbilityPanel"));
-	static_assert(UE_ARRAY_COUNT(OptionalSlotHotkeys) == MAX_ACTIVE_ABILITY_SLOTS);
-	static_assert(UE_ARRAY_COUNT(DefaultSlotHotkeys) == static_cast<int32>(EDefaultAbilitySlot::Count));
 	checkf(ActiveAbilitySlotClass, TEXT("ActiveAbilitySlotClass not set in AbilityPanel"));
 
 	TArray<UActiveAbilitySlot*> DefaultSlots = GetDefaultSlots();
 	for (int32 i = 0; i < DefaultSlots.Num(); ++i)
 	{
 		BindSlot(DefaultSlots[i]);
-		DefaultSlots[i]->SetHotkeyLabel(FText::FromString(DefaultSlotHotkeys[i]));
+		// No hotkeys are bound yet; clears any designer text
+		DefaultSlots[i]->SetHotkeyLabel(FText::GetEmpty());
 	}
 
 	SpellbookButton->OnClicked.AddDynamic(this, &UAbilityPanel::OnSpellbookButtonClicked);
@@ -74,7 +67,7 @@ void UAbilityPanel::Init(const FTacticalHudContext& Context)
 		UActiveAbilitySlot* AASlot = CreateWidget<UActiveAbilitySlot>(this, ActiveAbilitySlotClass);
 		ActiveAbilitySlotsContainer->AddChild(AASlot);
 		BindSlot(AASlot);
-		AASlot->SetHotkeyLabel(FText::FromString(OptionalSlotHotkeys[i]));
+		AASlot->SetHotkeyLabel(FText::GetEmpty());
 		ActiveAbilitySlots.Add(AASlot);
 	}
 

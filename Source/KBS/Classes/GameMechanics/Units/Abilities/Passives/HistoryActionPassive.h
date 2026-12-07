@@ -7,7 +7,7 @@
 class UHistoryActionPassiveDefinition;
 
 /**
- * Passive that fires OnTriggered() when the owner's action history records the configured action
+ * Passive that fires OnTrackedAbilityUsed() when the owner's action history records the configured action
  * (optionally only when it differs from the previous one). Subclasses only implement the reaction.
  */
 UCLASS(Abstract)
@@ -20,7 +20,7 @@ public:
 	virtual bool CanExecute() const override { return false; }
 
 protected:
-	virtual void OnTriggered() {}
+	virtual void OnTrackedAbilityUsed() {}
 	const UHistoryActionPassiveDefinition& GetTriggerConfig() const;
 	// Records the steps as a Reaction event under the action that triggered it. No-op for empty steps.
 	void LogReaction(TArray<TInstancedStruct<FTacLogStepBase>>&& Steps) const;
@@ -35,7 +35,7 @@ class KBS_API UHistoryActionModifyStatsPassive : public UHistoryActionPassive
 {
 	GENERATED_BODY()
 protected:
-	virtual void OnTriggered() override;
+	virtual void OnTrackedAbilityUsed() override;
 };
 
 UCLASS()
@@ -43,5 +43,5 @@ class KBS_API UHistoryActionApplyEffectPassive : public UHistoryActionPassive
 {
 	GENERATED_BODY()
 protected:
-	virtual void OnTriggered() override;
+	virtual void OnTrackedAbilityUsed() override;
 };

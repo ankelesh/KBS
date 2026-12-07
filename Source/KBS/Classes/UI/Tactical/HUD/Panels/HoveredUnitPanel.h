@@ -12,4 +12,5 @@ class KBS_API UHoveredUnitPanel : public UUnitInfoPanel
 
 protected:
 	virtual UE::FieldNotification::FFieldId GetShownUnitField() const override;
+	virtual UUnitViewModel* GetShownUnit(const UBattleViewModel& InBattle) const override;
 };

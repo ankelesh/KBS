@@ -23,7 +23,8 @@ void UUnitSpellbookPopup::NativeConstruct()
 		UUniformGridSlot* Cell = CastChecked<UUniformGridSlot>(AbilitySlot.Slot);
 		Cell->SetRow(Index / Columns);
 		Cell->SetColumn(Index % Columns);
-	});
+	},
+	[](UUserWidget& Hidden) { CastChecked<UActiveAbilitySlot>(&Hidden)->SetAbility(nullptr); });
 	AbilitySlots.Prefill(InitialAbilitySlots);
 
 	CloseButton->OnClicked.AddDynamic(this, &UUnitSpellbookPopup::OnCloseButtonClicked);
@@ -35,7 +36,6 @@ void UUnitSpellbookPopup::NativeConstruct()
 void UUnitSpellbookPopup::NativeDestruct()
 {
 	CloseButton->OnClicked.RemoveDynamic(this, &UUnitSpellbookPopup::OnCloseButtonClicked);
-	Clear();
 	AbilitySlots.Release();
 	Super::NativeDestruct();
 }
@@ -62,13 +62,6 @@ void UUnitSpellbookPopup::Clear()
 {
 	TitleText->SetText(DefaultTitleText);
 	TipPanel->Clear();
-	ResetAbilitySlots();
-}
-
-void UUnitSpellbookPopup::ResetAbilitySlots()
-{
-	// Releases the ability VM bindings of the hidden slots
-	AbilitySlots.ForEachShown<UActiveAbilitySlot>([](UActiveAbilitySlot& AbilitySlot) { AbilitySlot.SetAbility(nullptr); });
 	AbilitySlots.HideAll();
 }
 

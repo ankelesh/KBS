@@ -261,8 +261,10 @@ void UTacTurnSubsystem::Wait()
 	if (TurnOrder)
 	{
 		UE_LOG(LogKBSTurn, Log, TEXT("Wait() called"));
-		TurnOrder->Wait();
-		OnTurnOrderChanged.Broadcast();
+		if (TurnOrder->Wait())
+		{
+			OnTurnOrderChanged.Broadcast();
+		}
 	}
 }
 

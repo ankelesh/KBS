@@ -40,7 +40,6 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UImage> Frame;
 
-	// Unit names are FString in the unit definition, so this text is not localizable
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UTextBlock> Name;
 

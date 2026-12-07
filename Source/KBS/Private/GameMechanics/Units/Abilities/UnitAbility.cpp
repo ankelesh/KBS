@@ -107,8 +107,13 @@ FString UUnitAbility::GetDebugString() const
 	if (!Config)
 		return TEXT("<no config> [?/?] explicit:no");
 	return FString::Printf(TEXT("%s [%d/%d] explicit:%s"),
-		*Config->AbilityName.ToString(), RemainingUses, Config->MaxUses,
+		*GetLogName(), RemainingUses, Config->MaxUses,
 		HasExplicitUses() ? TEXT("yes") : TEXT("no"));
+}
+
+FString UUnitAbility::GetLogName() const
+{
+	return Config->GetName();
 }
 
 FAbilityDisplayData UUnitAbility::GetAbilityDisplayData() const
@@ -231,7 +236,7 @@ void UUnitAbility::ApplyConfiguredEffects(AUnit* Target, const TArray<FDescripto
 	for (const FDescriptorEffectConfig& EffectConfig : Effects)
 	{
 		checkf(EffectConfig.EffectClass && EffectConfig.EffectConfig,
-		       TEXT("%s: effect entry needs both class and config"), *Config->AbilityName.ToString());
+		       TEXT("%s: effect entry needs both class and config"), *GetLogName());
 		UBattleEffect* Effect = NewObject<UBattleEffect>(Target, EffectConfig.EffectClass);
 		Effect->Initialize(EffectConfig.EffectConfig);
 		Effect->PrepareForApply(Owner, Target);

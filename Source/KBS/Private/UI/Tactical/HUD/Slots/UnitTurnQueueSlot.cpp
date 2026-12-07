@@ -23,7 +23,7 @@ void UUnitTurnQueueSlot::SetStyle(const UHudVisualDefinition* InHudVisual)
 	PortraitMaterial = UnitPortrait::Bind(Portrait, HudVisual, this);
 	WaitingIcon->SetBrushFromTexture(Status.WaitingIcon);
 	WaitingIcon->SetColorAndOpacity(Status.IconColor);
-	InitiativeLabel->SetColorAndOpacity(FSlateColor(Status.FlankDelayColor));
+	InitiativeLabel->SetColorAndOpacity(FSlateColor(HudVisual->TurnQueue.InitiativeColor));
 }
 
 void UUnitTurnQueueSlot::SetEntry(const FTurnQueueEntry& Entry, const bool bIsCurrentUnit)

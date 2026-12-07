@@ -47,7 +47,7 @@ void UGridRuntimeInitializer::SpawnTeamUnits(const TArray<FBattleUnitPlacement>&
 		if (!NewUnit)
 		{
 			UE_LOG(LogTemp, Error, TEXT("GridRuntimeInitializer: Failed to spawn %s at [%d,%d]"),
-				*Placement.Definition->UnitName.ToString(), Coords.Row, Coords.Col);
+				*Placement.Definition->GetLogName(), Coords.Row, Coords.Col);
 			continue;
 		}
 

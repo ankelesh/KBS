@@ -152,7 +152,12 @@ class KBS_API UUnitViewModel : public UMVVMViewModelBase
 
 public:
 	void Bind(AUnit* InUnit, bool bInAlly);
+	// Turn order position changes for every unit when the turn order advances
 	void RefreshTurnState(const UTacTurnSubsystem* TurnSubsystem);
+	// Status changes such as defending or recovering from a stun raise no unit event
+	void RefreshTurnStarted();
+	// Flank delay ticks and restored uses raise no unit event
+	void RefreshTurnEnded();
 
 	const FGuid& GetUnitId() const { return UnitId; }
 	ETeamSide GetSide() const { return Side; }
@@ -208,7 +213,7 @@ private:
 	UFUNCTION()
 	void HandleChargeChanged(const FGameplayTag& Tag, int32 NewValue);
 
-	// Everything but the fixed identity fields and passives; Bind and turn boundaries only, events refresh what they touch
+	// Everything but the fixed identity fields and passives; Bind only, events and turn boundaries refresh what they touch
 	void RefreshAll();
 	void RefreshHealth();
 	void RefreshEffects();

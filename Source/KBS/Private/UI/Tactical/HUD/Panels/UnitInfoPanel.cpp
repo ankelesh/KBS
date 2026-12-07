@@ -21,7 +21,8 @@ void UUnitInfoPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
 	DetailsButton->OnClicked.AddDynamic(this, &UUnitInfoPanel::OnDetailsClicked);
-	PassiveSlots.Init(*this, PassiveAbilitySlotClass, *PassiveContainer);
+	PassiveSlots.Init(*this, PassiveAbilitySlotClass, *PassiveContainer, nullptr,
+		[](UUserWidget& Hidden) { CastChecked<UPassiveAbilitySlot>(&Hidden)->Unfollow(); });
 	EffectSlots.Init(*this, BattleEffectSlotSnapshotClass, *EffectContainer);
 	// Slots are created on refresh, after Init set HudVisual
 	WeaponBadges.Init(*this, WeaponBadgeClass, *WeaponContainer, [this](UUserWidget& Badge, int32)
@@ -63,11 +64,6 @@ void UUnitInfoPanel::Init(const FTacticalHudContext& Context)
 	ArmourRow->SetStyle(HudVisual->Armour);
 	Statline->SetStyle(HudVisual->Statline);
 
-	const FName FieldName = GetShownUnitField().GetName();
-	ShownUnitProperty = CastField<FObjectProperty>(UBattleViewModel::StaticClass()->FindPropertyByName(FieldName));
-	checkf(ShownUnitProperty && ShownUnitProperty->PropertyClass->IsChildOf<UUnitViewModel>(),
-		TEXT("UUnitInfoPanel: Battle field %s is not a unit ViewModel property"), *FieldName.ToString());
-
 	BattleBindings.Reset();
 	BattleBindings.Bind(Battle, GetShownUnitField(), this, &ThisClass::HandleShownUnitChanged);
 }
@@ -76,7 +72,7 @@ void UUnitInfoPanel::HandleShownUnitChanged()
 {
 	UnitBindings.Reset();
 	bMedallionDirty = false;
-	ShownUnit = Cast<UUnitViewModel>(ShownUnitProperty->GetObjectPropertyValue_InContainer(Battle));
+	ShownUnit = GetShownUnit(*Battle);
 	if (!ShownUnit)
 	{
 		SetVisibility(ESlateVisibility::Hidden);

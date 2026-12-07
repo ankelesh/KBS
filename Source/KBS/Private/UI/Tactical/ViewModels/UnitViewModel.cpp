@@ -58,7 +58,6 @@ void UUnitViewModel::Bind(AUnit* InUnit, const bool bInAlly)
 		DefaultAbilities.Add(GetAbilityViewModel(Inventory->GetDefaultAbility(static_cast<EDefaultAbilitySlot>(Slot))));
 	}
 	Inventory->OnActiveAbilityChanged.AddDynamic(this, &UUnitViewModel::HandleActiveAbilityChanged);
-	HandleActiveAbilityChanged(Inventory->GetCurrentActiveAbility());
 	Inventory->OnPassivesChanged.AddUObject(this, &UUnitViewModel::RefreshPassives);
 	RefreshPassives();
 
@@ -76,6 +75,8 @@ void UUnitViewModel::Bind(AUnit* InUnit, const bool bInAlly)
 	}
 
 	RefreshAll();
+	// After RefreshAll: LastSpell needs the Spellbook filled
+	HandleActiveAbilityChanged(Inventory->GetCurrentActiveAbility());
 }
 
 void UUnitViewModel::HandleChargeChanged(const FGameplayTag&, int32)
@@ -138,8 +139,20 @@ void UUnitViewModel::RefreshTurnState(const UTacTurnSubsystem* TurnSubsystem)
 {
 	TurnState = TurnSubsystem->GetTurnState(Unit);
 	UE_MVVM_SET_PROPERTY_VALUE(bWaited, TurnSubsystem->HasWaited(Unit));
-	// Status changes such as defending or recovering from a stun raise no unit event; turn boundaries catch them
-	RefreshAll();
+	RefreshActState();
+}
+
+void UUnitViewModel::RefreshTurnStarted()
+{
+	RefreshStatline();
+	RefreshAbilities();
+	RefreshActState();
+}
+
+void UUnitViewModel::RefreshTurnEnded()
+{
+	RefreshStatline();
+	RefreshAbilities();
 }
 
 void UUnitViewModel::HandleHealthChanged(AUnit*, int32)
@@ -340,7 +353,7 @@ void UUnitViewModel::RefreshAbilities()
 	}
 	UE_MVVM_SET_PROPERTY_VALUE(Spellbook, NewSpellbook);
 
-	// Uses restored at turn end raise no ability event
+	// Uses restored at turn end raise no ability event; RefreshTurnEnded lands here
 	for (const TPair<TObjectPtr<UUnitAbility>, TObjectPtr<UAbilityViewModel>>& Pair : AbilityViewModels)
 	{
 		Pair.Value->Refresh();

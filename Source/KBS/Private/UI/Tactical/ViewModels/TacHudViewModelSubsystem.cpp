@@ -25,14 +25,6 @@ void UTacHudViewModelSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	TurnQueue = NewObject<UTurnQueueViewModel>(this);
 
 	CombatLog = NewObject<UCombatLogViewModel>(this);
-	for (const FGuid& Id : LogSubsystem->GetSpine())
-	{
-		const FTacLogEvent* Event = LogSubsystem->GetEvent(Id);
-		if (Event->State == ETacLogEventState::Closed)
-		{
-			CombatLog->AddLine(LogSubsystem->FormatEventText(*Event));
-		}
-	}
 	LogSubsystem->OnEventClosed.AddDynamic(this, &UTacHudViewModelSubsystem::HandleLogEventClosed);
 
 	Control->TurnReadyForStart.AddDynamic(this, &UTacHudViewModelSubsystem::HandleTurnReady);
@@ -127,13 +119,22 @@ void UTacHudViewModelSubsystem::HandleRoundStart(const int32 Round)
 void UTacHudViewModelSubsystem::HandleTurnStart(AUnit* Unit)
 {
 	RefreshTurnStates();
-	Battle->SetCurrentUnit(Unit ? GetUnit(Unit) : nullptr);
+	UUnitViewModel* Current = Unit ? GetUnit(Unit) : nullptr;
+	if (Current)
+	{
+		Current->RefreshTurnStarted();
+	}
+	Battle->SetCurrentUnit(Current);
 	RefreshTurnQueue();
 }
 
 void UTacHudViewModelSubsystem::HandleTurnEnd(AUnit* Unit)
 {
-	RefreshTurnStates();
+	// Null when the acting unit died during its turn
+	if (Unit)
+	{
+		GetUnit(Unit)->RefreshTurnEnded();
+	}
 }
 
 void UTacHudViewModelSubsystem::HandleLogEventClosed(const FString& EventText)

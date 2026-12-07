@@ -40,21 +40,21 @@ bool UTacAICombatService::TryDecideAttack(AUnit* Unit, FAiDecision& OutDecision)
 	}
 	if (!AttackAbility->CanExecute())
 	{
-		UE_LOG(LogKBSAI, Log, TEXT("  [Attack] '%s' CanExecute=false (no charges or blocked)"), *AttackAbility->GetAbilityDisplayData().AbilityName.ToString());
+		UE_LOG(LogKBSAI, Log, TEXT("  [Attack] '%s' CanExecute=false (no charges or blocked)"), *AttackAbility->GetLogName());
 		return false;
 	}
 
 	TArray<FTacCoordinates> ValidCells = GridSubsystem->GetGridTargetingService()->GetValidTargetCells(Unit, AttackAbility->GetTargeting());
 	if (ValidCells.IsEmpty())
 	{
-		UE_LOG(LogKBSAI, Log, TEXT("  [Attack] '%s' has no valid target cells"), *AttackAbility->GetAbilityDisplayData().AbilityName.ToString());
+		UE_LOG(LogKBSAI, Log, TEXT("  [Attack] '%s' has no valid target cells"), *AttackAbility->GetLogName());
 		return false;
 	}
 
 	OutDecision.AbilityToUse = AttackAbility;
 	OutDecision.TargetCell = ValidCells[0];  // Targeting service returns closest-first
 	OutDecision.bHasDecision = true;
-	UE_LOG(LogKBSAI, Log, TEXT("  [Attack] decided '%s' -> cell [%d,%d]"), *AttackAbility->GetAbilityDisplayData().AbilityName.ToString(), ValidCells[0].Row, ValidCells[0].Col);
+	UE_LOG(LogKBSAI, Log, TEXT("  [Attack] decided '%s' -> cell [%d,%d]"), *AttackAbility->GetLogName(), ValidCells[0].Row, ValidCells[0].Col);
 	return true;
 }
 
@@ -68,21 +68,21 @@ bool UTacAICombatService::TryDecideMove(AUnit* Unit, FAiDecision& OutDecision) c
 	}
 	if (!MoveAbility->CanExecute())
 	{
-		UE_LOG(LogKBSAI, Log, TEXT("  [Move] '%s' CanExecute=false"), *MoveAbility->GetAbilityDisplayData().AbilityName.ToString());
+		UE_LOG(LogKBSAI, Log, TEXT("  [Move] '%s' CanExecute=false"), *MoveAbility->GetLogName());
 		return false;
 	}
 
 	TArray<FTacCoordinates> ValidCells = GridSubsystem->GetGridTargetingService()->GetValidTargetCells(Unit, MoveAbility->GetTargeting());
 	if (ValidCells.IsEmpty())
 	{
-		UE_LOG(LogKBSAI, Log, TEXT("  [Move] '%s' has no valid cells"), *MoveAbility->GetAbilityDisplayData().AbilityName.ToString());
+		UE_LOG(LogKBSAI, Log, TEXT("  [Move] '%s' has no valid cells"), *MoveAbility->GetLogName());
 		return false;
 	}
 
 	OutDecision.AbilityToUse = MoveAbility;
 	OutDecision.TargetCell = PickMoveTowardEnemy(Unit, ValidCells);
 	OutDecision.bHasDecision = true;
-	UE_LOG(LogKBSAI, Log, TEXT("  [Move] decided '%s' -> cell [%d,%d]"), *MoveAbility->GetAbilityDisplayData().AbilityName.ToString(), OutDecision.TargetCell.Row, OutDecision.TargetCell.Col);
+	UE_LOG(LogKBSAI, Log, TEXT("  [Move] decided '%s' -> cell [%d,%d]"), *MoveAbility->GetLogName(), OutDecision.TargetCell.Row, OutDecision.TargetCell.Col);
 	return true;
 }
 
@@ -105,7 +105,7 @@ void UTacAICombatService::DecideWait(AUnit* Unit, FAiDecision& OutDecision) cons
 	OutDecision.AbilityToUse = WaitAbility;
 	OutDecision.TargetCell = ValidCells[0];
 	OutDecision.bHasDecision = true;
-	UE_LOG(LogKBSAI, Log, TEXT("  [Wait] decided '%s'"), *WaitAbility->GetAbilityDisplayData().AbilityName.ToString());
+	UE_LOG(LogKBSAI, Log, TEXT("  [Wait] decided '%s'"), *WaitAbility->GetLogName());
 }
 
 FTacCoordinates UTacAICombatService::PickMoveTowardEnemy(AUnit* Unit, const TArray<FTacCoordinates>& MoveCells) const

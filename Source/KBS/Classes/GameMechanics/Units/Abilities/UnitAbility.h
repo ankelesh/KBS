@@ -59,6 +59,8 @@ public:
 	virtual FGameplayTagContainer BuildTags() const; // override per ability class
 	
 	UUnitAbilityDefinition* GetConfig() const { return Config; }
+	// Culture-independent name for logs: the definition asset's name
+	FString GetLogName() const;
 	int32 GetRemainingUses() const { return RemainingUses; }
 	const FGuid& GetAbilityId() const { return AbilityId; }
 	FString GetDebugString() const;

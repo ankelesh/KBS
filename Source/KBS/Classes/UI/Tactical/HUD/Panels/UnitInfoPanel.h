@@ -24,7 +24,7 @@ class UButton;
 struct FTacticalHudContext;
 
 // Shared body of the current/hovered unit panels: medallion, name, passives, effect list, armour, weapons, statline.
-// Shows the unit ViewModel a Battle VM field points at; subclasses only pick the field.
+// Shows the unit ViewModel a Battle VM field points at; subclasses only pick the field and its getter.
 UCLASS(Abstract, Blueprintable)
 class KBS_API UUnitInfoPanel : public UUserWidget
 {
@@ -40,9 +40,11 @@ protected:
 	virtual void NativeDestruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
-	// Battle VM field holding the shown unit; the panel reads the unit through the property of the same name
+	// Battle VM field that notifies when GetShownUnit changes
 	virtual UE::FieldNotification::FFieldId GetShownUnitField() const
 		PURE_VIRTUAL(UUnitInfoPanel::GetShownUnitField, return UE::FieldNotification::FFieldId(););
+	virtual UUnitViewModel* GetShownUnit(const UBattleViewModel& InBattle) const
+		PURE_VIRTUAL(UUnitInfoPanel::GetShownUnit, return nullptr;);
 
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	TObjectPtr<UButton> DetailsButton;
@@ -102,9 +104,6 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UBattleViewModel> Battle = nullptr;
-
-	// Battle VM property behind GetShownUnitField
-	const FObjectProperty* ShownUnitProperty = nullptr;
 
 	// Null hides the panel
 	UPROPERTY(Transient)

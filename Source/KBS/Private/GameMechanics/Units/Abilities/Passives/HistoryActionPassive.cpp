@@ -25,7 +25,7 @@ void UHistoryActionPassive::Subscribe()
 	if (!History.IsTrackedAction(TriggerTag))
 	{
 		UE_LOG(LogKBSCombat, Error, TEXT("%s on %s: trigger tag '%s' is not a tracked action of the unit's history; passive will never fire"),
-		       *Config->AbilityName.ToString(), *Owner->GetLogName(), *TriggerTag.ToString());
+		       *GetLogName(), *Owner->GetLogName(), *TriggerTag.ToString());
 		return;
 	}
 	History.OnActionRecorded.AddDynamic(this, &UHistoryActionPassive::HandleActionRecorded);
@@ -50,7 +50,7 @@ void UHistoryActionPassive::HandleActionRecorded(const FGameplayTag& ActionTag, 
 		return;
 	if (TriggerConfig.bRequireChange && !bChangedFromPrevious)
 		return;
-	OnTriggered();
+	OnTrackedAbilityUsed();
 	NotifyTriggered();
 }
 
@@ -70,7 +70,7 @@ void UHistoryActionPassive::LogReaction(TArray<TInstancedStruct<FTacLogStepBase>
 	LogSubsystem->CloseEvent(EventId, TInstancedStruct<FTacLogPayload>::Make<FAbilityUsePayload>(MoveTemp(Payload)));
 }
 
-void UHistoryActionModifyStatsPassive::OnTriggered()
+void UHistoryActionModifyStatsPassive::OnTrackedAbilityUsed()
 {
 	const FUnitInstantChange& Change = CastChecked<UHistoryActionModifyStatsPassiveDefinition>(Config)->Change;
 	const int32 HealApplied = Owner->ApplyInstantChange(Change);
@@ -82,7 +82,7 @@ void UHistoryActionModifyStatsPassive::OnTriggered()
 	LogReaction(MoveTemp(Steps));
 }
 
-void UHistoryActionApplyEffectPassive::OnTriggered()
+void UHistoryActionApplyEffectPassive::OnTrackedAbilityUsed()
 {
 	TArray<TInstancedStruct<FTacLogStepBase>> Steps;
 	ApplyConfiguredEffects(Owner, CastChecked<UHistoryActionApplyEffectPassiveDefinition>(Config)->Effects, Steps);

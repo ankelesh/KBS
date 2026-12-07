@@ -1,6 +1,7 @@
 #include "UI/Common/Widgets/ArmourShieldWidget.h"
 #include "Components/Image.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "GameplayTypes/AbilityTypesLibrary.h"
 
 namespace
 {
@@ -54,7 +55,7 @@ void UArmourShieldWidget::ApplySetup(const FArmourShieldSetup& Setup)
 	ShieldMaterial->SetVectorParameterValue(ColorParam, *Color);
 	ShieldMaterial->SetScalarParameterValue(FramedParam, bFramed ? 1.0f : 0.0f);
 
-	const FText SourceName = StaticEnum<EDamageSource>()->GetDisplayNameTextByValue(static_cast<int64>(Setup.Source));
+	const FText SourceName = UAbilityTypesLibrary::GetDamageSourceText(Setup.Source);
 	TArray<FText> Parts;
 	Parts.Add(FText::Format(NSLOCTEXT("Armour", "ArmourValue", "armour {0}%"), FText::AsNumber(Setup.ArmourPercent)));
 	if (Setup.bWard)

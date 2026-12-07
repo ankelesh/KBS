@@ -15,6 +15,8 @@ class KBS_API UUnitDefinition : public UPrimaryDataAsset
 	GENERATED_BODY()
 public:
 	FPrimaryAssetId GetPrimaryAssetId() const override { return FPrimaryAssetId("UnitDefinition", GetFName()); }
+	// Culture-independent name for logs: the asset's name
+	FString GetLogName() const { return GetName(); }
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visual")
 	TObjectPtr<UUnitVisualDefinition> VisualDefinition;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Identity")

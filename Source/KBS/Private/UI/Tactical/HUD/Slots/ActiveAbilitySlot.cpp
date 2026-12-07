@@ -105,7 +105,7 @@ void UActiveAbilitySlot::HandleUsesChanged()
 	Charges->SetVisibility(Uses.bShown ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	if (Uses.bShown)
 	{
-		Charges->SetText(FText::FromString(FString::Printf(TEXT("%d/%d"), Uses.Remaining, Uses.Maximum)));
+		Charges->SetText(FormatAbilityUses(Uses.Remaining, Uses.Maximum));
 	}
 }
 

@@ -17,7 +17,6 @@ struct FRolledInitiative
 	int32 GetCurrent() const;
 	void Wait();
 	bool CanWait() const;
-	void UpdateBasic(int32 Base);
 
 	static int32 RollInitiative();
 	static bool BreakTie(AUnit* UnitA, AUnit* UnitB, UBattleTeam* AttackerTeam); 
@@ -41,14 +40,11 @@ public:
 	EUnitTurnState GetTurnState(const AUnit* Unit) const;
 	// returns previous current unit, pops queue and replaces current unit
 	AUnit* Advance();
-	// Resorts queue by Unit ModifiedStats->Initiative
-	void UpdateAndResort();
-	void UpdateUnitAndResort(AUnit* Unit);
 	// Erases state and populates Queue. Does not advance turn, sets up CurrentUnit to nullptr
 	void Repopulate(TArray<AUnit*> Units, UBattleTeam* Attackers);
 	void Erase();
-	// shuffles unit back into queue, reverting it's initiative to (- initiative) (only for sorting)
-	void Wait();
+	// shuffles unit back into queue, reverting it's initiative to (- initiative) (only for sorting); false when the unit can't wait
+	bool Wait();
 	// inserts unit into turn order (for summoned units), rolls initiative and resorts without rerolling existing units
 	void InsertUnit(AUnit* Unit);
 	void RemoveUnit(AUnit* Unit);

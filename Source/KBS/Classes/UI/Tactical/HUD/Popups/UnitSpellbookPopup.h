@@ -77,11 +77,10 @@ protected:
 	FMargin AbilitySlotPadding = FMargin(6.f);
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI Settings")
-	FText DefaultTitleText = FText::FromString(TEXT("Spellbook"));
+	FText DefaultTitleText = NSLOCTEXT("KBS", "SpellbookTitle", "Spellbook");
 
 private:
 	void PopulateAbilities(const UUnitViewModel* Unit);
-	void ResetAbilitySlots();
 
 	UFUNCTION()
 	void OnCloseButtonClicked();

@@ -2,7 +2,7 @@
 #include "Components/PanelWidget.h"
 
 void FWidgetSlotPool::Init(UUserWidget& InOwner, const TSubclassOf<UUserWidget> InSlotClass, UPanelWidget& InContainer,
-	FOnSlotCreated InOnCreated)
+	FOnSlotCreated InOnCreated, FOnSlotHidden InOnHidden)
 {
 	checkf(InSlotClass, TEXT("FWidgetSlotPool: slot class of %s is not set in the Blueprint"), *InOwner.GetClass()->GetName());
 	checkf(Slots.IsEmpty(), TEXT("FWidgetSlotPool: Init on a pool that was not released (%s)"), *InOwner.GetClass()->GetName());
@@ -10,6 +10,7 @@ void FWidgetSlotPool::Init(UUserWidget& InOwner, const TSubclassOf<UUserWidget> 
 	SlotClass = InSlotClass;
 	Container = &InContainer;
 	OnCreated = MoveTemp(InOnCreated);
+	OnHidden = MoveTemp(InOnHidden);
 	NumShown = 0;
 }
 
@@ -47,18 +48,27 @@ void FWidgetSlotPool::HideAll()
 {
 	for (int32 Index = 0; Index < NumShown; ++Index)
 	{
-		Slots[Index]->SetVisibility(ESlateVisibility::Collapsed);
+		UUserWidget& Slot = *Slots[Index];
+		if (OnHidden)
+		{
+			OnHidden(Slot);
+		}
+		Slot.SetVisibility(ESlateVisibility::Collapsed);
 	}
 	NumShown = 0;
 }
 
 void FWidgetSlotPool::Release()
 {
+	HideAll();
 	for (UUserWidget* Slot : Slots)
 	{
 		Slot->RemoveFromParent();
 	}
 	Slots.Reset();
+	Owner = nullptr;
+	SlotClass = nullptr;
+	Container = nullptr;
 	OnCreated = nullptr;
-	NumShown = 0;
+	OnHidden = nullptr;
 }

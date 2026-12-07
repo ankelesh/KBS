@@ -4,8 +4,7 @@
 
 void UPassiveAbilitySlot::Show(const UPassiveAbilityViewModel& Passive)
 {
-	Bindings.Reset();
-	Followed = nullptr;
+	Unfollow();
 	AbilityIcon->SetBrushFromTexture(Passive.GetIcon());
 	SetToolTipText(Passive.GetTooltip());
 }
@@ -16,6 +15,12 @@ void UPassiveAbilitySlot::Follow(UPassiveAbilityViewModel& Passive)
 	Followed = &Passive;
 	ShownProcCount = Passive.GetProcCount();
 	Bindings.Bind(&Passive, UPassiveAbilityViewModel::FFieldNotificationClassDescriptor::ProcCount, this, &ThisClass::HandleProcCount);
+}
+
+void UPassiveAbilitySlot::Unfollow()
+{
+	Bindings.Reset();
+	Followed = nullptr;
 }
 
 void UPassiveAbilitySlot::NativeDestruct()

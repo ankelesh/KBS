@@ -25,6 +25,10 @@ struct KBS_API FTurnQueueStyle
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	FLinearColor EnemyFrameColor = FLinearColor(0.8f, 0.3f, 0.28f, 1.0f);
 
+	// Initiative number on queue slots
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FLinearColor InitiativeColor = FLinearColor::White;
+
 	// Caption above the turn number
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	FText TurnCaption = NSLOCTEXT("KBS", "TurnQueueTurnCaption", "Turn");

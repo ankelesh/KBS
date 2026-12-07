@@ -20,6 +20,8 @@ public:
 	void Show(const UPassiveAbilityViewModel& Passive);
 	// Show, then plays ProcFlash on every later trigger
 	void Follow(UPassiveAbilityViewModel& Passive);
+	// Drops the followed VM; for slots being hidden
+	void Unfollow();
 
 protected:
 	virtual void NativeDestruct() override;

@@ -5,3 +5,8 @@ UE::FieldNotification::FFieldId UCurrentUnitPanel::GetShownUnitField() const
 {
 	return UBattleViewModel::FFieldNotificationClassDescriptor::CurrentUnit;
 }
+
+UUnitViewModel* UCurrentUnitPanel::GetShownUnit(const UBattleViewModel& InBattle) const
+{
+	return InBattle.GetCurrentUnit();
+}
