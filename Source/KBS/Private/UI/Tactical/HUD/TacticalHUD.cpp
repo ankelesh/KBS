@@ -14,6 +14,8 @@
 #include "GameMechanics/Units/Abilities/UnitAbility.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 #include "Components/Widget.h"
+#include "UI/Tactical/HUD/TacticalHudContext.h"
+#include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 
 namespace
 {
@@ -27,6 +29,12 @@ void UTacticalHUD::NativeConstruct()
 
 	TurnSubsystem = GetWorld()->GetSubsystem<UTacTurnSubsystem>();
 	checkf(TurnSubsystem, TEXT("UTacticalHUD::NativeConstruct - TacTurnSubsystem not found"));
+
+	// Child panels are constructed before the HUD, so they receive the context here
+	UTacHudViewModelSubsystem* ViewModels = GetWorld()->GetSubsystem<UTacHudViewModelSubsystem>();
+	checkf(ViewModels->IsReady(), TEXT("UTacticalHUD: built before the HUD ViewModels are ready"));
+	const FTacticalHudContext Context{GetHudVisual(), ViewModels};
+	TurnQueuePanel->Init(Context);
 
 	AbilityPanel->OnAbilitySelected.AddDynamic(this, &UTacticalHUD::HandleAbilityPanelAbilitySelected);
 	CombatLogPanel->SetStyle(GetHudVisual());

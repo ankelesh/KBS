@@ -11,6 +11,7 @@ class UUnitTurnQueueSlot;
 class UVerticalBox;
 class UTextBlock;
 class UTurnCounterLabel;
+struct FTacticalHudContext;
 class UHudVisualDefinition;
 class UTacticalHUD;
 class UTacTurnSubsystem;
@@ -24,6 +25,8 @@ class KBS_API UTurnQueuePanel : public UUserWidget
 	GENERATED_BODY()
 
 public:
+	void Init(const FTacticalHudContext& Context);
+
 	// Clean widget and clear all slots
 	UFUNCTION(BlueprintCallable, Category = "Turn Queue Panel")
 	void Clear();

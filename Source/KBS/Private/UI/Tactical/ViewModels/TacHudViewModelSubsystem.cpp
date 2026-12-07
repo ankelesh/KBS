@@ -1,26 +1,128 @@
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "UI/Tactical/ViewModels/BattleViewModel.h"
+#include "UI/Tactical/ViewModels/TurnQueueViewModel.h"
+#include "UI/Tactical/ViewModels/UnitViewModel.h"
+#include "GameMechanics/Units/Unit.h"
+#include "GameMechanics/Tactical/Grid/BattleTeam.h"
+#include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
+#include "GameMechanics/Tactical/Grid/Subsystems/TacSubsystemControl.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 
 void UTacHudViewModelSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 
+	Control = Collection.InitializeDependency<UTacSubsystemControl>();
 	TurnSubsystem = Collection.InitializeDependency<UTacTurnSubsystem>();
-	checkf(TurnSubsystem, TEXT("UTacHudViewModelSubsystem: TacTurnSubsystem not found"));
+	checkf(Control && TurnSubsystem, TEXT("UTacHudViewModelSubsystem: tactical subsystems not found"));
 
 	Battle = NewObject<UBattleViewModel>(this);
 	Battle->SetRound(TurnSubsystem->GetCurrentRound());
+	TurnQueue = NewObject<UTurnQueueViewModel>(this);
+
+	Control->TurnReadyForStart.AddDynamic(this, &UTacHudViewModelSubsystem::HandleTurnReady);
 	TurnSubsystem->OnRoundStart.AddDynamic(this, &UTacHudViewModelSubsystem::HandleRoundStart);
+	TurnSubsystem->OnTurnStart.AddDynamic(this, &UTacHudViewModelSubsystem::HandleTurnStart);
+	TurnSubsystem->OnTurnEnd.AddDynamic(this, &UTacHudViewModelSubsystem::HandleTurnEnd);
 }
 
 void UTacHudViewModelSubsystem::Deinitialize()
 {
+	Control->TurnReadyForStart.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleTurnReady);
 	TurnSubsystem->OnRoundStart.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleRoundStart);
+	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleTurnStart);
+	TurnSubsystem->OnTurnEnd.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleTurnEnd);
 	Super::Deinitialize();
+}
+
+UUnitViewModel* UTacHudViewModelSubsystem::GetUnit(const AUnit* Unit) const
+{
+	checkf(Unit, TEXT("UTacHudViewModelSubsystem::GetUnit: unit is null"));
+	const TObjectPtr<UUnitViewModel>* ViewModel = Units.Find(Unit->GetUnitID());
+	checkf(ViewModel, TEXT("UTacHudViewModelSubsystem::GetUnit: no ViewModel for %s"), *Unit->GetName());
+	return *ViewModel;
+}
+
+const TArray<TObjectPtr<UUnitViewModel>>& UTacHudViewModelSubsystem::GetTeam(const ETeamSide Side) const
+{
+	return Side == ETeamSide::Attacker ? Attackers : Defenders;
+}
+
+void UTacHudViewModelSubsystem::HandleTurnReady()
+{
+	UTacGridSubsystem* GridSubsystem = GetWorld()->GetSubsystem<UTacGridSubsystem>();
+	checkf(GridSubsystem, TEXT("UTacHudViewModelSubsystem: TacGridSubsystem not found"));
+
+	Battle->SetPlayerSide(GridSubsystem->GetPlayerTeam()->GetTeamSide());
+	BindTeam(GridSubsystem->GetAttackerTeam());
+	BindTeam(GridSubsystem->GetDefenderTeam());
+	bReady = true;
+}
+
+void UTacHudViewModelSubsystem::BindTeam(UBattleTeam* Team)
+{
+	for (AUnit* Unit : Team->GetUnits())
+	{
+		AddUnit(Unit);
+	}
+	Team->OnUnitAdded.AddUObject(this, &UTacHudViewModelSubsystem::HandleTeamUnitAdded);
+}
+
+UUnitViewModel* UTacHudViewModelSubsystem::AddUnit(AUnit* Unit)
+{
+	UUnitViewModel* ViewModel = NewObject<UUnitViewModel>(this);
+	ViewModel->Bind(Unit, Unit->GetTeamSide() == Battle->GetPlayerSide());
+	Units.Add(Unit->GetUnitID(), ViewModel);
+	(Unit->GetTeamSide() == ETeamSide::Attacker ? Attackers : Defenders).Add(ViewModel);
+	return ViewModel;
+}
+
+void UTacHudViewModelSubsystem::HandleTeamUnitAdded(AUnit* Unit)
+{
+	OnUnitAdded.Broadcast(AddUnit(Unit));
 }
 
 void UTacHudViewModelSubsystem::HandleRoundStart(const int32 Round)
 {
 	Battle->SetRound(Round);
+}
+
+void UTacHudViewModelSubsystem::HandleTurnStart(AUnit* Unit)
+{
+	RefreshTurnStates();
+	Battle->SetCurrentUnit(Unit ? GetUnit(Unit) : nullptr);
+	RefreshTurnQueue();
+}
+
+void UTacHudViewModelSubsystem::HandleTurnEnd(AUnit* Unit)
+{
+	RefreshTurnStates();
+}
+
+void UTacHudViewModelSubsystem::RefreshTurnStates()
+{
+	for (const TPair<FGuid, TObjectPtr<UUnitViewModel>>& Pair : Units)
+	{
+		Pair.Value->RefreshTurnState(TurnSubsystem);
+	}
+}
+
+void UTacHudViewModelSubsystem::RefreshTurnQueue()
+{
+	FTurnQueueEntry Current;
+	if (AUnit* CurrentUnit = TurnSubsystem->GetCurrentUnit())
+	{
+		Current.Unit = GetUnit(CurrentUnit);
+		Current.Initiative = TurnSubsystem->GetUnitInitiative(CurrentUnit);
+	}
+
+	TArray<FTurnQueueEntry> Upcoming;
+	for (AUnit* Unit : TurnSubsystem->GetRemainingUnits())
+	{
+		FTurnQueueEntry& Entry = Upcoming.AddDefaulted_GetRef();
+		Entry.Unit = GetUnit(Unit);
+		Entry.Initiative = TurnSubsystem->GetUnitInitiative(Unit);
+	}
+
+	TurnQueue->SetQueue(Current, Upcoming);
 }

@@ -9,10 +9,20 @@
     (TacticalHUD, AbilityPanel, TeamPanel, TurnQueuePanel, UnitDetailsPopup, CombatLogPanel.Accumulated); only breaks on HUD re-construct.
   - TeamPanel::OnTurnStarted dereferences Unit (null only on the empty-turn-order error path).
   - Widgets that get re-parented (e.g. spellbook slots) rerun NativeConstruct: every NativeConstruct bind needs a NativeDestruct unbind.
-- B1 done: plugin ModelViewViewModel (Beta) enabled; UBattleViewModel{Round};
-  pilot UTacHudViewModelSubsystem (Battle only, no tactical-world gating yet - no other tactical subsystem gates either);
-  FViewModelBindings (UI/Common/ViewModels); TurnCounterLabel gets the VM from TurnQueuePanel (temporary until B2 context).
-- NEXT: B2 (ViewModel layer).
+- B1 done: plugin ModelViewViewModel (Beta) enabled; FViewModelBindings (UI/Common/ViewModels); TurnCounterLabel bound to Battle VM.
+- B2 done:
+  - Ordering via the control plane: VM subsystem builds unit VMs on Control->TurnReadyForStart (units exist), so they are ready
+    before ReadyForStart builds the HUD (controller). TacticalHUD checkf(ViewModels->IsReady()). No extra "VMs ready" hook needed;
+    add one only if something needs strict ordering after VM init.
+  - Control-plane hooks with no subscribers (e.g. TurnReadyForStart before B2) are intentional phase points: never remove them.
+  - UUnitViewModel fields only for B3 consumers (name, portrait, health, act state, waited, defending, effect summary, wards, flank);
+    armour/weapons/passives/badges get added in the phase that migrates their widget. Side/ally are plain getters (team fixed at spawn).
+  - Battle VM: PlayerSide (plain), Round, CurrentUnit. TurnQueue VM: Current + Upcoming entries (unit VM + initiative).
+  - FTacticalHudContext{Visual, ViewModels}: HUD calls Panel->Init(Context) from its NativeConstruct (children construct first).
+    Only TurnQueuePanel has Init so far; other panels get it when migrated.
+  - FUnitPortraitData is a USTRUCT now. GridDataManager::SpawnUnit adds the unit to its team after spawn + placement, so
+    UBattleTeam::OnUnitAdded delivers a fully spawned unit (was before SetTeamSide/BeginPlay).
+- NEXT: B3 (team panel + turn queue on VMs).
 
 # PART B - MVVM migration
 Goal: Model = gameplay (units, abilities, effects, subsystems). ViewModel = UI-side observable objects (UE ModelViewViewModel plugin,

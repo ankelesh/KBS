@@ -2,30 +2,77 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "GameplayTypes/TeamConstants.h"
 #include "TacHudViewModelSubsystem.generated.h"
 
+class AUnit;
+class UBattleTeam;
 class UBattleViewModel;
+class UTurnQueueViewModel;
+class UUnitViewModel;
+class UTacSubsystemControl;
 class UTacTurnSubsystem;
 
-// Owns the tactical HUD ViewModels and feeds them from gameplay events
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnUnitViewModelAdded, UUnitViewModel*);
+
+// Owns the tactical HUD ViewModels and feeds them from gameplay events.
+// Unit ViewModels are built at TurnReadyForStart, so they exist before ReadyForStart builds the HUD.
 UCLASS()
 class KBS_API UTacHudViewModelSubsystem : public UWorldSubsystem
 {
 	GENERATED_BODY()
 
 public:
+	// Units added after the initial build (summons)
+	FOnUnitViewModelAdded OnUnitAdded;
+
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
 
+	bool IsReady() const { return bReady; }
+
 	UBattleViewModel* GetBattle() const { return Battle; }
+	UTurnQueueViewModel* GetTurnQueue() const { return TurnQueue; }
+	UUnitViewModel* GetUnit(const AUnit* Unit) const;
+	// In team order, dead units included
+	const TArray<TObjectPtr<UUnitViewModel>>& GetTeam(ETeamSide Side) const;
 
 private:
 	UFUNCTION()
+	void HandleTurnReady();
+	UFUNCTION()
 	void HandleRoundStart(int32 Round);
+	UFUNCTION()
+	void HandleTurnStart(AUnit* Unit);
+	UFUNCTION()
+	void HandleTurnEnd(AUnit* Unit);
+
+	void HandleTeamUnitAdded(AUnit* Unit);
+	void BindTeam(UBattleTeam* Team);
+	UUnitViewModel* AddUnit(AUnit* Unit);
+	void RefreshTurnStates();
+	void RefreshTurnQueue();
+
+	UPROPERTY()
+	TObjectPtr<UTacSubsystemControl> Control;
 
 	UPROPERTY()
 	TObjectPtr<UTacTurnSubsystem> TurnSubsystem;
 
 	UPROPERTY()
 	TObjectPtr<UBattleViewModel> Battle;
+
+	UPROPERTY()
+	TObjectPtr<UTurnQueueViewModel> TurnQueue;
+
+	UPROPERTY()
+	TMap<FGuid, TObjectPtr<UUnitViewModel>> Units;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UUnitViewModel>> Attackers;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UUnitViewModel>> Defenders;
+
+	bool bReady = false;
 };

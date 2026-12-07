@@ -487,16 +487,16 @@ AUnit* UGridDataManager::SpawnUnit(TSubclassOf<AUnit> UnitClass, UUnitDefinition
 	{
 		NewUnit->SetUnitDefinition(Definition);
 	}
-	Team->AddUnit(NewUnit);
 	NewUnit->SetTeamSide(Team->GetTeamSide());
 	NewUnit->FinishSpawning(FTransform(SpawnLocation));
 
 	if (!PlaceUnit(NewUnit, Cell))
 	{
-		Team->RemoveUnit(NewUnit);
 		NewUnit->Destroy();
 		return nullptr;
 	}
+	// Team listeners (OnUnitAdded) get a fully spawned, placed unit
+	Team->AddUnit(NewUnit);
 	return NewUnit;
 }
 

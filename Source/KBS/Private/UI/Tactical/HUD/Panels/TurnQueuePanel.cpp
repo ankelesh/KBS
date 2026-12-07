@@ -7,6 +7,7 @@
 #include "Components/TextBlock.h"
 #include "UI/Tactical/HUD/Labels/TurnCounterLabel.h"
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
+#include "UI/Tactical/HUD/TacticalHudContext.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
 #include "UI/Tactical/Controller/TacticalGameController.h"
 
@@ -32,7 +33,6 @@ void UTurnQueuePanel::NativeConstruct()
 	HudVisual = OwningHUD->GetHudVisual();
 
 	TurnCounter->SetStyle(HudVisual);
-	TurnCounter->SetViewModel(GetWorld()->GetSubsystem<UTacHudViewModelSubsystem>()->GetBattle());
 	TurnCounter->OnToggleClicked.AddDynamic(this, &UTurnQueuePanel::OnToggleClicked);
 	SetCollapsed(HudVisual->TurnQueue.bCollapsedByDefault);
 
@@ -78,6 +78,11 @@ void UTurnQueuePanel::NativeDestruct()
 	Clear();
 
 	Super::NativeDestruct();
+}
+
+void UTurnQueuePanel::Init(const FTacticalHudContext& Context)
+{
+	TurnCounter->SetViewModel(Context.ViewModels->GetBattle());
 }
 
 void UTurnQueuePanel::OnTurnStart(AUnit* Unit)

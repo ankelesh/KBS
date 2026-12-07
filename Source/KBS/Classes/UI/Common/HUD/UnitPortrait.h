@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "UnitPortrait.generated.h"
 
 class AUnit;
 class UImage;
@@ -9,13 +10,22 @@ class UHudVisualDefinition;
 class UMaterialInstanceDynamic;
 
 // Everything a portrait image needs; the portrait itself never reads gameplay data
+USTRUCT()
 struct FUnitPortraitData
 {
-	UTexture2D* Portrait = nullptr;
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TObjectPtr<UTexture2D> Portrait = nullptr;
 	// Crop in normalized UV space
+	UPROPERTY()
 	FVector2D Center = FVector2D(0.5, 0.5);
+	UPROPERTY()
 	float Radius = 0.5f;
+	UPROPERTY()
 	bool bMirrored = false;
+
+	bool operator==(const FUnitPortraitData&) const = default;
 };
 
 // Single source of the square portrait shown by team slots and turn queue slots

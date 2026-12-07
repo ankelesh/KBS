@@ -32,7 +32,12 @@ FUnitPortraitData UnitPortrait::FromUnit(const AUnit* Unit, const bool bMirrored
 {
 	const UUnitVisualDefinition* Visual = Unit->GetActiveVisualDefinition();
 	checkf(Visual, TEXT("UnitPortrait: unit %s has no visual definition"), *Unit->GetName());
-	return FUnitPortraitData{ Visual->Portrait, Visual->PortraitCenter, Visual->PortraitRadius, bMirrored };
+	FUnitPortraitData Data;
+	Data.Portrait = Visual->Portrait;
+	Data.Center = Visual->PortraitCenter;
+	Data.Radius = Visual->PortraitRadius;
+	Data.bMirrored = bMirrored;
+	return Data;
 }
 
 void UnitPortrait::Apply(UImage* Image, UMaterialInstanceDynamic* Material, const FUnitPortraitData& Data)
