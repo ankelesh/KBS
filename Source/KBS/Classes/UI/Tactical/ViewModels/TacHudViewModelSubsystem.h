@@ -59,6 +59,8 @@ private:
 	void HandleTurnEnd(AUnit* Unit);
 	UFUNCTION()
 	void HandleLogEventClosed(const FString& EventText);
+	UFUNCTION()
+	void HandleBattleEnd(UBattleTeam* WinnerTeam);
 
 	void HandleTeamUnitAdded(AUnit* Unit);
 	void BindTeam(UBattleTeam* Team);

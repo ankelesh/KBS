@@ -7,6 +7,24 @@
 
 class UUnitViewModel;
 
+USTRUCT()
+struct FBattleResultView
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	bool bOver = false;
+	UPROPERTY()
+	bool bDraw = false;
+	// Valid unless the battle ended in a draw
+	UPROPERTY()
+	ETeamSide WinnerSide = ETeamSide::Attacker;
+	UPROPERTY()
+	bool bPlayerWon = false;
+
+	bool operator==(const FBattleResultView&) const = default;
+};
+
 // Battle-wide HUD state
 UCLASS()
 class KBS_API UBattleViewModel : public UMVVMViewModelBase
@@ -29,6 +47,10 @@ public:
 	UUnitViewModel* GetHoveredUnit() const { return HoveredUnit; }
 	void SetHoveredUnit(UUnitViewModel* InHoveredUnit) { UE_MVVM_SET_PROPERTY_VALUE(HoveredUnit, InHoveredUnit); }
 
+	// bOver is false while the battle runs
+	const FBattleResultView& GetResult() const { return Result; }
+	void SetResult(const FBattleResultView& InResult) { UE_MVVM_SET_PROPERTY_VALUE(Result, InResult); }
+
 private:
 	ETeamSide PlayerSide = ETeamSide::Attacker;
 
@@ -40,4 +62,7 @@ private:
 
 	UPROPERTY(FieldNotify)
 	TObjectPtr<UUnitViewModel> HoveredUnit = nullptr;
+
+	UPROPERTY(FieldNotify, Getter, Setter)
+	FBattleResultView Result;
 };

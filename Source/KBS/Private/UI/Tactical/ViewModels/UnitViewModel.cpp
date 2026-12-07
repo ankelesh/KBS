@@ -9,7 +9,9 @@
 #include "GameMechanics/Units/Combat/CombatDescriptor.h"
 #include "GameMechanics/Units/Combat/Weapon.h"
 #include "GameMechanics/Units/Unit.h"
-#include "GameMechanics/Units/UnitDisplayData.h"
+#include "GameMechanics/Units/UnitDefinition.h"
+#include "GameMechanics/Units/Components/UnitChargeComponent.h"
+#include "GameplayTypes/AbilityTypesLibrary.h"
 #include "GameMechanics/Units/BattleEffects/BattleEffect.h"
 #include "GameMechanics/Units/BattleEffects/BattleEffectComponent.h"
 #include "GameMechanics/Units/Components/UnitActionHistoryComponent.h"
@@ -59,7 +61,39 @@ void UUnitViewModel::Bind(AUnit* InUnit, const bool bInAlly)
 		HandleActionHistoryChanged();
 	}
 
+	ChargeComponent = Unit->FindComponentByClass<UUnitChargeComponent>();
+	if (ChargeComponent)
+	{
+		ChargeComponent->OnChargeChanged.AddDynamic(this, &UUnitViewModel::HandleChargeChanged);
+	}
+
 	RefreshFromUnit();
+}
+
+void UUnitViewModel::HandleChargeChanged(const FGameplayTag&, int32)
+{
+	RefreshCharges();
+}
+
+void UUnitViewModel::RefreshCharges()
+{
+	if (!ChargeComponent)
+	{
+		return;
+	}
+	TArray<FGameplayTag> Tags = ChargeComponent->GetTrackedTags();
+	Tags.Sort([](const FGameplayTag& A, const FGameplayTag& B) { return A.ToString() < B.ToString(); });
+
+	TArray<FUnitChargeView> NewCharges;
+	for (const FGameplayTag& Tag : Tags)
+	{
+		FUnitChargeView& Charge = NewCharges.AddDefaulted_GetRef();
+		Charge.Tag = Tag;
+		Charge.Name = ChargeComponent->GetChargeName(Tag);
+		Charge.Icon = ChargeComponent->GetChargeIcon(Tag);
+		Charge.Value = ChargeComponent->GetCharge(Tag);
+	}
+	UE_MVVM_SET_PROPERTY_VALUE(Charges, NewCharges);
 }
 
 void UUnitViewModel::HandleActionHistoryChanged()
@@ -124,7 +158,7 @@ void UUnitViewModel::RefreshFromUnit()
 {
 	const FUnitCoreStats& Stats = Unit->GetStats();
 
-	UE_MVVM_SET_PROPERTY_VALUE(Name, Unit->GetDisplayData().UnitName);
+	UE_MVVM_SET_PROPERTY_VALUE(Name, Unit->GetUnitDefinition()->UnitName);
 	// Enemy portraits are mirrored to look towards the player's side
 	UE_MVVM_SET_PROPERTY_VALUE(Portrait, UnitPortrait::FromUnit(Unit, !bAlly));
 
@@ -165,6 +199,7 @@ void UUnitViewModel::RefreshFromUnit()
 
 	RefreshPassives();
 	RefreshWeapons();
+	RefreshCharges();
 	RefreshAbilities();
 	RefreshActState();
 }
@@ -195,12 +230,16 @@ void UUnitViewModel::RefreshWeapons()
 		Badge.Damage = WeaponStats.BaseMagnitude.GetValue();
 		Badge.Reach = WeaponStats.TargetReach;
 
-		const FCombatDescriptorDisplayData DisplayData = ConvertWeapon(Weapon);
+		TArray<FString> DamageTypes;
+		for (const EDamageSource Source : Badge.Sources)
+		{
+			DamageTypes.Add(UAbilityTypesLibrary::DamageSourceToString(Source));
+		}
 		FWeaponDetailsView& Details = NewDetails.AddDefaulted_GetRef();
 		Details.Name = Weapon->GetDisplayName();
-		Details.Damage = DisplayData.Damage;
-		Details.DamageTypes = DisplayData.DamageTypes;
-		Details.TargetType = DisplayData.TargetType;
+		Details.Damage = Badge.Damage;
+		Details.DamageTypes = FString::Join(DamageTypes, TEXT(" + "));
+		Details.TargetType = UAbilityTypesLibrary::TargetReachToString(Badge.Reach);
 		for (const UBattleEffect* Effect : Descriptor->GetEffects())
 		{
 			Details.Effects.Add(EffectBadge::FromEffect(Effect));

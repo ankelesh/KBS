@@ -17,6 +17,8 @@
 
 class AUnit;
 class UUnitActionHistoryComponent;
+class UUnitChargeComponent;
+class UTexture2D;
 class UAbilityViewModel;
 class UTacTurnSubsystem;
 class UUnitAbility;
@@ -121,6 +123,27 @@ struct FWeaponDetailsView
 	}
 };
 
+// One charge counter of the unit
+USTRUCT()
+struct FUnitChargeView
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FGameplayTag Tag;
+	UPROPERTY()
+	FText Name;
+	UPROPERTY()
+	TSoftObjectPtr<UTexture2D> Icon;
+	UPROPERTY()
+	int32 Value = 0;
+
+	bool operator==(const FUnitChargeView& Other) const
+	{
+		return Tag == Other.Tag && Name.EqualTo(Other.Name) && Icon == Other.Icon && Value == Other.Value;
+	}
+};
+
 // HUD state of one unit; follows its own unit, turn-order state is refreshed by UTacHudViewModelSubsystem
 UCLASS()
 class KBS_API UUnitViewModel : public UMVVMViewModelBase
@@ -161,6 +184,8 @@ public:
 	const TArray<TObjectPtr<UAbilityViewModel>>& GetSpellbook() const { return Spellbook; }
 	UAbilityViewModel* GetEquippedAbility() const { return EquippedAbility; }
 	const FActionHistoryView& GetActionHistory() const { return ActionHistory; }
+	// Sorted by tag name; empty for units without a charge component
+	const TArray<FUnitChargeView>& GetCharges() const { return Charges; }
 
 private:
 	UFUNCTION()
@@ -177,10 +202,13 @@ private:
 	void HandleActiveAbilityChanged(UUnitAbility* Ability);
 	UFUNCTION()
 	void HandleActionHistoryChanged();
+	UFUNCTION()
+	void HandleChargeChanged(const FGameplayTag& Tag, int32 NewValue);
 
 	void RefreshFromUnit();
 	void RefreshPassives();
 	void RefreshWeapons();
+	void RefreshCharges();
 	void RefreshActState();
 	void RefreshAbilities();
 	// Created on first use; abilities granted later get theirs then
@@ -262,4 +290,11 @@ private:
 
 	UPROPERTY(FieldNotify, Getter)
 	FActionHistoryView ActionHistory;
+
+	// Null for units without a charge component
+	UPROPERTY()
+	TObjectPtr<UUnitChargeComponent> ChargeComponent = nullptr;
+
+	UPROPERTY(FieldNotify, Getter)
+	TArray<FUnitChargeView> Charges;
 };

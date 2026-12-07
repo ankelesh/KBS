@@ -170,18 +170,6 @@ void AUnit::InitializeWeapons(const UUnitDefinition* Definition)
 	}
 }
 
-FUnitDisplayData AUnit::GetDisplayData() const
-{
-	const FString Name = UnitDefinition ? UnitDefinition->UnitName : TEXT("Unknown");
-	UTexture2D* Portrait = ActiveVisualDefinition ? ActiveVisualDefinition->Portrait : nullptr;
-	const TArray<TObjectPtr<UBattleEffect>> Effects = EffectManager
-		                                                  ? EffectManager->GetActiveEffects()
-		                                                  : TArray<TObjectPtr<UBattleEffect>>();
-	checkf(UnitDefinition, TEXT("GetDisplayData: unit has no definition"));
-	return BuildUnitDisplayData(Name, UnitDefinition->Description, BaseStats.Health.GetCurrent(), BaseStats, Portrait, Effects,
-	                            Weapons, GridMetadata.Team);
-}
-
 float AUnit::GetMovementSpeed() const
 {
 	return UnitDefinition->MovementSpeed;

@@ -1,5 +1,6 @@
 #pragma once
 #include "UI/Common/HUD/KbsHUD.h"
+#include "UI/Common/ViewModels/ViewModelBindings.h"
 #include "TacticalHUD.generated.h"
 
 class UUnitDetailsPopup;
@@ -11,12 +12,12 @@ class UHoveredUnitPanel;
 class UAbilityPanel;
 class UCombatLogPanel;
 class UActionHistoryPanel;
+class UUnitChargePanel;
 class UWidget;
-class AUnit;
 class UAbilityViewModel;
+class UBattleViewModel;
 class UTacTurnSubsystem;
 class UBattleResultPopup;
-class UBattleTeam;
 class UHudVisualDefinition;
 class UTacHudViewModelSubsystem;
 class UUnitViewModel;
@@ -89,9 +90,11 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UActionHistoryPanel> ActionHistoryPanel;
 
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UUnitChargePanel> ChargePanel;
+
 private:
-	UFUNCTION()
-	void HandleBattleEnd(UBattleTeam* WinnerTeam);
+	void HandleBattleResultChanged();
 
 	UFUNCTION()
 	void OnUnitDetailsPopupCloseRequested();
@@ -108,4 +111,6 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UTacHudViewModelSubsystem> ViewModels = nullptr;
+
+	FViewModelBindings BattleBindings;
 };

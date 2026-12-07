@@ -80,7 +80,19 @@
   - Removed BP-facing: popup SetupFromUnit/Clear UFUNCTION, HUD ShowUnitDetailsPopup(AUnit*), WeaponSlot SetupFromWeapon/Clear
     UFUNCTION, snapshot SetupFromAbility / SetupFromEffect.
   - Spellbook popup was migrated in B5.
-- NEXT: B8 cleanup (GetDisplayData now only feeds UnitViewModel Name; ConvertWeapon used by the VM).
+- B8 done (built, WBPs compile; awaiting PIE):
+  - Removed AUnit::GetDisplayData, UnitDisplayData.h/.cpp (FUnitDisplayData, FUnitTurnQueueDisplay, Convert*/Build* helpers),
+    CombatDescriptorDisplayData.h. VM builds weapon text itself: UAbilityTypesLibrary::DamageSourceToString (new) +
+    TargetReachToString (now has the corpse reaches too).
+  - Charges: FieldNotify TArray<FUnitChargeView> Charges on UUnitViewModel (tag-sorted; empty without UUnitChargeComponent).
+    UnitChargePanel is a TacticalHUD BindWidget (ChargePanel) with Init(Context): binds Battle.CurrentUnit (any side), then Charges;
+    TagsToDisplay filters/orders; slots rebuilt only when the tag list changes. Dropped unimplemented BP hooks
+    (panel BP_OnUnitSet/BP_OnHidden/BP_OnCountersRefreshed/BP_OnChargeChanged, Clear; slot BP_OnSetup/BP_OnValueChanged, BoundTag).
+  - Battle result: FieldNotify FBattleResultView Result on UBattleViewModel (set from TurnSubsystem OnBattleEnd);
+    HUD binds it (Bind runs once = covers an already-ended battle); BattleResultPopup::Setup(const FBattleResultView&).
+    HUD no longer touches GridSubsystem; it keeps TurnSubsystem only for the AbilityClicked command.
+  - Widgets left with gameplay access: none in HUD/panels/slots (TacCursorPicker/controller are input, not views).
+- NEXT: PIE check of B8 (charges on a charge unit, battle result popup from a picker battle), commit; Part B is then complete.
 - Uncommitted, not part of B: UnitDefenseStats.cpp (pre-existing) - user's call.
 - Debug tip: if VM->widget data is in doubt, add temporary UE_LOG and read via Rider ue_get_logs (pattern filter);
   if a color is wrong while C++ sets it right, check the WBP brush tint (multiplies ColorAndOpacity).

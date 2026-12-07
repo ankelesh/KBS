@@ -16,6 +16,9 @@ public:
 	static FString TargetReachToString(ETargetReach Reach);
 
 	UFUNCTION(BlueprintPure, Category = "Ability|Types")
+	static FString DamageSourceToString(EDamageSource Source);
+
+	UFUNCTION(BlueprintPure, Category = "Ability|Types")
 	static EHighlightType TargetReachToHighlightType(ETargetReach Reach);
 
 	static EHighlightType TargetingToHighlightType(FTargetingDescriptor Desc);

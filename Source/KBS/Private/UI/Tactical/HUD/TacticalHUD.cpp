@@ -2,8 +2,9 @@
 #include "UI/Tactical/HUD/Popups/UnitDetailsPopup.h"
 #include "UI/Tactical/HUD/Popups/UnitSpellbookPopup.h"
 #include "UI/Tactical/HUD/Popups/BattleResultPopup.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
 #include "KbsGameInstance.h"
+#include "UI/Tactical/HUD/Panels/UnitChargePanel.h"
+#include "UI/Tactical/ViewModels/BattleViewModel.h"
 #include "UI/Tactical/HUD/Panels/TurnQueuePanel.h"
 #include "UI/Tactical/HUD/Panels/AbilityPanel.h"
 #include "UI/Tactical/HUD/Panels/CombatLogPanel.h"
@@ -11,7 +12,6 @@
 #include "UI/Tactical/HUD/Panels/CurrentUnitPanel.h"
 #include "UI/Tactical/HUD/Panels/HoveredUnitPanel.h"
 #include "UI/Tactical/HUD/Panels/TeamPanel.h"
-#include "GameMechanics/Units/Unit.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 #include "Components/Widget.h"
 #include "UI/Tactical/HUD/TacticalHudContext.h"
@@ -48,6 +48,7 @@ void UTacticalHUD::NativeConstruct()
 	AbilityPanel->OnSpellbookRequested.AddUObject(this, &UTacticalHUD::ShowSpellbookPopup);
 	CombatLogPanel->Init(Context);
 	ActionHistoryPanel->Init(Context);
+	ChargePanel->Init(Context);
 
 	UnitDetailsPopup->SetStyle(GetHudVisual());
 	UnitDetailsPopup->OnCloseRequired.AddDynamic(this, &UTacticalHUD::OnUnitDetailsPopupCloseRequested);
@@ -59,16 +60,12 @@ void UTacticalHUD::NativeConstruct()
 
 	ModalBlocker->SetVisibility(ESlateVisibility::Collapsed);
 
-	TurnSubsystem->OnBattleEnd.AddUniqueDynamic(this, &UTacticalHUD::HandleBattleEnd);
-	if (TurnSubsystem->IsBattleOver())
-	{
-		HandleBattleEnd(GetWorld()->GetSubsystem<UTacGridSubsystem>()->GetWinnerTeam());
-	}
+	BattleBindings.Bind(ViewModels->GetBattle(), UBattleViewModel::FFieldNotificationClassDescriptor::Result, this, &ThisClass::HandleBattleResultChanged);
 }
 
 void UTacticalHUD::NativeDestruct()
 {
-	TurnSubsystem->OnBattleEnd.RemoveDynamic(this, &UTacticalHUD::HandleBattleEnd);
+	BattleBindings.Reset();
 	TurnQueuePanel->OnUnitDetailsRequested.RemoveAll(this);
 	TeamPanel->OnUnitDetailsRequested.RemoveAll(this);
 	CurrentUnitPanel->OnUnitDetailsRequested.RemoveAll(this);
@@ -93,10 +90,11 @@ FReply UTacticalHUD::NativeOnMouseButtonDown(const FGeometry& InGeometry, const 
 	return Super::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
 }
 
-void UTacticalHUD::HandleBattleEnd(UBattleTeam* WinnerTeam)
+void UTacticalHUD::HandleBattleResultChanged()
 {
+	const FBattleResultView& Result = ViewModels->GetBattle()->GetResult();
 	// Only picker-started battles have somewhere to return to
-	if (!GetGameInstance<UKbsGameInstance>()->HasPendingBattle())
+	if (!Result.bOver || !GetGameInstance<UKbsGameInstance>()->HasPendingBattle())
 	{
 		return;
 	}
@@ -108,7 +106,7 @@ void UTacticalHUD::HandleBattleEnd(UBattleTeam* WinnerTeam)
 	checkf(BattleResultPopupClass, TEXT("BattleResultPopupClass is not set in HUD Blueprint"));
 	UBattleResultPopup* Popup = CreateWidget<UBattleResultPopup>(GetOwningPlayer(), BattleResultPopupClass);
 	Popup->AddToViewport(BattleResultZOrder);
-	Popup->Setup(WinnerTeam, GetWorld()->GetSubsystem<UTacGridSubsystem>()->GetPlayerTeam());
+	Popup->Setup(Result);
 	ShowPopup(Popup);
 }
 

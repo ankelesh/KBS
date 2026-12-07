@@ -1,5 +1,5 @@
 #include "UI/Tactical/HUD/Popups/BattleResultPopup.h"
-#include "GameMechanics/Tactical/Grid/BattleTeam.h"
+#include "UI/Tactical/ViewModels/BattleViewModel.h"
 #include "KbsGameInstance.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
@@ -14,16 +14,15 @@ void UBattleResultPopup::NativeOnInitialized()
 	ReturnButton->OnClicked.AddDynamic(this, &UBattleResultPopup::LeaveBattle);
 }
 
-void UBattleResultPopup::Setup(const UBattleTeam* WinnerTeam, const UBattleTeam* PlayerTeam)
+void UBattleResultPopup::Setup(const FBattleResultView& Result)
 {
-	FText Result = LOCTEXT("Draw", "Draw");
-	if (WinnerTeam)
+	FText ResultText = LOCTEXT("Draw", "Draw");
+	if (!Result.bDraw)
 	{
-		const FText Controller = WinnerTeam == PlayerTeam ? LOCTEXT("You", "you") : LOCTEXT("AI", "AI");
-		Result = FText::Format(LOCTEXT("Winner", "{0} wins ({1})"),
-			GetTeamSideDisplayName(WinnerTeam->GetTeamSide()), Controller);
+		const FText Controller = Result.bPlayerWon ? LOCTEXT("You", "you") : LOCTEXT("AI", "AI");
+		ResultText = FText::Format(LOCTEXT("Winner", "{0} wins ({1})"), GetTeamSideDisplayName(Result.WinnerSide), Controller);
 	}
-	ResultLabel->SetText(Result);
+	ResultLabel->SetText(ResultText);
 	ExplanationLabel->SetText(LOCTEXT("Explanation",
 		"The battle is over. Leave combat to return to team setup and build another fight."));
 }

@@ -1,141 +1,92 @@
 #include "UI/Tactical/HUD/Panels/UnitChargePanel.h"
-#include "GameMechanics/Units/Unit.h"
-#include "GameMechanics/Units/Components/UnitChargeComponent.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 #include "UI/Tactical/HUD/Slots/UnitChargeSlot.h"
+#include "UI/Tactical/HUD/TacticalHudContext.h"
+#include "UI/Tactical/ViewModels/BattleViewModel.h"
+#include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
+#include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "Components/HorizontalBox.h"
 
 void UUnitChargePanel::NativeConstruct()
 {
 	Super::NativeConstruct();
-
-	Clear();
-
-	if (UWorld* World = GetWorld())
-	{
-		TurnSubsystem = World->GetSubsystem<UTacTurnSubsystem>();
-		if (TurnSubsystem)
-		{
-			TurnSubsystem->OnTurnStart.AddDynamic(this, &UUnitChargePanel::OnTurnStarted);
-			if (AUnit* Unit = TurnSubsystem->GetCurrentUnit())
-			{
-				SetupForUnit(Unit);
-			}
-		}
-	}
+	checkf(ChargeSlotClass, TEXT("ChargeSlotClass not set in UnitChargePanel"));
 }
 
 void UUnitChargePanel::NativeDestruct()
 {
-	UnbindFromCurrentComponent();
-
-	if (TurnSubsystem)
-	{
-		TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UUnitChargePanel::OnTurnStarted);
-	}
-
+	BattleBindings.Reset();
+	UnitBindings.Reset();
 	Super::NativeDestruct();
 }
 
-void UUnitChargePanel::Clear()
+void UUnitChargePanel::Init(const FTacticalHudContext& Context)
 {
-	UnbindFromCurrentComponent();
+	Battle = Context.ViewModels->GetBattle();
+	BattleBindings.Reset();
+	BattleBindings.Bind(Battle, UBattleViewModel::FFieldNotificationClassDescriptor::CurrentUnit, this, &ThisClass::HandleCurrentUnitChanged);
+}
 
-	if (ChargeSlotContainer)
+void UUnitChargePanel::HandleCurrentUnitChanged()
+{
+	UnitBindings.Reset();
+	ShownUnit = Battle->GetCurrentUnit();
+	if (!ShownUnit)
+	{
+		SetVisibility(ESlateVisibility::Collapsed);
+		return;
+	}
+	UnitBindings.Bind(ShownUnit, UUnitViewModel::FFieldNotificationClassDescriptor::Charges, this, &ThisClass::HandleChargesChanged);
+}
+
+void UUnitChargePanel::HandleChargesChanged()
+{
+	TArray<const FUnitChargeView*> Shown;
+	const TArray<FUnitChargeView>& Charges = ShownUnit->GetCharges();
+	if (TagsToDisplay.IsEmpty())
+	{
+		for (const FUnitChargeView& Charge : Charges)
+		{
+			Shown.Add(&Charge);
+		}
+	}
+	else
+	{
+		for (const FGameplayTag& Tag : TagsToDisplay)
+		{
+			if (const FUnitChargeView* Charge = Charges.FindByPredicate([&Tag](const FUnitChargeView& C) { return C.Tag == Tag; }))
+			{
+				Shown.Add(Charge);
+			}
+		}
+	}
+
+	if (Shown.IsEmpty())
+	{
+		SetVisibility(ESlateVisibility::Collapsed);
+		return;
+	}
+
+	TArray<FGameplayTag> NewTags;
+	for (const FUnitChargeView* Charge : Shown)
+	{
+		NewTags.Add(Charge->Tag);
+	}
+	if (NewTags != ShownTags)
 	{
 		ChargeSlotContainer->ClearChildren();
-	}
-
-	SlotMap.Empty();
-	CurrentUnit = nullptr;
-
-	SetVisibility(ESlateVisibility::Collapsed);
-}
-
-void UUnitChargePanel::OnTurnStarted(AUnit* Unit)
-{
-	SetupForUnit(Unit);
-}
-
-void UUnitChargePanel::OnChargeChangedHandler(const FGameplayTag& Tag, int32 NewValue)
-{
-	if (auto ChargeSlot = SlotMap.Find(Tag))
-	{
-		(*ChargeSlot)->UpdateValue(NewValue);
-	}
-
-	BP_OnChargeChanged(Tag, NewValue);
-}
-
-void UUnitChargePanel::SetupForUnit(AUnit* Unit)
-{
-	Clear();
-
-	if (!Unit)
-	{
-		BP_OnHidden();
-		return;
-	}
-
-	UUnitChargeComponent* ChargeComponent = Unit->FindComponentByClass<UUnitChargeComponent>();
-	if (!ChargeComponent)
-	{
-		BP_OnHidden();
-		return;
-	}
-
-	CurrentUnit = Unit;
-	BoundComponent = ChargeComponent;
-	BoundComponent->OnChargeChanged.AddDynamic(this, &UUnitChargePanel::OnChargeChangedHandler);
-
-	RebuildSlots(ChargeComponent);
-	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-	BP_OnUnitSet(Unit);
-}
-
-void UUnitChargePanel::RebuildSlots(UUnitChargeComponent* Component)
-{
-	if (!ChargeSlotContainer || !ChargeSlotClass)
-	{
-		return;
-	}
-
-	ChargeSlotContainer->ClearChildren();
-	SlotMap.Empty();
-
-	TArray<FGameplayTag> Tags = TagsToDisplay.Num() > 0
-		? TagsToDisplay
-		: Component->GetTrackedTags();
-
-	if (TagsToDisplay.Num() == 0)
-	{
-		Tags.Sort([](const FGameplayTag& A, const FGameplayTag& B)
+		Slots.Reset();
+		for (int32 i = 0; i < NewTags.Num(); ++i)
 		{
-			return A.ToString() < B.ToString();
-		});
-	}
-
-	for (const FGameplayTag& Tag : Tags)
-	{
-		UUnitChargeSlot* ChargeSlot = CreateWidget<UUnitChargeSlot>(this, ChargeSlotClass);
-		if (!ChargeSlot)
-		{
-			continue;
+			UUnitChargeSlot* ChargeSlot = CreateWidget<UUnitChargeSlot>(this, ChargeSlotClass);
+			ChargeSlotContainer->AddChild(ChargeSlot);
+			Slots.Add(ChargeSlot);
 		}
-
-		ChargeSlot->SetupSlot(Tag, Component->GetCharge(Tag), Component->GetChargeName(Tag), Component->GetChargeIcon(Tag));
-		ChargeSlotContainer->AddChild(ChargeSlot);
-		SlotMap.Add(Tag, ChargeSlot);
+		ShownTags = MoveTemp(NewTags);
 	}
 
-	BP_OnCountersRefreshed(SlotMap.Num());
-}
-
-void UUnitChargePanel::UnbindFromCurrentComponent()
-{
-	if (BoundComponent)
+	for (int32 i = 0; i < Shown.Num(); ++i)
 	{
-		BoundComponent->OnChargeChanged.RemoveDynamic(this, &UUnitChargePanel::OnChargeChangedHandler);
-		BoundComponent = nullptr;
+		Slots[i]->Setup(*Shown[i]);
 	}
+	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 }

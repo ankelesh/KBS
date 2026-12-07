@@ -39,6 +39,7 @@ void UTacHudViewModelSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	TurnSubsystem->OnRoundStart.AddDynamic(this, &UTacHudViewModelSubsystem::HandleRoundStart);
 	TurnSubsystem->OnTurnStart.AddDynamic(this, &UTacHudViewModelSubsystem::HandleTurnStart);
 	TurnSubsystem->OnTurnEnd.AddDynamic(this, &UTacHudViewModelSubsystem::HandleTurnEnd);
+	TurnSubsystem->OnBattleEnd.AddDynamic(this, &UTacHudViewModelSubsystem::HandleBattleEnd);
 }
 
 void UTacHudViewModelSubsystem::Deinitialize()
@@ -47,6 +48,7 @@ void UTacHudViewModelSubsystem::Deinitialize()
 	TurnSubsystem->OnRoundStart.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleRoundStart);
 	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleTurnStart);
 	TurnSubsystem->OnTurnEnd.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleTurnEnd);
+	TurnSubsystem->OnBattleEnd.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleBattleEnd);
 	LogSubsystem->OnEventClosed.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleLogEventClosed);
 	Super::Deinitialize();
 }
@@ -129,6 +131,19 @@ void UTacHudViewModelSubsystem::HandleTurnEnd(AUnit* Unit)
 void UTacHudViewModelSubsystem::HandleLogEventClosed(const FString& EventText)
 {
 	CombatLog->AddLine(EventText);
+}
+
+void UTacHudViewModelSubsystem::HandleBattleEnd(UBattleTeam* WinnerTeam)
+{
+	FBattleResultView Result;
+	Result.bOver = true;
+	Result.bDraw = WinnerTeam == nullptr;
+	if (WinnerTeam)
+	{
+		Result.WinnerSide = WinnerTeam->GetTeamSide();
+		Result.bPlayerWon = Result.WinnerSide == Battle->GetPlayerSide();
+	}
+	Battle->SetResult(Result);
 }
 
 void UTacHudViewModelSubsystem::RefreshTurnStates()

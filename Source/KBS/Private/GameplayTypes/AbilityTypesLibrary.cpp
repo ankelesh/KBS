@@ -14,10 +14,33 @@ FString UAbilityTypesLibrary::TargetReachToString(ETargetReach Reach)
 		{ ETargetReach::AnyFriendly, TEXT("Any Friendly") },
 		{ ETargetReach::AllFriendlies, TEXT("All Friendlies") },
 		{ ETargetReach::EmptyCell, TEXT("Empty Cell") },
-		{ ETargetReach::EmptyCellOrFriendly, TEXT("Empty Cell Or Friendly") }
+		{ ETargetReach::EmptyCellOrFriendly, TEXT("Empty Cell Or Friendly") },
+		{ ETargetReach::AnyCorpse, TEXT("Any Corpse") },
+		{ ETargetReach::FriendlyCorpse, TEXT("Friendly Corpse") },
+		{ ETargetReach::EnemyCorpse, TEXT("Enemy Corpse") },
+		{ ETargetReach::AnyNonBlockedCorpse, TEXT("Any Non-Blocked Corpse") },
+		{ ETargetReach::FriendlyNonBlockedCorpse, TEXT("Friendly Non-Blocked Corpse") },
+		{ ETargetReach::EnemyNonBlockedCorpse, TEXT("Enemy Non-Blocked Corpse") }
 	};
 	const FString* Found = TargetReachStrings.Find(Reach);
 	return Found ? *Found : TEXT("Unknown");
+}
+
+FString UAbilityTypesLibrary::DamageSourceToString(const EDamageSource Source)
+{
+	switch (Source)
+	{
+	case EDamageSource::None: return TEXT("None");
+	case EDamageSource::Physical: return TEXT("Physical");
+	case EDamageSource::Fire: return TEXT("Fire");
+	case EDamageSource::Earth: return TEXT("Earth");
+	case EDamageSource::Air: return TEXT("Air");
+	case EDamageSource::Water: return TEXT("Water");
+	case EDamageSource::Life: return TEXT("Life");
+	case EDamageSource::Death: return TEXT("Death");
+	case EDamageSource::Mind: return TEXT("Mind");
+	default: return TEXT("Unknown");
+	}
 }
 
 EHighlightType UAbilityTypesLibrary::TargetingToHighlightType(FTargetingDescriptor Desc)

@@ -3,7 +3,6 @@
 #include "UnitDefinition.h"
 #include "GameFramework/Pawn.h"
 #include "GameMechanics/Units/Stats/UnitStats.h"
-#include "UnitDisplayData.h"
 #include "UnitGridMetadata.h"
 #include "GameMechanics/Units/Components/Config/UnitChargeCost.h"
 #include "GameMechanics/Tactical/Grid/BattleTeam.h"
@@ -194,8 +193,6 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SetTeamSide(ETeamSide Side) { GridMetadata.Team = Side; }
 
-	UFUNCTION(BlueprintCallable, Category = "Display")
-	FUnitDisplayData GetDisplayData() const;
 	const FUnitGridMetadata& GetGridMetadata() const { return GridMetadata; }
 	UFUNCTION(BlueprintCallable, Category = "Grid")
 	FUnitGridMetadata GetGridMetadataCopy() const { return GridMetadata; }
