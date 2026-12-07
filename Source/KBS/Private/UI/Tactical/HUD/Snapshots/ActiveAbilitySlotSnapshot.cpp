@@ -14,10 +14,11 @@ void UActiveAbilitySlotSnapshot::SetupFromViewModel(const UAbilityViewModel* Abi
 void UActiveAbilitySlotSnapshot::Show(UTexture2D* Icon, const bool bShowUses, const int32 Remaining, const int32 Maximum,
                                       const FText& Name, const FText& Description, const FText& Targeting)
 {
-	if (AbilityIcon && Icon)
+	// Pooled slots are reused without Clear, so an icon-less ability must hide the previous icon
+	if (AbilityIcon)
 	{
 		AbilityIcon->SetBrushFromTexture(Icon);
-		AbilityIcon->SetVisibility(ESlateVisibility::Visible);
+		AbilityIcon->SetVisibility(Icon ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	}
 
 	if (ChargesText)

@@ -2,10 +2,10 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/Common/Widgets/WidgetSlotPool.h"
 #include "UnitDetailsPopup.generated.h"
 
 class UUnitViewModel;
-class UPanelWidget;
 class UBorder;
 class UWidget;
 class UButton;
@@ -132,36 +132,19 @@ private:
 	UFUNCTION()
 	void HandleCloseClicked();
 
-	void InitializePools();
-	void ReleasePools();
-
-	// Next free slot of the pool; grows the pool when all slots are in use
-	template <typename TSlot>
-	TSlot* AcquireSlot(TArray<TObjectPtr<TSlot>>& Pool, int32& InUse, TSubclassOf<TSlot> SlotClass, UPanelWidget* List);
-	template <typename TSlot>
-	void PrefillPool(TArray<TObjectPtr<TSlot>>& Pool, int32 Count, TSubclassOf<TSlot> SlotClass, UPanelWidget* List);
-	template <typename TSlot>
-	static void ClearSlots(const TArray<TObjectPtr<TSlot>>& Pool, int32& InUse);
-
-	// Widget pools (never shrink, only grow as needed)
+	// Built in NativeConstruct, released in NativeDestruct (the HUD may be constructed again)
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UWeaponSlot>> WeaponSlotPool;
+	FWidgetSlotPool WeaponSlots;
 
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UActiveAbilitySlotSnapshot>> ActiveAbilitySlotPool;
+	FWidgetSlotPool ActiveAbilitySlots;
 
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UPassiveAbilitySlot>> PassiveAbilitySlotPool;
+	FWidgetSlotPool PassiveAbilitySlots;
 
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UBattleEffectSlotSnapshot>> EffectSlotPool;
+	FWidgetSlotPool EffectSlots;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UHudVisualDefinition> HudVisual = nullptr;
-
-	// Track how many slots are currently in use
-	int32 WeaponSlotsInUse = 0;
-	int32 ActiveAbilitySlotsInUse = 0;
-	int32 PassiveAbilitySlotsInUse = 0;
-	int32 EffectSlotsInUse = 0;
 };

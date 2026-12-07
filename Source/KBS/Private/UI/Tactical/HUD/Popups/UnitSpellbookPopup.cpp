@@ -6,6 +6,7 @@
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "Components/UniformGridPanel.h"
+#include "Components/UniformGridSlot.h"
 
 DEFINE_LOG_CATEGORY(LogKBSUI);
 
@@ -13,8 +14,19 @@ void UUnitSpellbookPopup::NativeConstruct()
 {
 	Super::NativeConstruct();
 
-	// Pre-create widget pool
-	InitializePools();
+	AbilityGrid->SetSlotPadding(AbilitySlotPadding);
+	AbilitySlots.Init(*this, AbilitySlotClass, *AbilityGrid, [this](UUserWidget& Created, const int32 Index)
+	{
+		UActiveAbilitySlot& AbilitySlot = *CastChecked<UActiveAbilitySlot>(&Created);
+		AbilitySlot.Expand();
+		AbilitySlot.SetIconSize(AbilityIconSize);
+		AbilitySlot.OnClicked.AddUObject(this, &UUnitSpellbookPopup::OnAbilitySlotClicked);
+		AbilitySlot.OnHoverChanged.AddUObject(this, &UUnitSpellbookPopup::OnAbilitySlotHovered);
+		UUniformGridSlot* Cell = CastChecked<UUniformGridSlot>(AbilitySlot.Slot);
+		Cell->SetRow(Index / Columns);
+		Cell->SetColumn(Index % Columns);
+	});
+	AbilitySlots.Prefill(InitialAbilitySlots);
 
 	// Bind close button
 	if (CloseButton)
@@ -32,7 +44,8 @@ void UUnitSpellbookPopup::NativeDestruct()
 	{
 		CloseButton->OnClicked.RemoveDynamic(this, &UUnitSpellbookPopup::OnCloseButtonClicked);
 	}
-	ReleasePools();
+	Clear();
+	AbilitySlots.Release();
 	Super::NativeDestruct();
 }
 
@@ -51,40 +64,6 @@ FReply UUnitSpellbookPopup::NativeOnMouseButtonDown(const FGeometry& InGeometry,
 	}
 
 	return Super::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
-}
-
-void UUnitSpellbookPopup::InitializePools()
-{
-	checkf(AbilitySlotClass, TEXT("UnitSpellbookPopup: AbilitySlotClass is not set"));
-	AbilityGrid->SetSlotPadding(AbilitySlotPadding);
-	for (int32 i = 0; i < InitialAbilitySlots; ++i)
-	{
-		AbilitySlotPool.Add(CreateAbilitySlot());
-	}
-}
-
-void UUnitSpellbookPopup::ReleasePools()
-{
-	Clear();
-	AbilitySlotPool.Reset();
-}
-
-UActiveAbilitySlot* UUnitSpellbookPopup::CreateAbilitySlot()
-{
-	UActiveAbilitySlot* NewSlot = CreateWidget<UActiveAbilitySlot>(this, AbilitySlotClass);
-	NewSlot->Expand();
-	NewSlot->SetIconSize(AbilityIconSize);
-	NewSlot->SetVisibility(ESlateVisibility::Collapsed);
-	return NewSlot;
-}
-
-UActiveAbilitySlot* UUnitSpellbookPopup::GetOrCreateAbilitySlot()
-{
-	if (AbilitySlotsInUse == AbilitySlotPool.Num())
-	{
-		AbilitySlotPool.Add(CreateAbilitySlot());
-	}
-	return AbilitySlotPool[AbilitySlotsInUse++];
 }
 
 void UUnitSpellbookPopup::SetupFromUnit(const UUnitViewModel* Unit)
@@ -120,29 +99,16 @@ void UUnitSpellbookPopup::Clear()
 
 void UUnitSpellbookPopup::ResetAbilitySlots()
 {
-	// Clean and hide all currently used slots
-	for (int32 i = 0; i < AbilitySlotsInUse; ++i)
-	{
-		UActiveAbilitySlot* PooledSlot = AbilitySlotPool[i];
-		PooledSlot->OnClicked.RemoveAll(this);
-		PooledSlot->OnHoverChanged.RemoveAll(this);
-		PooledSlot->SetAbility(nullptr);
-		PooledSlot->RemoveFromParent();
-	}
-	AbilitySlotsInUse = 0;
+	// Releases the ability VM bindings of the hidden slots
+	AbilitySlots.ForEachShown<UActiveAbilitySlot>([](UActiveAbilitySlot& AbilitySlot) { AbilitySlot.SetAbility(nullptr); });
+	AbilitySlots.HideAll();
 }
 
 void UUnitSpellbookPopup::PopulateAbilities(const UUnitViewModel* Unit)
 {
 	for (UAbilityViewModel* Ability : Unit->GetSpellbook())
 	{
-		const int32 Index = AbilitySlotsInUse;
-		UActiveAbilitySlot* AbilitySlot = GetOrCreateAbilitySlot();
-		AbilityGrid->AddChildToUniformGrid(AbilitySlot, Index / Columns, Index % Columns);
-		AbilitySlot->SetAbility(Ability);
-		AbilitySlot->SetVisibility(ESlateVisibility::Visible);
-		AbilitySlot->OnClicked.AddUObject(this, &UUnitSpellbookPopup::OnAbilitySlotClicked);
-		AbilitySlot->OnHoverChanged.AddUObject(this, &UUnitSpellbookPopup::OnAbilitySlotHovered);
+		AbilitySlots.Acquire<UActiveAbilitySlot>().SetAbility(Ability);
 	}
 }
 

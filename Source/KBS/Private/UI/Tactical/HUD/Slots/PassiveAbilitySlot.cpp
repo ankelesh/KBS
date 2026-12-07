@@ -8,9 +8,3 @@ void UPassiveAbilitySlot::ApplySetup(const FAbilityBadgeSetup& Setup)
 	SetToolTipText(Setup.Tooltip);
 	SetVisibility(ESlateVisibility::Visible);
 }
-
-void UPassiveAbilitySlot::Clear()
-{
-	SetToolTipText(FText::GetEmpty());
-	SetVisibility(ESlateVisibility::Collapsed);
-}

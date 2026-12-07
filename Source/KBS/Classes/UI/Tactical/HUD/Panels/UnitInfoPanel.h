@@ -4,6 +4,7 @@
 #include "Blueprint/UserWidget.h"
 #include "FieldNotificationId.h"
 #include "UI/Common/ViewModels/ViewModelBindings.h"
+#include "UI/Common/Widgets/WidgetSlotPool.h"
 #include "UI/Tactical/HUD/HudRequests.h"
 #include "UnitInfoPanel.generated.h"
 
@@ -37,6 +38,7 @@ public:
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
+	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
 	// Battle VM field holding the shown unit; the panel reads the unit through the property of the same name
 	virtual UE::FieldNotification::FFieldId GetShownUnitField() const
@@ -86,16 +88,14 @@ private:
 
 	void HandleShownUnitChanged();
 	void RefreshName();
+	// Medallion fields change together; they mark it dirty and NativeTick redraws once
+	void MarkMedallionDirty();
 	// Medallion plus the effect list: the first buff and debuff go into the medallion
 	void RefreshMedallion();
 	void RefreshPassives();
 	void RefreshArmour();
 	void RefreshWeapons();
 	void RefreshStatline();
-
-	template <typename TWidget>
-	static TWidget* EnsureSlot(UUserWidget* Owner, TSubclassOf<TWidget> WidgetClass, UHorizontalBox* Container,
-		TArray<TObjectPtr<TWidget>>& Pool, int32 Index);
 
 	UPROPERTY(Transient)
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
@@ -111,13 +111,15 @@ private:
 	TObjectPtr<UUnitViewModel> ShownUnit = nullptr;
 
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UPassiveAbilitySlot>> PassiveSlots;
+	FWidgetSlotPool PassiveSlots;
 
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UBattleEffectSlotSnapshot>> EffectSlots;
+	FWidgetSlotPool EffectSlots;
 
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UWeaponBadgeWidget>> WeaponBadges;
+	FWidgetSlotPool WeaponBadges;
+
+	bool bMedallionDirty = false;
 
 	FViewModelBindings BattleBindings;
 	FViewModelBindings UnitBindings;

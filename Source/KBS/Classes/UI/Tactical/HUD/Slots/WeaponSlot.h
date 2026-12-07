@@ -19,9 +19,6 @@ class KBS_API UWeaponSlot : public UUserWidget
 public:
 	void ApplySetup(const FWeaponDetailsView& Weapon);
 
-	// Clear and hide widget
-	void Clear();
-
 protected:
 	// UI Components
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))

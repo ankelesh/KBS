@@ -16,9 +16,6 @@ class KBS_API UPassiveAbilitySlot : public UUserWidget
 public:
 	void ApplySetup(const FAbilityBadgeSetup& Setup);
 
-	// Hide for pooling/reuse
-	void Clear();
-
 protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UImage> AbilityIcon;

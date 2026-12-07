@@ -9,8 +9,8 @@ void UUnitChargeSlot::Setup(const FUnitChargeView& Charge)
 	SetToolTipText(Charge.Name);
 	ChargeNameText->SetText(Charge.Name);
 	ChargeValueText->SetText(FText::AsNumber(Charge.Value));
-	if (!Charge.Icon.IsNull())
-	{
-		ChargeIcon->SetBrushFromTexture(Charge.Icon.LoadSynchronous());
-	}
+	// Pooled slots are reused for other charges, so an icon-less charge must hide the previous icon
+	UTexture2D* Icon = Charge.Icon.LoadSynchronous();
+	ChargeIcon->SetBrushFromTexture(Icon);
+	ChargeIcon->SetVisibility(Icon ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 }

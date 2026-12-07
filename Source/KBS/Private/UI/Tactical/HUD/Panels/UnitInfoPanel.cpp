@@ -16,24 +16,17 @@
 #include "Components/HorizontalBox.h"
 #include "Components/TextBlock.h"
 
-template <typename TWidget>
-TWidget* UUnitInfoPanel::EnsureSlot(UUserWidget* Owner, TSubclassOf<TWidget> WidgetClass, UHorizontalBox* Container,
-	TArray<TObjectPtr<TWidget>>& Pool, const int32 Index)
-{
-	checkf(WidgetClass, TEXT("UUnitInfoPanel: widget class is not set in the Blueprint"));
-	while (Pool.Num() <= Index)
-	{
-		TWidget* NewSlot = CreateWidget<TWidget>(Owner, WidgetClass);
-		Container->AddChild(NewSlot);
-		Pool.Add(NewSlot);
-	}
-	return Pool[Index];
-}
-
 void UUnitInfoPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
 	DetailsButton->OnClicked.AddDynamic(this, &UUnitInfoPanel::OnDetailsClicked);
+	PassiveSlots.Init(*this, PassiveAbilitySlotClass, *PassiveContainer);
+	EffectSlots.Init(*this, BattleEffectSlotSnapshotClass, *EffectContainer);
+	// Slots are created on refresh, after Init set HudVisual
+	WeaponBadges.Init(*this, WeaponBadgeClass, *WeaponContainer, [this](UUserWidget& Badge, int32)
+	{
+		CastChecked<UWeaponBadgeWidget>(&Badge)->SetStyle(HudVisual->Weapon, HudVisual->Armour.SourceColors);
+	});
 	SetVisibility(ESlateVisibility::Hidden);
 }
 
@@ -42,8 +35,21 @@ void UUnitInfoPanel::NativeDestruct()
 	UnitBindings.Reset();
 	BattleBindings.Reset();
 	ShownUnit = nullptr;
+	bMedallionDirty = false;
+	PassiveSlots.Release();
+	EffectSlots.Release();
+	WeaponBadges.Release();
 	DetailsButton->OnClicked.RemoveDynamic(this, &UUnitInfoPanel::OnDetailsClicked);
 	Super::NativeDestruct();
+}
+
+void UUnitInfoPanel::NativeTick(const FGeometry& MyGeometry, const float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+	if (bMedallionDirty)
+	{
+		RefreshMedallion();
+	}
 }
 
 void UUnitInfoPanel::Init(const FTacticalHudContext& Context)
@@ -55,10 +61,6 @@ void UUnitInfoPanel::Init(const FTacticalHudContext& Context)
 	Medallion->SetStyle(HudVisual->Medallion);
 	ArmourRow->SetStyle(HudVisual->Armour);
 	Statline->SetStyle(HudVisual->Statline);
-	for (UWeaponBadgeWidget* Badge : WeaponBadges)
-	{
-		Badge->SetStyle(HudVisual->Weapon, HudVisual->Armour.SourceColors);
-	}
 
 	const FName FieldName = GetShownUnitField().GetName();
 	ShownUnitProperty = CastField<FObjectProperty>(UBattleViewModel::StaticClass()->FindPropertyByName(FieldName));
@@ -72,6 +74,7 @@ void UUnitInfoPanel::Init(const FTacticalHudContext& Context)
 void UUnitInfoPanel::HandleShownUnitChanged()
 {
 	UnitBindings.Reset();
+	bMedallionDirty = false;
 	ShownUnit = Cast<UUnitViewModel>(ShownUnitProperty->GetObjectPropertyValue_InContainer(Battle));
 	if (!ShownUnit)
 	{
@@ -85,12 +88,13 @@ void UUnitInfoPanel::HandleShownUnitChanged()
 	for (const UE::FieldNotification::FFieldId Field : {FUnitFields::Portrait, FUnitFields::Health, FUnitFields::ActState,
 		FUnitFields::FlankTurns, FUnitFields::EffectBadges})
 	{
-		UnitBindings.Bind(ShownUnit, Field, this, &ThisClass::RefreshMedallion);
+		UnitBindings.Bind(ShownUnit, Field, this, &ThisClass::MarkMedallionDirty);
 	}
 	UnitBindings.Bind(ShownUnit, FUnitFields::Passives, this, &ThisClass::RefreshPassives);
 	UnitBindings.Bind(ShownUnit, FUnitFields::Armour, this, &ThisClass::RefreshArmour);
 	UnitBindings.Bind(ShownUnit, FUnitFields::Weapons, this, &ThisClass::RefreshWeapons);
 	UnitBindings.Bind(ShownUnit, FUnitFields::Statline, this, &ThisClass::RefreshStatline);
+	RefreshMedallion();
 }
 
 void UUnitInfoPanel::OnDetailsClicked()
@@ -103,8 +107,14 @@ void UUnitInfoPanel::RefreshName()
 	UnitNameText->SetText(ShownUnit->GetName());
 }
 
+void UUnitInfoPanel::MarkMedallionDirty()
+{
+	bMedallionDirty = true;
+}
+
 void UUnitInfoPanel::RefreshMedallion()
 {
+	bMedallionDirty = false;
 	const FUnitPortraitData& Portrait = ShownUnit->GetPortrait();
 	const FUnitHealthView& Health = ShownUnit->GetHealth();
 
@@ -118,7 +128,8 @@ void UUnitInfoPanel::RefreshMedallion()
 	Setup.CurrentHealth = Health.Current;
 	Setup.MaxHealth = Health.Maximum;
 
-	int32 ListIndex = 0;
+	EffectSlots.HideAll();
+	bool bHasListedEffects = false;
 	for (const FEffectBadgeSetup& Badge : ShownUnit->GetEffectBadges())
 	{
 		if (Badge.Polarity == EEffectPolarity::Positive && !Setup.bHasBuff)
@@ -133,29 +144,21 @@ void UUnitInfoPanel::RefreshMedallion()
 		}
 		else
 		{
-			EnsureSlot(this, BattleEffectSlotSnapshotClass, EffectContainer, EffectSlots, ListIndex)->SetupFromBadge(Badge);
-			++ListIndex;
+			EffectSlots.Acquire<UBattleEffectSlotSnapshot>().SetupFromBadge(Badge);
+			bHasListedEffects = true;
 		}
 	}
-	for (int32 Index = ListIndex; Index < EffectSlots.Num(); ++Index)
-	{
-		EffectSlots[Index]->Clear();
-	}
-	EffectContainer->SetVisibility(ListIndex > 0 ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	EffectContainer->SetVisibility(bHasListedEffects ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 
 	Medallion->ApplySetup(Setup);
 }
 
 void UUnitInfoPanel::RefreshPassives()
 {
-	const TArray<FAbilityBadgeSetup>& Passives = ShownUnit->GetPassives();
-	for (int32 Index = 0; Index < Passives.Num(); ++Index)
+	PassiveSlots.HideAll();
+	for (const FAbilityBadgeSetup& Passive : ShownUnit->GetPassives())
 	{
-		EnsureSlot(this, PassiveAbilitySlotClass, PassiveContainer, PassiveSlots, Index)->ApplySetup(Passives[Index]);
-	}
-	for (int32 Index = Passives.Num(); Index < PassiveSlots.Num(); ++Index)
-	{
-		PassiveSlots[Index]->Clear();
+		PassiveSlots.Acquire<UPassiveAbilitySlot>().ApplySetup(Passive);
 	}
 }
 
@@ -166,21 +169,10 @@ void UUnitInfoPanel::RefreshArmour()
 
 void UUnitInfoPanel::RefreshWeapons()
 {
-	const TArray<FWeaponBadgeSetup>& Weapons = ShownUnit->GetWeapons();
-	for (int32 Index = 0; Index < Weapons.Num(); ++Index)
+	WeaponBadges.HideAll();
+	for (const FWeaponBadgeSetup& Weapon : ShownUnit->GetWeapons())
 	{
-		const bool bNewBadge = WeaponBadges.Num() <= Index;
-		UWeaponBadgeWidget* Badge = EnsureSlot(this, WeaponBadgeClass, WeaponContainer, WeaponBadges, Index);
-		if (bNewBadge)
-		{
-			Badge->SetStyle(HudVisual->Weapon, HudVisual->Armour.SourceColors);
-		}
-		Badge->SetVisibility(ESlateVisibility::Visible);
-		Badge->ApplySetup(Weapons[Index]);
-	}
-	for (int32 Index = Weapons.Num(); Index < WeaponBadges.Num(); ++Index)
-	{
-		WeaponBadges[Index]->SetVisibility(ESlateVisibility::Collapsed);
+		WeaponBadges.Acquire<UWeaponBadgeWidget>().ApplySetup(Weapon);
 	}
 }
 

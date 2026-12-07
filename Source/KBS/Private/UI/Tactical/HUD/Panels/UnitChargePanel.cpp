@@ -9,13 +9,14 @@
 void UUnitChargePanel::NativeConstruct()
 {
 	Super::NativeConstruct();
-	checkf(ChargeSlotClass, TEXT("ChargeSlotClass not set in UnitChargePanel"));
+	ChargeSlots.Init(*this, ChargeSlotClass, *ChargeSlotContainer);
 }
 
 void UUnitChargePanel::NativeDestruct()
 {
 	BattleBindings.Reset();
 	UnitBindings.Reset();
+	ChargeSlots.Release();
 	Super::NativeDestruct();
 }
 
@@ -66,27 +67,10 @@ void UUnitChargePanel::HandleChargesChanged()
 		return;
 	}
 
-	TArray<FGameplayTag> NewTags;
+	ChargeSlots.HideAll();
 	for (const FUnitChargeView* Charge : Shown)
 	{
-		NewTags.Add(Charge->Tag);
-	}
-	if (NewTags != ShownTags)
-	{
-		ChargeSlotContainer->ClearChildren();
-		Slots.Reset();
-		for (int32 i = 0; i < NewTags.Num(); ++i)
-		{
-			UUnitChargeSlot* ChargeSlot = CreateWidget<UUnitChargeSlot>(this, ChargeSlotClass);
-			ChargeSlotContainer->AddChild(ChargeSlot);
-			Slots.Add(ChargeSlot);
-		}
-		ShownTags = MoveTemp(NewTags);
-	}
-
-	for (int32 i = 0; i < Shown.Num(); ++i)
-	{
-		Slots[i]->Setup(*Shown[i]);
+		ChargeSlots.Acquire<UUnitChargeSlot>().Setup(*Charge);
 	}
 	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 }

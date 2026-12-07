@@ -4,6 +4,7 @@
 #include "Blueprint/UserWidget.h"
 #include "GameplayTagContainer.h"
 #include "UI/Common/ViewModels/ViewModelBindings.h"
+#include "UI/Common/Widgets/WidgetSlotPool.h"
 #include "UnitChargePanel.generated.h"
 
 class UBattleViewModel;
@@ -47,10 +48,7 @@ private:
 	TObjectPtr<UUnitViewModel> ShownUnit = nullptr;
 
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UUnitChargeSlot>> Slots;
-
-	// Tags of Slots, in slot order
-	TArray<FGameplayTag> ShownTags;
+	FWidgetSlotPool ChargeSlots;
 
 	FViewModelBindings BattleBindings;
 	FViewModelBindings UnitBindings;

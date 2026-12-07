@@ -10,13 +10,14 @@
 void UActionHistoryPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
-	checkf(SequenceSlotClass, TEXT("SequenceSlotClass not set in ActionHistoryPanel"));
+	SequenceSlots.Init(*this, SequenceSlotClass, *SequenceRow);
 }
 
 void UActionHistoryPanel::NativeDestruct()
 {
 	BattleBindings.Reset();
 	UnitBindings.Reset();
+	SequenceSlots.Release();
 	Super::NativeDestruct();
 }
 
@@ -53,21 +54,11 @@ void UActionHistoryPanel::HandleHistoryChanged()
 
 	RewardSlot->SetupSlot(History.Reward, Style.RewardColor, false);
 
-	for (int32 i = SequenceSlots.Num(); i < History.Sequence.Num(); ++i)
+	SequenceSlots.HideAll();
+	for (int32 i = 0; i < History.Sequence.Num(); ++i)
 	{
-		UActionHistorySlot* StepSlot = CreateWidget<UActionHistorySlot>(this, SequenceSlotClass);
-		SequenceRow->AddChild(StepSlot);
-		SequenceSlots.Add(StepSlot);
-	}
-	for (int32 i = 0; i < SequenceSlots.Num(); ++i)
-	{
-		if (!History.Sequence.IsValidIndex(i))
-		{
-			SequenceSlots[i]->SetVisibility(ESlateVisibility::Collapsed);
-			continue;
-		}
 		const FLinearColor& Color = i < History.Step ? Style.DoneColor : (i == History.Step ? Style.ExpectedColor : Style.PendingColor);
-		SequenceSlots[i]->SetupSlot(ResolveAction(History.Sequence[i]), Color, false);
+		SequenceSlots.Acquire<UActionHistorySlot>().SetupSlot(ResolveAction(History.Sequence[i]), Color, false);
 	}
 
 	if (History.bComplete || History.Sequence.IsEmpty())

@@ -51,7 +51,17 @@
     key conflict fixed (KBS/ProtectEveryoneRewardDesc). WBP placeholders overwritten by C++ and glyphs are INVTEXT.
   - Open: combat log text is FString (not localizable); 7 FText::FromString literals in UI C++;
     WBP_UnitDetailsPopup ExpValue/LevelValue are never set by C++ (show "0").
-- NEXT: C7.
+- C7 done (build OK, BPs compile, PIE by the user):
+  - FWidgetSlotPool (UI/Common/Widgets): USTRUCT, Init(Owner, Class, Container, OnCreated(Slot, Index)) in NativeConstruct,
+    Release in NativeDestruct; a fill is HideAll + Acquire<T>() per item (Acquire makes Visible, HideAll collapses).
+    Slot N is child N, so the spellbook sets its grid cell once in OnCreated and binds slot delegates once there.
+  - Used by UnitInfoPanel (passives/effects/weapon badges), UnitDetailsPopup, UnitSpellbookPopup (no more RemoveFromParent
+    of the clicked slot), ActionHistoryPanel, UnitChargePanel (ShownTags dropped). TurnQueue/AbilityPanel are fixed rows.
+  - Pooled slot setups must reset everything they show: ActiveAbilitySlotSnapshot::Show and UnitChargeSlot::Setup now hide
+    the icon when there is none. PassiveAbilitySlot::Clear / WeaponSlot::Clear deleted (pool-only).
+  - UnitInfoPanel medallion: 5 fields -> MarkMedallionDirty, NativeTick redraws once; unit switch draws immediately.
+  - Not pooled: WeaponSlot effect icons (recreated per ApplySetup).
+- NEXT: C8.
 
 # Architecture facts the fixes rely on
 - UTacHudViewModelSubsystem builds unit VMs on Control->TurnReadyForStart (grid ready -> turn ready -> ReadyForStart builds HUD);
@@ -122,7 +132,7 @@ Each phase: fix, build, WBP check if BP API changed, PIE (user), commit.
 - SetHoveredUnit "null clears" is never used (controller only sends non-null); controller fetches the subsystem per hover change
   -> cache in BeginPlay.
 
-## C7. DRY: widget pools
+## C7. DRY: widget pools - DONE
 - Four pool implementations: UnitInfoPanel::EnsureSlot, UnitDetailsPopup PrefillPool/AcquireSlot/ClearSlots,
   UnitSpellbookPopup::GetOrCreateAbilitySlot, ad-hoc loops in ActionHistoryPanel / UnitChargePanel.
   Hiding differs (Clear() vs Collapsed). Extract one helper (or use FUserWidgetPool, Blueprint/UserWidgetPool.h).

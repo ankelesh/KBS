@@ -4,6 +4,7 @@
 #include "Blueprint/UserWidget.h"
 #include "UI/Common/Widgets/ActionHistoryTypes.h"
 #include "UI/Common/ViewModels/ViewModelBindings.h"
+#include "UI/Common/Widgets/WidgetSlotPool.h"
 #include "ActionHistoryPanel.generated.h"
 
 class UActionHistorySlot;
@@ -62,7 +63,7 @@ private:
 	TObjectPtr<UUnitViewModel> ShownUnit = nullptr;
 
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UActionHistorySlot>> SequenceSlots;
+	FWidgetSlotPool SequenceSlots;
 
 	FViewModelBindings BattleBindings;
 	FViewModelBindings UnitBindings;

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/Common/Widgets/WidgetSlotPool.h"
 #include "UI/Tactical/HUD/HudRequests.h"
 #include "UnitSpellbookPopup.generated.h"
 
@@ -85,14 +86,8 @@ protected:
 	FText DefaultTitleText = FText::FromString(TEXT("Spellbook"));
 
 private:
-	void InitializePools();
-	// NativeConstruct refills the pool, so a re-constructed popup starts from an empty one
-	void ReleasePools();
 	void PopulateAbilities(const UUnitViewModel* Unit);
 	void ResetAbilitySlots();
-
-	UActiveAbilitySlot* GetOrCreateAbilitySlot();
-	UActiveAbilitySlot* CreateAbilitySlot();
 
 	UFUNCTION()
 	void OnCloseButtonClicked();
@@ -102,11 +97,9 @@ private:
 	// Ability is nullptr when the pointer leaves the slot
 	void OnAbilitySlotHovered(UAbilityViewModel* Ability);
 
-	// Grows as needed while constructed; emptied in NativeDestruct
+	// Built in NativeConstruct, released in NativeDestruct; slot N sits in grid cell N
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UActiveAbilitySlot>> AbilitySlotPool;
-
-	int32 AbilitySlotsInUse = 0;
+	FWidgetSlotPool AbilitySlots;
 
 	// Multiclick protection
 	bool bIsProcessingClick = false;

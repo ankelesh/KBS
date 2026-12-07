@@ -26,35 +26,3 @@ void UWeaponSlot::ApplySetup(const FWeaponDetailsView& Weapon)
 	SetToolTipText(Weapon.Tooltip);
 	SetVisibility(ESlateVisibility::Visible);
 }
-
-void UWeaponSlot::Clear()
-{
-	if (WeaponNameText)
-	{
-		WeaponNameText->SetText(FText::GetEmpty());
-	}
-
-	if (DamageText)
-	{
-		DamageText->SetText(FText::GetEmpty());
-	}
-
-	if (DamageTypesText)
-	{
-		DamageTypesText->SetText(FText::GetEmpty());
-	}
-
-	if (TargetTypeText)
-	{
-		TargetTypeText->SetText(FText::GetEmpty());
-	}
-
-	if (EffectIconList)
-	{
-		EffectIconList->ClearChildren();
-	}
-
-	CreatedEffectSlots.Empty();
-	SetToolTipText(FText::GetEmpty());
-	SetVisibility(ESlateVisibility::Collapsed);
-}
