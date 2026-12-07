@@ -4,8 +4,7 @@
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "Components/Button.h"
-#include "GameMechanics/Units/Abilities/AbilityDisplayData.h"
-#include "GameMechanics/Units/Abilities/UnitAbility.h"
+#include "UI/Tactical/ViewModels/AbilityViewModel.h"
 
 void UActiveAbilitySlot::NativeConstruct()
 {
@@ -21,33 +20,27 @@ void UActiveAbilitySlot::NativeConstruct()
 
 void UActiveAbilitySlot::NativeDestruct()
 {
-	// Spellbook slots are re-parented on every popup open, which reruns NativeConstruct
+	// Spellbook slots are re-parented on every popup open, which reruns NativeConstruct; the popup sets the ability again
 	SlotButton->OnClicked.RemoveDynamic(this, &UActiveAbilitySlot::OnSlotButtonClicked);
 	SlotButton->OnHovered.RemoveDynamic(this, &UActiveAbilitySlot::OnSlotButtonHovered);
 	SlotButton->OnUnhovered.RemoveDynamic(this, &UActiveAbilitySlot::OnSlotButtonUnhovered);
-
-	if (BoundAbility)
-	{
-		BoundAbility->OnAbilityAvailabilityChange.RemoveDynamic(this, &UActiveAbilitySlot::OnAbilityAvailabilityChanged);
-		BoundAbility->OnAbilityUsed.RemoveDynamic(this, &UActiveAbilitySlot::OnAbilityUsed);
-		BoundAbility = nullptr;
-	}
+	Bindings.Reset();
 	Super::NativeDestruct();
 }
 
 void UActiveAbilitySlot::OnSlotButtonClicked()
 {
-	if (BoundAbility)
+	if (Ability)
 	{
-		OnAbilitySelected.Broadcast(BoundAbility);
+		OnClicked.Broadcast(Ability);
 	}
 }
 
 void UActiveAbilitySlot::OnSlotButtonHovered()
 {
-	if (BoundAbility)
+	if (Ability)
 	{
-		OnHoverChanged.Broadcast(BoundAbility);
+		OnHoverChanged.Broadcast(Ability);
 	}
 }
 
@@ -56,169 +49,65 @@ void UActiveAbilitySlot::OnSlotButtonUnhovered()
 	OnHoverChanged.Broadcast(nullptr);
 }
 
-void UActiveAbilitySlot::SetAbility(UUnitAbility* NewAbility)
+void UActiveAbilitySlot::SetAbility(UAbilityViewModel* NewAbility)
 {
-	// Unbind from previous ability
-	if (BoundAbility)
+	Bindings.Reset();
+	Ability = NewAbility;
+
+	if (!Ability)
 	{
-		BoundAbility->OnAbilityAvailabilityChange.RemoveDynamic(this, &UActiveAbilitySlot::OnAbilityAvailabilityChanged);
-		BoundAbility->OnAbilityUsed.RemoveDynamic(this, &UActiveAbilitySlot::OnAbilityUsed);
+		AbilityIcon->SetVisibility(ESlateVisibility::Collapsed);
+		Charges->SetVisibility(ESlateVisibility::Collapsed);
+		UpdateNameDisplay();
+		ApplyState(EAbilitySlotState::Hidden);
+		return;
 	}
 
-	// Set new ability
-	BoundAbility = NewAbility;
-
-	// Transition to appropriate state
-	if (!BoundAbility)
+	if (UMaterialInstanceDynamic* DynMaterial = AbilityIcon->GetDynamicMaterial(); DynMaterial && Ability->GetIcon())
 	{
-		Hide();
+		DynMaterial->SetTextureParameterValue(FName("InputTexture"), Ability->GetIcon());
+		DynMaterial->SetScalarParameterValue(FName("GrayScale"), 0.0f);
+		AbilityIcon->SetVisibility(ESlateVisibility::Visible);
+	}
+	UpdateNameDisplay();
+
+	Bindings.Bind(Ability, UAbilityViewModel::FFieldNotificationClassDescriptor::bAvailable, this, &ThisClass::HandleStateChanged);
+	Bindings.Bind(Ability, UAbilityViewModel::FFieldNotificationClassDescriptor::bEquipped, this, &ThisClass::HandleStateChanged);
+	Bindings.Bind(Ability, UAbilityViewModel::FFieldNotificationClassDescriptor::Uses, this, &ThisClass::HandleUsesChanged);
+}
+
+void UActiveAbilitySlot::HandleStateChanged()
+{
+	if (!Ability->IsAvailable())
+	{
+		ApplyState(EAbilitySlotState::Disabled);
 	}
 	else
 	{
-		// Bind to new ability
-		BoundAbility->OnAbilityAvailabilityChange.AddDynamic(this, &UActiveAbilitySlot::OnAbilityAvailabilityChanged);
-		BoundAbility->OnAbilityUsed.AddDynamic(this, &UActiveAbilitySlot::OnAbilityUsed);
-
-		// Get display data
-		FAbilityDisplayData DisplayData = BoundAbility->GetAbilityDisplayData();
-
-		// Set icon texture
-		if (AbilityIcon && DisplayData.Icon)
-		{
-			if (UMaterialInstanceDynamic* DynMaterial = AbilityIcon->GetDynamicMaterial())
-			{
-				// Set the texture parameter – must match the name in your material
-				DynMaterial->SetTextureParameterValue(FName("InputTexture"), DisplayData.Icon);
-
-				// Optionally set the grayscale amount (e.g., 0.0 for full color)
-				DynMaterial->SetScalarParameterValue(FName("GrayScale"), 0.0f);
-				AbilityIcon->SetVisibility(ESlateVisibility::Visible);
-			}
-		}
-
-		// Determine initial state using display data - goes to Enabled, not Selected
-		if (DisplayData.RemainingUses == 0 || !DisplayData.bCanExecuteThisTurn)
-		{
-			CurrentState = EAbilitySlotState::Disabled;
-			ApplyDisabledVisuals();
-		}
-		else
-		{
-			CurrentState = EAbilitySlotState::Enabled;
-			ApplyEnabledVisuals();
-		}
+		ApplyState(Ability->IsEquipped() ? EAbilitySlotState::Selected : EAbilitySlotState::Enabled);
 	}
-
-	UpdateChargesDisplay();
-	UpdateNameDisplay();
 }
 
-void UActiveAbilitySlot::BindToAbility(UUnitAbility* Ability)
+void UActiveAbilitySlot::HandleUsesChanged()
 {
-	// Unbind from previous ability
-	if (BoundAbility)
+	const FAbilityUsesView& Uses = Ability->GetUses();
+	Charges->SetVisibility(Uses.bShown ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	if (Uses.bShown)
 	{
-		BoundAbility->OnAbilityAvailabilityChange.RemoveDynamic(this, &UActiveAbilitySlot::OnAbilityAvailabilityChanged);
-		BoundAbility->OnAbilityUsed.RemoveDynamic(this, &UActiveAbilitySlot::OnAbilityUsed);
+		Charges->SetText(FText::FromString(FString::Printf(TEXT("%d/%d"), Uses.Remaining, Uses.Maximum)));
 	}
+}
 
-	BoundAbility = Ability;
-
-	if (BoundAbility)
+void UActiveAbilitySlot::ApplyState(const EAbilitySlotState NewState)
+{
+	CurrentState = NewState;
+	switch (NewState)
 	{
-		BoundAbility->OnAbilityAvailabilityChange.AddDynamic(this, &UActiveAbilitySlot::OnAbilityAvailabilityChanged);
-		BoundAbility->OnAbilityUsed.AddDynamic(this, &UActiveAbilitySlot::OnAbilityUsed);
+	case EAbilitySlotState::Hidden:   ApplyHiddenVisuals(); break;
+	case EAbilitySlotState::Disabled: ApplyDisabledVisuals(); break;
+	case EAbilitySlotState::Selected: ApplySelectedVisuals(); break;
+	case EAbilitySlotState::Enabled:  ApplyEnabledVisuals(); break;
 	}
-}
-
-void UActiveAbilitySlot::Clean()
-{
-	// Unbind from current ability
-	if (BoundAbility)
-	{
-		BoundAbility->OnAbilityAvailabilityChange.RemoveDynamic(this, &UActiveAbilitySlot::OnAbilityAvailabilityChanged);
-		BoundAbility->OnAbilityUsed.RemoveDynamic(this, &UActiveAbilitySlot::OnAbilityUsed);
-		BoundAbility = nullptr;
-	}
-
-	// Clear visual data
-	if (AbilityIcon)
-	{
-		AbilityIcon->SetVisibility(ESlateVisibility::Collapsed);
-	}
-
-	if (Charges)
-	{
-		Charges->SetVisibility(ESlateVisibility::Collapsed);
-	}
-
-	if (AbilityNameText)
-	{
-		AbilityNameText->SetVisibility(ESlateVisibility::Collapsed);
-	}
-
-	// Reset to hidden state
-	Hide();
-}
-
-void UActiveAbilitySlot::OnAbilityAvailabilityChanged(const UUnitAbility* Ability, bool bAvailable)
-{
-	if (!Ability || Ability != BoundAbility) return;
-	// Transition based on availability - always goes to Enabled, not Selected
-	if (!bAvailable && (CurrentState == EAbilitySlotState::Enabled || CurrentState == EAbilitySlotState::Selected))
-	{
-		Disable();
-	}
-	else if (bAvailable && CurrentState == EAbilitySlotState::Disabled)
-	{
-		Enable();
-	}
-	UpdateChargesDisplay();
-}
-
-void UActiveAbilitySlot::OnAbilityUsed(int32 UsesLeft, bool bAvailable)
-{
-	OnAbilityAvailabilityChanged(BoundAbility, bAvailable);
-}
-
-// State transition methods
-void UActiveAbilitySlot::Select()
-{
-	if (CurrentState != EAbilitySlotState::Enabled) return;
-	CurrentState = EAbilitySlotState::Selected;
-	ApplySelectedVisuals();
-}
-
-void UActiveAbilitySlot::Deselect()
-{
-	if (CurrentState != EAbilitySlotState::Selected) return;
-	CurrentState = EAbilitySlotState::Enabled;
-	ApplyEnabledVisuals();
-}
-
-void UActiveAbilitySlot::Enable()
-{
-	if (CurrentState != EAbilitySlotState::Disabled) return;
-	CurrentState = EAbilitySlotState::Enabled;
-	ApplyEnabledVisuals();
-}
-
-void UActiveAbilitySlot::Disable()
-{
-	if (CurrentState == EAbilitySlotState::Hidden || CurrentState == EAbilitySlotState::Disabled) return;
-	CurrentState = EAbilitySlotState::Disabled;
-	ApplyDisabledVisuals();
-}
-
-void UActiveAbilitySlot::Hide()
-{
-	CurrentState = EAbilitySlotState::Hidden;
-	ApplyHiddenVisuals();
-}
-
-bool UActiveAbilitySlot::HasAbility(UUnitAbility* Ability) const
-{
-	return (Ability == BoundAbility);
 }
 
 void UActiveAbilitySlot::SetHotkeyLabel(const FText& Label)
@@ -239,41 +128,29 @@ void UActiveAbilitySlot::SetIconSize(float Size)
 // Visual state helpers - C++ guarantees essential state, BP hooks add custom styling
 void UActiveAbilitySlot::ApplySelectedVisuals()
 {
-	// Essential C++ logic (always runs)
-	if (SizeBox) SizeBox->SetVisibility(ESlateVisibility::Visible);
-	if (SlotButton) SlotButton->SetIsEnabled(true);
-
-	// Call BP hook for custom styling
+	SizeBox->SetVisibility(ESlateVisibility::Visible);
+	SlotButton->SetIsEnabled(true);
 	BP_OnApplySelectedVisuals();
 }
 
 void UActiveAbilitySlot::ApplyEnabledVisuals()
 {
-	// Essential C++ logic (always runs)
-	if (SizeBox) SizeBox->SetVisibility(ESlateVisibility::Visible);
-	if (SlotButton) SlotButton->SetIsEnabled(true);
-
-	// Call BP hook for custom styling
+	SizeBox->SetVisibility(ESlateVisibility::Visible);
+	SlotButton->SetIsEnabled(true);
 	BP_OnApplyEnabledVisuals();
 }
 
 void UActiveAbilitySlot::ApplyDisabledVisuals()
 {
-	// Essential C++ logic (always runs)
-	if (SizeBox) SizeBox->SetVisibility(ESlateVisibility::Visible);
-	if (SlotButton) SlotButton->SetIsEnabled(false);
-
-	// Call BP hook for custom styling
+	SizeBox->SetVisibility(ESlateVisibility::Visible);
+	SlotButton->SetIsEnabled(false);
 	BP_OnApplyDisabledVisuals();
 }
 
 void UActiveAbilitySlot::ApplyHiddenVisuals()
 {
-	// Essential C++ logic (always runs)
-	if (SizeBox) SizeBox->SetVisibility(ESlateVisibility::Collapsed);
-	if (SlotButton) SlotButton->SetIsEnabled(false);
-
-	// Call BP hook for custom styling
+	SizeBox->SetVisibility(ESlateVisibility::Collapsed);
+	SlotButton->SetIsEnabled(false);
 	BP_OnApplyHiddenVisuals();
 }
 
@@ -281,32 +158,13 @@ void UActiveAbilitySlot::UpdateNameDisplay()
 {
 	if (!bExpandedView || !AbilityNameText) return;
 
-	if (BoundAbility)
+	if (Ability)
 	{
-		FAbilityDisplayData DisplayData = BoundAbility->GetAbilityDisplayData();
-		AbilityNameText->SetText(FText::FromString(DisplayData.AbilityName));
+		AbilityNameText->SetText(FText::FromString(Ability->GetName()));
 		AbilityNameText->SetVisibility(ESlateVisibility::Visible);
 	}
 	else
 	{
 		AbilityNameText->SetVisibility(ESlateVisibility::Collapsed);
-	}
-}
-
-void UActiveAbilitySlot::UpdateChargesDisplay()
-{
-	if (!Charges || !BoundAbility) return;
-
-	// Show uses only if ability has explicit uses
-	if (BoundAbility->HasExplicitUses())
-	{
-		FAbilityDisplayData DisplayData = BoundAbility->GetAbilityDisplayData();
-		Charges->SetVisibility(ESlateVisibility::Visible);
-		FString ChargesText = FString::Printf(TEXT("%d/%d"), DisplayData.RemainingUses, DisplayData.MaxUses);
-		Charges->SetText(FText::FromString(ChargesText));
-	}
-	else
-	{
-		Charges->SetVisibility(ESlateVisibility::Collapsed);
 	}
 }

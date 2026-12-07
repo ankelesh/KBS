@@ -1,4 +1,5 @@
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
+#include "UI/Tactical/ViewModels/AbilityViewModel.h"
 #include "UI/Tactical/ViewModels/BattleViewModel.h"
 #include "UI/Tactical/ViewModels/TurnQueueViewModel.h"
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
@@ -57,6 +58,12 @@ AUnit* UTacHudViewModelSubsystem::ResolveUnit(const UUnitViewModel* ViewModel) c
 {
 	checkf(ViewModel, TEXT("UTacHudViewModelSubsystem::ResolveUnit: ViewModel is null"));
 	return ViewModel->Unit;
+}
+
+UUnitAbility* UTacHudViewModelSubsystem::ResolveAbility(const UAbilityViewModel* ViewModel) const
+{
+	checkf(ViewModel, TEXT("UTacHudViewModelSubsystem::ResolveAbility: ViewModel is null"));
+	return ViewModel->Ability;
 }
 
 void UTacHudViewModelSubsystem::HandleTurnReady()

@@ -1,4 +1,5 @@
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
+#include "UI/Tactical/ViewModels/AbilityViewModel.h"
 #include "UI/Common/HUD/UnitActState.h"
 #include "UI/Common/HUD/ArmourSetup.h"
 #include "UI/Common/HUD/EffectBadge.h"
@@ -40,7 +41,20 @@ void UUnitViewModel::Bind(AUnit* InUnit, const bool bInAlly)
 	Unit->OnUnitStatsModified.AddDynamic(this, &UUnitViewModel::HandleStatsModified);
 	Unit->EffectManager->OnActiveEffectsChanged.AddDynamic(this, &UUnitViewModel::HandleEffectsChanged);
 
+	UAbilityInventoryComponent* Inventory = Unit->GetAbilityInventory();
+	for (int32 Slot = 0; Slot < static_cast<int32>(EDefaultAbilitySlot::Count); ++Slot)
+	{
+		DefaultAbilities.Add(GetAbilityViewModel(Inventory->GetDefaultAbility(static_cast<EDefaultAbilitySlot>(Slot))));
+	}
+	Inventory->OnActiveAbilityChanged.AddDynamic(this, &UUnitViewModel::HandleActiveAbilityChanged);
+	HandleActiveAbilityChanged(Inventory->GetCurrentActiveAbility());
+
 	RefreshFromUnit();
+}
+
+UAbilityViewModel* UUnitViewModel::GetDefaultAbility(const EDefaultAbilitySlot Slot) const
+{
+	return DefaultAbilities[static_cast<int32>(Slot)];
 }
 
 void UUnitViewModel::RefreshTurnState(const UTacTurnSubsystem* TurnSubsystem)
@@ -56,6 +70,20 @@ void UUnitViewModel::HandleDied(AUnit*) { RefreshFromUnit(); }
 void UUnitViewModel::HandleStatusChanged(AUnit*, EUnitStatus) { RefreshFromUnit(); }
 void UUnitViewModel::HandleStatsModified(AUnit*, FUnitCoreStats&) { RefreshFromUnit(); }
 void UUnitViewModel::HandleEffectsChanged() { RefreshFromUnit(); }
+
+void UUnitViewModel::HandleActiveAbilityChanged(UUnitAbility* Ability)
+{
+	if (EquippedAbility)
+	{
+		EquippedAbility->SetEquipped(false);
+	}
+	UAbilityViewModel* NewEquipped = Ability ? GetAbilityViewModel(Ability) : nullptr;
+	if (NewEquipped)
+	{
+		NewEquipped->SetEquipped(true);
+	}
+	UE_MVVM_SET_PROPERTY_VALUE(EquippedAbility, NewEquipped);
+}
 
 void UUnitViewModel::RefreshFromUnit()
 {
@@ -102,6 +130,7 @@ void UUnitViewModel::RefreshFromUnit()
 
 	RefreshPassives();
 	RefreshWeapons();
+	RefreshAbilities();
 	RefreshActState();
 }
 
@@ -135,4 +164,42 @@ void UUnitViewModel::RefreshWeapons()
 void UUnitViewModel::RefreshActState()
 {
 	UE_MVVM_SET_PROPERTY_VALUE(ActState, UnitActState::Resolve(Unit, TurnState));
+}
+
+void UUnitViewModel::RefreshAbilities()
+{
+	const UAbilityInventoryComponent* Inventory = Unit->GetAbilityInventory();
+
+	TArray<TObjectPtr<UAbilityViewModel>> NewOptional;
+	for (UUnitAbility* Ability : Inventory->GetAvailableActiveAbilities())
+	{
+		NewOptional.Add(GetAbilityViewModel(Ability));
+	}
+	UE_MVVM_SET_PROPERTY_VALUE(OptionalAbilities, NewOptional);
+
+	TArray<TObjectPtr<UAbilityViewModel>> NewSpellbook;
+	for (UUnitAbility* Ability : Inventory->GetSpellbookAbilities())
+	{
+		NewSpellbook.Add(GetAbilityViewModel(Ability));
+	}
+	UE_MVVM_SET_PROPERTY_VALUE(Spellbook, NewSpellbook);
+
+	// Uses restored at turn end raise no ability event
+	for (const TPair<TObjectPtr<UUnitAbility>, TObjectPtr<UAbilityViewModel>>& Pair : AbilityViewModels)
+	{
+		Pair.Value->Refresh();
+	}
+}
+
+UAbilityViewModel* UUnitViewModel::GetAbilityViewModel(UUnitAbility* Ability)
+{
+	checkf(Ability, TEXT("UUnitViewModel::GetAbilityViewModel: ability is null"));
+	if (const TObjectPtr<UAbilityViewModel>* Existing = AbilityViewModels.Find(Ability))
+	{
+		return *Existing;
+	}
+	UAbilityViewModel* ViewModel = NewObject<UAbilityViewModel>(this);
+	ViewModel->Bind(Ability);
+	AbilityViewModels.Add(Ability, ViewModel);
+	return ViewModel;
 }

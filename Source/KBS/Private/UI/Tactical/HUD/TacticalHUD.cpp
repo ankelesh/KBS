@@ -11,7 +11,6 @@
 #include "UI/Tactical/HUD/Panels/HoveredUnitPanel.h"
 #include "UI/Tactical/HUD/Panels/TeamPanel.h"
 #include "GameMechanics/Units/Unit.h"
-#include "GameMechanics/Units/Abilities/UnitAbility.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 #include "Components/Widget.h"
 #include "UI/Tactical/HUD/TacticalHudContext.h"
@@ -38,12 +37,14 @@ void UTacticalHUD::NativeConstruct()
 	TeamPanel->Init(Context);
 	CurrentUnitPanel->Init(Context);
 	HoveredUnitPanel->Init(Context);
+	AbilityPanel->Init(Context);
 	TurnQueuePanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
 	TeamPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
 	CurrentUnitPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
 	HoveredUnitPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
 
-	AbilityPanel->OnAbilitySelected.AddDynamic(this, &UTacticalHUD::HandleAbilityPanelAbilitySelected);
+	AbilityPanel->OnAbilityRequested.AddUObject(this, &UTacticalHUD::HandleAbilityRequested);
+	AbilityPanel->OnSpellbookRequested.AddUObject(this, &UTacticalHUD::ShowSpellbookPopup);
 	CombatLogPanel->SetStyle(GetHudVisual());
 
 	UnitDetailsPopup->SetStyle(GetHudVisual());
@@ -51,7 +52,7 @@ void UTacticalHUD::NativeConstruct()
 	UnitDetailsPopup->SetVisibility(ESlateVisibility::Collapsed);
 
 	SpellbookPopup->OnCloseRequired.AddDynamic(this, &UTacticalHUD::OnSpellbookPopupCloseRequested);
-	SpellbookPopup->OnAbilitySelected.AddDynamic(this, &UTacticalHUD::HandleSpellbookAbilitySelected);
+	SpellbookPopup->OnAbilityRequested.AddUObject(this, &UTacticalHUD::HandleAbilityRequested);
 	SpellbookPopup->SetVisibility(ESlateVisibility::Collapsed);
 
 	ModalBlocker->SetVisibility(ESlateVisibility::Collapsed);
@@ -70,6 +71,10 @@ void UTacticalHUD::NativeDestruct()
 	TeamPanel->OnUnitDetailsRequested.RemoveAll(this);
 	CurrentUnitPanel->OnUnitDetailsRequested.RemoveAll(this);
 	HoveredUnitPanel->OnUnitDetailsRequested.RemoveAll(this);
+	AbilityPanel->OnAbilityRequested.RemoveAll(this);
+	AbilityPanel->OnSpellbookRequested.RemoveAll(this);
+	SpellbookPopup->OnCloseRequired.RemoveDynamic(this, &UTacticalHUD::OnSpellbookPopupCloseRequested);
+	SpellbookPopup->OnAbilityRequested.RemoveAll(this);
 	Super::NativeDestruct();
 }
 
@@ -127,7 +132,7 @@ void UTacticalHUD::OnUnitDetailsPopupCloseRequested()
 	HideUnitDetailsPopup();
 }
 
-void UTacticalHUD::ShowSpellbookPopup(AUnit* Unit)
+void UTacticalHUD::ShowSpellbookPopup(UUnitViewModel* Unit)
 {
 	checkf(Unit, TEXT("UTacticalHUD::ShowSpellbookPopup - Unit is null"));
 	SpellbookPopup->SetupFromUnit(Unit);
@@ -145,15 +150,9 @@ void UTacticalHUD::OnSpellbookPopupCloseRequested()
 	HideSpellbookPopup();
 }
 
-void UTacticalHUD::HandleSpellbookAbilitySelected(UUnitAbility* Ability)
+void UTacticalHUD::HandleAbilityRequested(UAbilityViewModel* Ability)
 {
-	// AbilityPanel listens to the same popup and forwards the selection to the turn subsystem.
-	OnSpellbookAbilitySelected.Broadcast(Ability);
-}
-
-void UTacticalHUD::HandleAbilityPanelAbilitySelected(UUnitAbility* Ability)
-{
-	TurnSubsystem->AbilityClicked(Ability);
+	TurnSubsystem->AbilityClicked(ViewModels->ResolveAbility(Ability));
 }
 
 void UTacticalHUD::ShowPopup(UUserWidget* PopupWidget)

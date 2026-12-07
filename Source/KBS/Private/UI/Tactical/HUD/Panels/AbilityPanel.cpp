@@ -2,19 +2,16 @@
 #include "UI/Tactical/HUD/Panels/AbilityTipPanel.h"
 #include "UI/Tactical/HUD/Slots/ActiveAbilitySlot.h"
 #include "UI/Tactical/HUD/Snapshots/ActiveAbilitySlotSnapshot.h"
-#include "UI/Tactical/HUD/TacticalHUD.h"
-#include "UI/Tactical/HUD/Popups/UnitSpellbookPopup.h"
-#include "UI/Tactical/Controller/TacticalGameController.h"
-#include "GameMechanics/Units/Unit.h"
-#include "GameMechanics/Units/Abilities/AbilityInventoryComponent.h"
-#include "GameMechanics/Units/Abilities/UnitAbility.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
-#include "GameMechanics/Tactical/Grid/BattleTeam.h"
+#include "UI/Tactical/HUD/TacticalHudContext.h"
+#include "UI/Tactical/ViewModels/AbilityViewModel.h"
+#include "UI/Tactical/ViewModels/BattleViewModel.h"
+#include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
+#include "UI/Tactical/ViewModels/UnitViewModel.h"
+#include "UI/Common/HUD/HudVisualDefinition.h"
+#include "GameplayTypes/AbilityTypes.h"
 #include "Components/HorizontalBox.h"
 #include "Components/Button.h"
 #include "Components/SizeBox.h"
-#include "UI/Common/HUD/HudVisualDefinition.h"
 
 namespace
 {
@@ -32,288 +29,171 @@ void UAbilityPanel::NativeConstruct()
 	checkf(SpellbookContainer && SpellbookButton && SpellbookSpellSlot, TEXT("Spellbook widgets not bound in AbilityPanel"));
 	checkf(TipPanel && TipBox && MainRow, TEXT("TipPanel, TipBox or MainRow not bound in AbilityPanel"));
 	static_assert(UE_ARRAY_COUNT(OptionalSlotHotkeys) == MAX_ACTIVE_ABILITY_SLOTS);
+	static_assert(UE_ARRAY_COUNT(DefaultSlotHotkeys) == static_cast<int32>(EDefaultAbilitySlot::Count));
 	checkf(ActiveAbilitySlotClass, TEXT("ActiveAbilitySlotClass not set in AbilityPanel"));
-
-	// Get subsystems - check once on init
-	UWorld* World = GetWorld();
-	checkf(World, TEXT("World is null in AbilityPanel::NativeConstruct"));
-
-	TurnSubsystem = World->GetSubsystem<UTacTurnSubsystem>();
-	checkf(TurnSubsystem, TEXT("TacTurnSubsystem not found"));
-
-	GridSubsystem = World->GetSubsystem<UTacGridSubsystem>();
-	checkf(GridSubsystem, TEXT("TacGridSubsystem not found"));
-
-	// Get owning HUD
-	APlayerController* PC = GetOwningPlayer();
-	checkf(PC, TEXT("PlayerController is null in AbilityPanel::NativeConstruct"));
-
-	ATacticalGameController* TacticalController = Cast<ATacticalGameController>(PC);
-	checkf(TacticalController, TEXT("TacticalGameController not found in AbilityPanel"));
-
-	OwningHUD = TacticalController->GetTacticalHUD();
-	checkf(OwningHUD, TEXT("OwningHUD not found in AbilityPanel"));
-
-	TipPanel->SetMinimized(OwningHUD->GetHudVisual()->AbilityTip.bCollapsedByDefault);
 
 	TArray<UActiveAbilitySlot*> DefaultSlots = GetDefaultSlots();
 	for (int32 i = 0; i < DefaultSlots.Num(); ++i)
 	{
-		DefaultSlots[i]->OnAbilitySelected.AddDynamic(this, &UAbilityPanel::ForwardSelection);
-		DefaultSlots[i]->OnHoverChanged.AddDynamic(this, &UAbilityPanel::HandleSlotHover);
+		BindSlot(DefaultSlots[i]);
 		DefaultSlots[i]->SetHotkeyLabel(FText::FromString(DefaultSlotHotkeys[i]));
 	}
 
 	SpellbookButton->OnClicked.AddDynamic(this, &UAbilityPanel::OnSpellbookButtonClicked);
-
-	// Bind to Spellbook popup via HUD
-	UUnitSpellbookPopup* SpellbookPopup = OwningHUD->GetSpellbookPopup();
-	checkf(SpellbookPopup, TEXT("SpellbookPopup not found in AbilityPanel"));
-	SpellbookPopup->OnAbilitySelected.AddDynamic(this, &UAbilityPanel::ForwardSelection);
-
-	// Create active ability slots
-	ActiveAbilitySlots.Reserve(MAX_ACTIVE_ABILITY_SLOTS);
-	for (int32 i = 0; i < MAX_ACTIVE_ABILITY_SLOTS; ++i)
-	{
-		UActiveAbilitySlot* AASlot = CreateWidget<UActiveAbilitySlot>(this, ActiveAbilitySlotClass);
-		checkf(AASlot, TEXT("Failed to create ActiveAbilitySlot %d"), i);
-
-		ActiveAbilitySlotsContainer->AddChild(AASlot);
-		AASlot->OnAbilitySelected.AddDynamic(this, &UAbilityPanel::ForwardSelection);
-		AASlot->OnHoverChanged.AddDynamic(this, &UAbilityPanel::HandleSlotHover);
-		AASlot->SetHotkeyLabel(FText::FromString(OptionalSlotHotkeys[i]));
-		ActiveAbilitySlots.Add(AASlot);
-	}
-	TurnSubsystem->OnTurnStart.AddDynamic(this, &UAbilityPanel::OnTurnStarted);
-	if (AUnit* InitFrom = TurnSubsystem->GetCurrentUnit())
-	{
-		OnTurnStarted(InitFrom);
-	}
 }
 
 void UAbilityPanel::NativeDestruct()
 {
-	// Unbind from TurnSubsystem
-	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UAbilityPanel::OnTurnStarted);
-	UnbindFromInventory();
+	BattleBindings.Reset();
+	UnitBindings.Reset();
 
 	for (UActiveAbilitySlot* DefaultSlot : GetDefaultSlots())
 	{
-		DefaultSlot->OnAbilitySelected.RemoveDynamic(this, &UAbilityPanel::ForwardSelection);
-		DefaultSlot->OnHoverChanged.RemoveDynamic(this, &UAbilityPanel::HandleSlotHover);
+		DefaultSlot->OnClicked.RemoveAll(this);
+		DefaultSlot->OnHoverChanged.RemoveAll(this);
 	}
-	SpellbookButton->OnClicked.RemoveDynamic(this, &UAbilityPanel::OnSpellbookButtonClicked);
-
-	// Unbind from active ability slots
 	for (UActiveAbilitySlot* AASlot : ActiveAbilitySlots)
 	{
-		AASlot->OnAbilitySelected.RemoveDynamic(this, &UAbilityPanel::ForwardSelection);
-		AASlot->OnHoverChanged.RemoveDynamic(this, &UAbilityPanel::HandleSlotHover);
+		AASlot->OnClicked.RemoveAll(this);
+		AASlot->OnHoverChanged.RemoveAll(this);
 	}
-
-	// Unbind from spellbook popup
-	UUnitSpellbookPopup* SpellbookPopup = OwningHUD->GetSpellbookPopup();
-	SpellbookPopup->OnAbilitySelected.RemoveDynamic(this, &UAbilityPanel::ForwardSelection);
+	SpellbookButton->OnClicked.RemoveDynamic(this, &UAbilityPanel::OnSpellbookButtonClicked);
 
 	Super::NativeDestruct();
 }
 
-void UAbilityPanel::Clear()
+void UAbilityPanel::Init(const FTacticalHudContext& Context)
+{
+	TipPanel->SetMinimized(Context.Visual->AbilityTip.bCollapsedByDefault);
+
+	// Init reruns when the HUD is re-constructed
+	ActiveAbilitySlotsContainer->ClearChildren();
+	ActiveAbilitySlots.Reset(MAX_ACTIVE_ABILITY_SLOTS);
+	for (int32 i = 0; i < MAX_ACTIVE_ABILITY_SLOTS; ++i)
+	{
+		UActiveAbilitySlot* AASlot = CreateWidget<UActiveAbilitySlot>(this, ActiveAbilitySlotClass);
+		ActiveAbilitySlotsContainer->AddChild(AASlot);
+		BindSlot(AASlot);
+		AASlot->SetHotkeyLabel(FText::FromString(OptionalSlotHotkeys[i]));
+		ActiveAbilitySlots.Add(AASlot);
+	}
+
+	Battle = Context.ViewModels->GetBattle();
+	BattleBindings.Reset();
+	BattleBindings.Bind(Battle, UBattleViewModel::FFieldNotificationClassDescriptor::CurrentUnit, this, &ThisClass::HandleCurrentUnitChanged);
+}
+
+void UAbilityPanel::BindSlot(UActiveAbilitySlot* AbilitySlot)
+{
+	AbilitySlot->OnClicked.AddUObject(this, &UAbilityPanel::ForwardRequest);
+	AbilitySlot->OnHoverChanged.AddUObject(this, &UAbilityPanel::HandleSlotHover);
+}
+
+void UAbilityPanel::HandleCurrentUnitChanged()
+{
+	UnitBindings.Reset();
+	SpellbookSpellSlot->Clear();
+
+	UUnitViewModel* CurrentUnit = Battle->GetCurrentUnit();
+	ShownUnit = CurrentUnit && CurrentUnit->IsAlly() ? CurrentUnit : nullptr;
+	if (!ShownUnit)
+	{
+		ShowNoUnit();
+		return;
+	}
+
+	TArray<UActiveAbilitySlot*> DefaultSlots = GetDefaultSlots();
+	for (int32 i = 0; i < DefaultSlots.Num(); ++i)
+	{
+		DefaultSlots[i]->SetAbility(ShownUnit->GetDefaultAbility(static_cast<EDefaultAbilitySlot>(i)));
+	}
+
+	UnitBindings.Bind(ShownUnit, UUnitViewModel::FFieldNotificationClassDescriptor::OptionalAbilities, this, &ThisClass::HandleOptionalAbilitiesChanged);
+	UnitBindings.Bind(ShownUnit, UUnitViewModel::FFieldNotificationClassDescriptor::Spellbook, this, &ThisClass::HandleSpellbookChanged);
+	UnitBindings.Bind(ShownUnit, UUnitViewModel::FFieldNotificationClassDescriptor::EquippedAbility, this, &ThisClass::HandleEquippedAbilityChanged);
+}
+
+void UAbilityPanel::ShowNoUnit()
 {
 	for (UActiveAbilitySlot* DefaultSlot : GetDefaultSlots())
 	{
-		DefaultSlot->Clean();
+		DefaultSlot->SetAbility(nullptr);
 	}
-
-	// Clear active ability slots
 	for (UActiveAbilitySlot* AASlot : ActiveAbilitySlots)
 	{
-		AASlot->Clean();
+		AASlot->SetAbility(nullptr);
 	}
-
-	SpellbookSpellSlot->Clear();
-	SpellbookSpellSlot->SetVisibility(ESlateVisibility::Collapsed);
 	SpellbookContainer->SetVisibility(ESlateVisibility::Collapsed);
 	OptionalAbilitiesContainer->SetVisibility(ESlateVisibility::Collapsed);
 	TipPanel->Clear();
-
-	// Reset state
-	UnbindFromInventory();
-	CurrentUnit = nullptr;
 }
 
-void UAbilityPanel::UnbindFromInventory()
+void UAbilityPanel::HandleOptionalAbilitiesChanged()
 {
-	// No unit is shown between player turns.
-	if (CurrentUnit)
-	{
-		CurrentUnit->GetAbilityInventory()->OnActiveAbilityChanged.RemoveDynamic(this, &UAbilityPanel::SelectAbility);
-	}
-}
-
-void UAbilityPanel::OnTurnStarted(AUnit* Unit)
-{
-	if (!Unit)
-	{
-		Clear();
-		return;
-	}
-
-	// Check if unit belongs to player's team
-	if (IsPlayerUnit(Unit))
-	{
-		SetUnit(Unit);
-	}
-	else
-	{
-		Clear();
-	}
-}
-
-void UAbilityPanel::SetUnit(AUnit* Unit)
-{
-	Clear();
-
-	if (!Unit)
-	{
-		return;
-	}
-
-	CurrentUnit = Unit;
-
-	UAbilityInventoryComponent* Inventory = Unit->GetAbilityInventory();
-	checkf(Inventory, TEXT("Unit has no AbilityInventoryComponent"));
-
-	SetDefaultAbilities(Inventory);
-
-	// Populate active ability slots
-	PopulateActiveAbilitySlots(Unit);
-
-	SpellbookContainer->SetVisibility(Inventory->IsSpellbookAvailable() ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
-
-	Inventory->OnActiveAbilityChanged.AddUniqueDynamic(this, &UAbilityPanel::SelectAbility);
-	FitTipToSlots();
-	SelectAbility(Inventory->GetCurrentActiveAbility());
-}
-
-void UAbilityPanel::PopulateActiveAbilitySlots(AUnit* Unit)
-{
-	UAbilityInventoryComponent* Inventory = Unit->GetAbilityInventory();
-	TArray<UUnitAbility*> AvailableAbilities = Inventory->GetAvailableActiveAbilities();
-
-	// Limit to MAX_ACTIVE_ABILITY_SLOTS
-	if (AvailableAbilities.Num() > MAX_ACTIVE_ABILITY_SLOTS)
+	const TArray<TObjectPtr<UAbilityViewModel>>& Abilities = ShownUnit->GetOptionalAbilities();
+	if (Abilities.Num() > MAX_ACTIVE_ABILITY_SLOTS)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("AbilityPanel: Unit has %d available active abilities, but only %d slots available. Showing first %d."),
-			AvailableAbilities.Num(), MAX_ACTIVE_ABILITY_SLOTS, MAX_ACTIVE_ABILITY_SLOTS);
+			Abilities.Num(), MAX_ACTIVE_ABILITY_SLOTS, MAX_ACTIVE_ABILITY_SLOTS);
 	}
 
-	// Set abilities to slots
-	int32 SlotIndex = 0;
-	for (int32 i = 0; i < FMath::Min(AvailableAbilities.Num(), MAX_ACTIVE_ABILITY_SLOTS); ++i)
+	for (int32 i = 0; i < MAX_ACTIVE_ABILITY_SLOTS; ++i)
 	{
-		if (AvailableAbilities[i])
-		{
-			ActiveAbilitySlots[SlotIndex]->SetAbility(AvailableAbilities[i]);
-			++SlotIndex;
-		}
+		ActiveAbilitySlots[i]->SetAbility(Abilities.IsValidIndex(i) ? Abilities[i].Get() : nullptr);
 	}
-
-	// Clean remaining slots
-	for (int32 i = SlotIndex; i < MAX_ACTIVE_ABILITY_SLOTS; ++i)
-	{
-		ActiveAbilitySlots[i]->Clean();
-	}
-
-	OptionalAbilitiesContainer->SetVisibility(SlotIndex > 0 ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+	OptionalAbilitiesContainer->SetVisibility(Abilities.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
+	FitTipToSlots();
 }
 
-void UAbilityPanel::SetDefaultAbilities(UAbilityInventoryComponent* Inventory)
+void UAbilityPanel::HandleSpellbookChanged()
 {
-	AttackSlot->SetAbility(Inventory->GetDefaultAbility(EDefaultAbilitySlot::Attack));
-	MoveSlot->SetAbility(Inventory->GetDefaultAbility(EDefaultAbilitySlot::Move));
-	WaitSlot->SetAbility(Inventory->GetDefaultAbility(EDefaultAbilitySlot::Wait));
-	DefendSlot->SetAbility(Inventory->GetDefaultAbility(EDefaultAbilitySlot::Defend));
-	FleeSlot->SetAbility(Inventory->GetDefaultAbility(EDefaultAbilitySlot::Flee));
+	SpellbookContainer->SetVisibility(ShownUnit->GetSpellbook().IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
+	FitTipToSlots();
+}
+
+void UAbilityPanel::HandleEquippedAbilityChanged()
+{
+	// The spell slot keeps showing the last spell equipped from the spellbook
+	UAbilityViewModel* Equipped = ShownUnit->GetEquippedAbility();
+	if (Equipped && ShownUnit->GetSpellbook().Contains(Equipped))
+	{
+		SpellbookSpellSlot->SetupFromViewModel(Equipped);
+	}
+	ShowEquippedInTip();
 }
 
 TArray<UActiveAbilitySlot*> UAbilityPanel::GetDefaultSlots() const
 {
+	// EDefaultAbilitySlot order
 	return {AttackSlot, MoveSlot, WaitSlot, DefendSlot, FleeSlot};
-}
-
-void UAbilityPanel::SelectAbility(UUnitAbility* Ability)
-{
-	if (!Ability)
-	{
-		return;
-	}
-
-	checkf(CurrentUnit, TEXT("SelectAbility called without a current unit"));
-
-	DeselectAllSlots();
-
-	for (UActiveAbilitySlot* DefaultSlot : GetDefaultSlots())
-	{
-		if (DefaultSlot->HasAbility(Ability))
-		{
-			DefaultSlot->Select();
-		}
-	}
-
-	for (UActiveAbilitySlot* AASlot : ActiveAbilitySlots)
-	{
-		if (AASlot->HasAbility(Ability))
-		{
-			AASlot->Select();
-		}
-	}
-
-	if (CurrentUnit->GetAbilityInventory()->GetSpellbookAbilities().Contains(Ability))
-	{
-		SpellbookSpellSlot->SetupFromAbility(Ability);
-		SpellbookSpellSlot->SetVisibility(ESlateVisibility::Visible);
-	}
-
-	TipPanel->ShowAbility(Ability);
-}
-
-void UAbilityPanel::DeselectAllSlots()
-{
-	for (UActiveAbilitySlot* DefaultSlot : GetDefaultSlots())
-	{
-		DefaultSlot->Deselect();
-	}
-
-	// Deselect all active ability slots
-	for (UActiveAbilitySlot* AASlot : ActiveAbilitySlots)
-	{
-		AASlot->Deselect();
-	}
 }
 
 void UAbilityPanel::OnSpellbookButtonClicked()
 {
-	checkf(CurrentUnit, TEXT("Spellbook clicked without a current unit"));
-	OwningHUD->ShowSpellbookPopup(CurrentUnit);
+	checkf(ShownUnit, TEXT("Spellbook clicked without a shown unit"));
+	OnSpellbookRequested.Broadcast(ShownUnit);
 }
 
-void UAbilityPanel::HandleSlotHover(UUnitAbility* Ability)
+void UAbilityPanel::ForwardRequest(UAbilityViewModel* Ability)
+{
+	OnAbilityRequested.Broadcast(Ability);
+}
+
+void UAbilityPanel::HandleSlotHover(UAbilityViewModel* Ability)
 {
 	if (Ability)
 	{
 		TipPanel->ShowAbility(Ability);
 		return;
 	}
+	ShowEquippedInTip();
+}
 
-	if (!CurrentUnit)
+void UAbilityPanel::ShowEquippedInTip()
+{
+	if (ShownUnit && ShownUnit->GetEquippedAbility())
 	{
-		return;
-	}
-
-	if (const UUnitAbility* Equipped = CurrentUnit->GetAbilityInventory()->GetCurrentActiveAbility())
-	{
-		TipPanel->ShowAbility(Equipped);
+		TipPanel->ShowAbility(ShownUnit->GetEquippedAbility());
 	}
 	else
 	{
@@ -325,24 +205,4 @@ void UAbilityPanel::FitTipToSlots()
 {
 	MainRow->ForceLayoutPrepass();
 	TipBox->SetWidthOverride(MainRow->GetDesiredSize().X);
-}
-
-void UAbilityPanel::ForwardSelection(UUnitAbility* Ability)
-{
-	OnAbilitySelected.Broadcast(Ability);
-}
-
-bool UAbilityPanel::IsPlayerUnit(AUnit* Unit) const
-{
-	if (!Unit)
-	{
-		return false;
-	}
-
-	// Use GridMetadata directly - contract guarantees GetPlayerTeam returns valid data
-	UBattleTeam* PlayerTeam = GridSubsystem->GetPlayerTeam();
-	ETeamSide PlayerTeamSide = PlayerTeam->GetTeamSide();
-	ETeamSide UnitTeamSide = Unit->GetTeamSide();
-
-	return UnitTeamSide == PlayerTeamSide;
 }

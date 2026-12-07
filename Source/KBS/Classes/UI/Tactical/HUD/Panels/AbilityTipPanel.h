@@ -4,7 +4,7 @@
 #include "Blueprint/UserWidget.h"
 #include "AbilityTipPanel.generated.h"
 
-class UUnitAbility;
+class UAbilityViewModel;
 class UButton;
 class UTextBlock;
 class UWidget;
@@ -17,7 +17,7 @@ class KBS_API UAbilityTipPanel : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	void ShowAbility(const UUnitAbility* Ability);
+	void ShowAbility(const UAbilityViewModel* Ability);
 
 	UFUNCTION(BlueprintCallable, Category = "Ability Tip")
 	void Clear();

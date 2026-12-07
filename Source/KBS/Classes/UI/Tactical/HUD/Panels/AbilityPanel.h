@@ -2,28 +2,24 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/Common/ViewModels/ViewModelBindings.h"
+#include "UI/Tactical/HUD/HudRequests.h"
 #include "AbilityPanel.generated.h"
 
-class AUnit;
+class UAbilityViewModel;
 class UActiveAbilitySlot;
 class UActiveAbilitySlotSnapshot;
 class UAbilityTipPanel;
-class UUnitAbility;
-class UTacTurnSubsystem;
-class UTacGridSubsystem;
-class UTacticalHUD;
-class UUnitSpellbookPopup;
-class UAbilityInventoryComponent;
+class UBattleViewModel;
+class UUnitViewModel;
 class UHorizontalBox;
 class UButton;
 class UWidget;
 class USizeBox;
+struct FTacticalHudContext;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FAbilityPanelOnAbilitySelected, UUnitAbility*, Ability);
-
-// Master panel wrapping AbilityInventory - owns the fixed default slots, the optional ability row,
-// the spellbook shortcut and the tip card of the selected ability.
-// Listens to OnTurnStart, reinitializes for player units, clears for non-player units.
+// Abilities of the current unit while it is the player's: fixed default slots, the optional ability row,
+// the spellbook shortcut and the tip card of the equipped (or hovered) ability.
 // Optional row is collapsed when empty, spellbook block when the unit has no spellbook.
 UCLASS(Blueprintable)
 class KBS_API UAbilityPanel : public UUserWidget
@@ -31,16 +27,11 @@ class KBS_API UAbilityPanel : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	// Event fired when any ability is selected (from default panel, active slots, or spellbook)
-	UPROPERTY(BlueprintAssignable, Category = "Events")
-	FAbilityPanelOnAbilitySelected OnAbilitySelected;
+	// A click only requests a switch; the highlight moves when the unit actually equips
+	FOnAbilityRequested OnAbilityRequested;
+	FOnSpellbookRequested OnSpellbookRequested;
 
-	// Clean all child widgets and reset state
-	UFUNCTION(BlueprintCallable, Category = "Ability Panel")
-	void Clear();
-
-	UFUNCTION(BlueprintCallable, Category = "Ability Panel")
-	void SelectAbility(UUnitAbility* Ability);
+	void Init(const FTacticalHudContext& Context);
 
 protected:
 	virtual void NativeConstruct() override;
@@ -96,46 +87,36 @@ protected:
 
 private:
 	UFUNCTION()
-	void OnTurnStarted(AUnit* Unit);
-
-	// A click only requests a switch; the highlight moves when the inventory actually equips.
-	UFUNCTION()
-	void ForwardSelection(UUnitAbility* Ability);
-
-	UFUNCTION()
 	void OnSpellbookButtonClicked();
 
+	void HandleCurrentUnitChanged();
+	void HandleOptionalAbilitiesChanged();
+	void HandleSpellbookChanged();
+	void HandleEquippedAbilityChanged();
+
+	void ForwardRequest(UAbilityViewModel* Ability);
 	// Hovered ability previews in the tip; nullptr (hover left) restores the equipped ability
-	UFUNCTION()
-	void HandleSlotHover(UUnitAbility* Ability);
+	void HandleSlotHover(UAbilityViewModel* Ability);
+	void ShowEquippedInTip();
 
 	void FitTipToSlots();
-
-	void SetUnit(AUnit* Unit);
-	void UnbindFromInventory();
-	void PopulateActiveAbilitySlots(AUnit* Unit);
-	void DeselectAllSlots();
-	void SetDefaultAbilities(UAbilityInventoryComponent* Inventory);
+	void ShowNoUnit();
+	void BindSlot(UActiveAbilitySlot* AbilitySlot);
 	TArray<UActiveAbilitySlot*> GetDefaultSlots() const;
-	bool IsPlayerUnit(AUnit* Unit) const;
-
-	// Cached subsystems and services
-	UPROPERTY()
-	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;
 
 	UPROPERTY()
-	TObjectPtr<UTacGridSubsystem> GridSubsystem = nullptr;
+	TObjectPtr<UBattleViewModel> Battle = nullptr;
 
+	// The player's current unit; null while an enemy acts
 	UPROPERTY()
-	TObjectPtr<UTacticalHUD> OwningHUD = nullptr;
+	TObjectPtr<UUnitViewModel> ShownUnit = nullptr;
 
-	// Cached optional ability slots (max 5, created once)
+	// Optional ability slots (max 5, created in Init)
 	UPROPERTY()
 	TArray<TObjectPtr<UActiveAbilitySlot>> ActiveAbilitySlots;
 
-	// Current unit being displayed
-	UPROPERTY()
-	TObjectPtr<AUnit> CurrentUnit = nullptr;
+	FViewModelBindings BattleBindings;
+	FViewModelBindings UnitBindings;
 
 	static constexpr int32 MAX_ACTIVE_ABILITY_SLOTS = 5;
 };

@@ -41,7 +41,17 @@
   - EffectBadge::FromEffect replaces UBattleEffectSlotSnapshot::MakeBadge (UI/Common/HUD).
   - UPassiveAbilitySlot is data-only (ApplySetup/Clear); the trigger flash hook BP_OnAbilityTriggered was unimplemented in all WBPs -> dropped.
   - Dropped unused UnitInfoPanel BP_OnUnitChanged / Clear and bBindPassiveEvents.
-- NEXT: B5 (abilities).
+- B5 done (PIE-verified):
+  - UAbilityViewModel per active ability, owned by its UUnitViewModel (created on first use, keyed by UUnitAbility):
+    plain Name/Icon/Description/Targeting; FieldNotify Uses, bAvailable (= CanExecute), bEquipped.
+  - Unit VM: GetDefaultAbility(slot), OptionalAbilities, Spellbook (empty = unavailable), EquippedAbility (inventory OnActiveAbilityChanged).
+  - Slot state derives from VM (Hidden/Disabled/Selected/Enabled); slots emit UAbilityViewModel* (native delegates).
+  - Input: panel/spellbook -> FOnAbilityRequested -> HUD -> ViewModels->ResolveAbility -> TurnSubsystem->AbilityClicked (permanent).
+  - AbilityPanel::Init(Context) binds Battle.CurrentUnit (shown only when ally); optional slots created in Init.
+  - Spellbook popup takes the unit VM (opened via FOnSpellbookRequested). Details popup keeps Snapshot::SetupFromAbility until B7.
+  - Removed BP-facing: AbilityPanel OnAbilitySelected/Clear/SelectAbility, slot OnAbilitySelected/BoundAbility,
+    HUD OnSpellbookAbilitySelected/ShowSpellbookPopup/GetSpellbookPopup, popup OnAbilitySelected/SetupFromUnit UFUNCTION.
+- NEXT: B6 (effects badges, action history VM, combat log VM).
 - Debug tip: if VM->widget data is in doubt, add temporary UE_LOG and read via Rider ue_get_logs (pattern filter);
   if a color is wrong while C++ sets it right, check the WBP brush tint (multiplies ColorAndOpacity).
 

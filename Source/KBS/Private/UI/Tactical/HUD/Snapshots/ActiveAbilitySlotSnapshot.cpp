@@ -1,6 +1,7 @@
 #include "UI/Tactical/HUD/Snapshots/ActiveAbilitySlotSnapshot.h"
 #include "GameMechanics/Units/Abilities/UnitAbility.h"
 #include "GameMechanics/Units/Abilities/AbilityDisplayData.h"
+#include "UI/Tactical/ViewModels/AbilityViewModel.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 
@@ -12,22 +13,33 @@ void UActiveAbilitySlotSnapshot::SetupFromAbility(UUnitAbility* Ability)
 		return;
 	}
 
-	FAbilityDisplayData DisplayData = Ability->GetAbilityDisplayData();
+	const FAbilityDisplayData DisplayData = Ability->GetAbilityDisplayData();
+	Show(DisplayData.Icon, Ability->HasExplicitUses(), DisplayData.RemainingUses, DisplayData.MaxUses,
+	     DisplayData.AbilityName, DisplayData.Description, DisplayData.TargetingInfo);
+}
 
-	// Set icon
-	if (AbilityIcon && DisplayData.Icon)
+void UActiveAbilitySlotSnapshot::SetupFromViewModel(const UAbilityViewModel* Ability)
+{
+	checkf(Ability, TEXT("UActiveAbilitySlotSnapshot::SetupFromViewModel - Ability is null"));
+	const FAbilityUsesView& Uses = Ability->GetUses();
+	Show(Ability->GetIcon(), Uses.bShown, Uses.Remaining, Uses.Maximum,
+	     Ability->GetName(), Ability->GetDescription(), Ability->GetTargetingInfo());
+}
+
+void UActiveAbilitySlotSnapshot::Show(UTexture2D* Icon, const bool bShowUses, const int32 Remaining, const int32 Maximum,
+                                      const FString& Name, const FString& Description, const FString& Targeting)
+{
+	if (AbilityIcon && Icon)
 	{
-		AbilityIcon->SetBrushFromTexture(DisplayData.Icon);
+		AbilityIcon->SetBrushFromTexture(Icon);
 		AbilityIcon->SetVisibility(ESlateVisibility::Visible);
 	}
 
-	// Set uses if ability has explicit uses
 	if (ChargesText)
 	{
-		if (Ability->HasExplicitUses())
+		if (bShowUses)
 		{
-			FString ChargesStr = FString::Printf(TEXT("%d/%d"), DisplayData.RemainingUses, DisplayData.MaxUses);
-			ChargesText->SetText(FText::FromString(ChargesStr));
+			ChargesText->SetText(FText::FromString(FString::Printf(TEXT("%d/%d"), Remaining, Maximum)));
 			ChargesText->SetVisibility(ESlateVisibility::Visible);
 		}
 		else
@@ -36,14 +48,8 @@ void UActiveAbilitySlotSnapshot::SetupFromAbility(UUnitAbility* Ability)
 		}
 	}
 
-	// Set tooltip
-	FText TooltipText = FText::Format(
-		FText::FromString(TEXT("{0}\n{1}\n{2}")),
-		FText::FromString(DisplayData.AbilityName),
-		FText::FromString(DisplayData.Description),
-		FText::FromString(DisplayData.TargetingInfo)
-	);
-	SetToolTipText(TooltipText);
+	SetToolTipText(FText::Format(FText::FromString(TEXT("{0}\n{1}\n{2}")),
+		FText::FromString(Name), FText::FromString(Description), FText::FromString(Targeting)));
 
 	SetVisibility(ESlateVisibility::Visible);
 }

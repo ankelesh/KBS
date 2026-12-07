@@ -12,7 +12,7 @@ class UAbilityPanel;
 class UCombatLogPanel;
 class UWidget;
 class AUnit;
-class UUnitAbility;
+class UAbilityViewModel;
 class UTacTurnSubsystem;
 class UBattleResultPopup;
 class UBattleTeam;
@@ -20,18 +20,12 @@ class UHudVisualDefinition;
 class UTacHudViewModelSubsystem;
 class UUnitViewModel;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSpellbookAbilitySelected, UUnitAbility*, Ability);
-
 UCLASS(Blueprintable)
 class KBS_API UTacticalHUD : public UKbsHUD
 {
 	GENERATED_BODY()
 
 public:
-	// Event fired when an ability is selected from the spellbook (for linking to AbilityPanel)
-	UPROPERTY(BlueprintAssignable, Category = "Events")
-	FOnSpellbookAbilitySelected OnSpellbookAbilitySelected;
-
 	// Show unit details popup modally
 	UFUNCTION(BlueprintCallable, Category = "Tactical HUD")
 	void ShowUnitDetailsPopup(AUnit* Unit);
@@ -40,17 +34,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Tactical HUD")
 	void HideUnitDetailsPopup();
 
-	// Show spellbook popup modally
-	UFUNCTION(BlueprintCallable, Category = "Tactical HUD")
-	void ShowSpellbookPopup(AUnit* Unit);
-
 	// Hide spellbook popup
 	UFUNCTION(BlueprintCallable, Category = "Tactical HUD")
 	void HideSpellbookPopup();
-
-	// Get spellbook popup instance (for direct event binding)
-	UFUNCTION(BlueprintPure, Category = "Tactical HUD")
-	UUnitSpellbookPopup* GetSpellbookPopup() const { return SpellbookPopup; }
 
 	// Common look of the HUD bricks
 	UHudVisualDefinition* GetHudVisual() const
@@ -113,12 +99,8 @@ private:
 	UFUNCTION()
 	void OnSpellbookPopupCloseRequested();
 
-	UFUNCTION()
-	void HandleSpellbookAbilitySelected(UUnitAbility* Ability);
-
-	UFUNCTION()
-	void HandleAbilityPanelAbilitySelected(UUnitAbility* Ability);
-
+	void HandleAbilityRequested(UAbilityViewModel* Ability);
+	void ShowSpellbookPopup(UUnitViewModel* Unit);
 	void HandleUnitDetailsRequested(UUnitViewModel* Unit);
 
 	UPROPERTY()

@@ -3,51 +3,34 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "UI/Tactical/HUD/Slots/IconTypes.h"
+#include "UI/Common/ViewModels/ViewModelBindings.h"
 #include "ActiveAbilitySlot.generated.h"
 
-struct FAbilityDisplayData;
-class UUnitAbility;
+class UAbilityViewModel;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FActiveAbilitySlotOnAbilitySelected, UUnitAbility*, Ability);
-// Ability is the bound ability on hover start, nullptr when the pointer leaves
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FActiveAbilitySlotOnHoverChanged, UUnitAbility*, Ability);
+DECLARE_MULTICAST_DELEGATE_OneParam(FActiveAbilitySlotOnClicked, UAbilityViewModel*);
+// Ability is the shown ability on hover start, nullptr when the pointer leaves
+DECLARE_MULTICAST_DELEGATE_OneParam(FActiveAbilitySlotOnHoverChanged, UAbilityViewModel*);
 
-// State-displaying representation of UnitAbilityInstance, clickable brick for larger panels
-// States: Enabled (available, clickable), Disabled (visible, greyed out), Hidden (collapsed)
+// Clickable brick of one active ability, state follows its ViewModel:
+// Hidden (no ability), Disabled (unavailable), Selected (equipped), Enabled
 UCLASS(Blueprintable)
 class KBS_API UActiveAbilitySlot : public UUserWidget
 {
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(BlueprintAssignable, Category = "Events")
-	FActiveAbilitySlotOnAbilitySelected OnAbilitySelected;
-
-	UPROPERTY(BlueprintAssignable, Category = "Events")
+	FActiveAbilitySlotOnClicked OnClicked;
 	FActiveAbilitySlotOnHoverChanged OnHoverChanged;
 
-	// Replace current ability (unbinds old, binds new, checks CanExecute for initial state)
-	void SetAbility(UUnitAbility* NewAbility);
+	// Null hides the slot
+	void SetAbility(UAbilityViewModel* NewAbility);
 
-	// Bind to ability without replacing display state
-	void BindToAbility(UUnitAbility* Ability);
-
-	// Reset widget to clean state for pooling/reuse (unbinds, hides, clears data)
-	void Clean();
-
-	// State transitions
-	void Select();   // Enabled → Selected
-	void Deselect(); // Selected → Enabled
-	void Enable();   // Disabled → Enabled
-	void Disable();  // Enabled/Selected → Disabled
-	void Hide();     // Any → Hidden
 	void Expand() {bExpandedView = true;}
 	void Collapse() {bExpandedView = false;}
 
 	// Side of the square icon area; the name (expanded view) is laid out below it
 	void SetIconSize(float Size);
-
-	bool HasAbility(UUnitAbility* Ability) const;
 
 	// Display-only key hint; an empty label hides it, as does HotkeyText being absent from the layout
 	void SetHotkeyLabel(const FText& Label);
@@ -94,12 +77,10 @@ protected:
 	UPROPERTY(BlueprintReadOnly)
 	EAbilitySlotState CurrentState = EAbilitySlotState::Hidden;
 
-	UPROPERTY(BlueprintReadOnly)
-	TObjectPtr<UUnitAbility> BoundAbility = nullptr;
 
 private:
 	UFUNCTION()
-	void OnSlotButtonClicked(); // Broadcasts OnAbilitySelected
+	void OnSlotButtonClicked(); // Broadcasts OnClicked
 
 	UFUNCTION()
 	void OnSlotButtonHovered();
@@ -107,20 +88,21 @@ private:
 	UFUNCTION()
 	void OnSlotButtonUnhovered();
 
-	UFUNCTION()
-	void OnAbilityAvailabilityChanged(const UUnitAbility* Ability, bool bAvailable);
-
-	UFUNCTION()
-	void OnAbilityUsed(int32 UsesLeft, bool bAvailable);
-
-	void UpdateChargesDisplay(); // Shows uses if Ability->HasExplicitUses() is true
-	void UpdateNameDisplay();   // Shows ability name if bExpandedView && AbilityNameText
+	void HandleStateChanged();
+	void HandleUsesChanged();
+	void UpdateNameDisplay(); // Shows ability name if bExpandedView && AbilityNameText
+	void ApplyState(EAbilitySlotState NewState);
 
 	// Visual state application - C++ handles essential state, calls BP hooks for styling
 	void ApplySelectedVisuals();
 	void ApplyEnabledVisuals();
 	void ApplyDisabledVisuals();
 	void ApplyHiddenVisuals();
+
+	UPROPERTY()
+	TObjectPtr<UAbilityViewModel> Ability = nullptr;
+
+	FViewModelBindings Bindings;
 
 public:
 	// Blueprint hooks for custom visual styling (empty by default, override to add styling)

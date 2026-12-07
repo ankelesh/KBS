@@ -2,22 +2,22 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/Tactical/HUD/HudRequests.h"
 #include "UnitSpellbookPopup.generated.h"
 
 DECLARE_LOG_CATEGORY_EXTERN(LogKBSUI, Log, All);
 
-class AUnit;
+class UAbilityViewModel;
 class UActiveAbilitySlot;
 class UAbilityTipPanel;
-class UUnitAbility;
+class UUnitViewModel;
 class UButton;
 class UTextBlock;
 class UUniformGridPanel;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAbilitySelected, UUnitAbility*, Ability);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FSpellbookPopupOnCloseRequired);
 
-// Modal popup displaying spellbook abilities from AbilityInventoryComponent
+// Modal popup displaying the spellbook of a unit ViewModel
 // Abilities are laid out row by row in a fixed-column grid, slots show icon and name;
 // hovering a slot previews its description in the tip panel.
 // Closes on ability selection, quit button click or right click
@@ -31,13 +31,11 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Events")
 	FSpellbookPopupOnCloseRequired OnCloseRequired;
 
-	// Event fired when an ability is selected from the spellbook
-	UPROPERTY(BlueprintAssignable, Category = "Events")
-	FOnAbilitySelected OnAbilitySelected;
+	// An ability was chosen; the popup asks to close right after
+	FOnAbilityRequested OnAbilityRequested;
 
-	// Setup popup with unit's spellbook (re-reads inventory, regenerates slots)
-	UFUNCTION(BlueprintCallable, Category = "Spellbook Popup")
-	void SetupFromUnit(AUnit* Unit);
+	// Regenerates the slots from the unit's current spellbook
+	void SetupFromUnit(const UUnitViewModel* Unit);
 
 	// Clear popup and reset to empty state (hides slots, doesn't destroy them)
 	UFUNCTION(BlueprintCallable, Category = "Spellbook Popup")
@@ -88,7 +86,7 @@ protected:
 
 private:
 	void InitializePools();
-	void PopulateAbilities(AUnit* Unit);
+	void PopulateAbilities(const UUnitViewModel* Unit);
 	void ResetAbilitySlots();
 
 	UActiveAbilitySlot* GetOrCreateAbilitySlot();
@@ -97,12 +95,10 @@ private:
 	UFUNCTION()
 	void OnCloseButtonClicked();
 
-	UFUNCTION()
-	void OnAbilitySlotClicked(UUnitAbility* Ability);
+	void OnAbilitySlotClicked(UAbilityViewModel* Ability);
 
 	// Ability is nullptr when the pointer leaves the slot
-	UFUNCTION()
-	void OnAbilitySlotHovered(UUnitAbility* Ability);
+	void OnAbilitySlotHovered(UAbilityViewModel* Ability);
 
 	// Widget pool (never shrinks, only grows as needed)
 	UPROPERTY()

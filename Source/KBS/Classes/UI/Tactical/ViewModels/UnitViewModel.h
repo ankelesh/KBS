@@ -14,7 +14,10 @@
 #include "UnitViewModel.generated.h"
 
 class AUnit;
+class UAbilityViewModel;
 class UTacTurnSubsystem;
+class UUnitAbility;
+enum class EDefaultAbilitySlot : uint8;
 enum class EUnitStatus : uint8;
 struct FUnitCoreStats;
 
@@ -77,6 +80,12 @@ public:
 	const TArray<FArmourShieldSetup>& GetArmour() const { return Armour; }
 	const TArray<FWeaponBadgeSetup>& GetWeapons() const { return Weapons; }
 	const FStatlineSetup& GetStatline() const { return Statline; }
+	UAbilityViewModel* GetDefaultAbility(EDefaultAbilitySlot Slot) const;
+	// Optional abilities usable now, in inventory order
+	const TArray<TObjectPtr<UAbilityViewModel>>& GetOptionalAbilities() const { return OptionalAbilities; }
+	// Empty while the spellbook is unavailable
+	const TArray<TObjectPtr<UAbilityViewModel>>& GetSpellbook() const { return Spellbook; }
+	UAbilityViewModel* GetEquippedAbility() const { return EquippedAbility; }
 
 private:
 	UFUNCTION()
@@ -89,11 +98,16 @@ private:
 	void HandleStatsModified(AUnit* InUnit, FUnitCoreStats& Stats);
 	UFUNCTION()
 	void HandleEffectsChanged();
+	UFUNCTION()
+	void HandleActiveAbilityChanged(UUnitAbility* Ability);
 
 	void RefreshFromUnit();
 	void RefreshPassives();
 	void RefreshWeapons();
 	void RefreshActState();
+	void RefreshAbilities();
+	// Created on first use; abilities granted later get theirs then
+	UAbilityViewModel* GetAbilityViewModel(UUnitAbility* Ability);
 
 	// For UTacHudViewModelSubsystem::ResolveUnit only
 	friend class UTacHudViewModelSubsystem;
@@ -147,4 +161,20 @@ private:
 
 	UPROPERTY(FieldNotify, Getter)
 	FStatlineSetup Statline;
+
+	UPROPERTY()
+	TMap<TObjectPtr<UUnitAbility>, TObjectPtr<UAbilityViewModel>> AbilityViewModels;
+
+	// Indexed by EDefaultAbilitySlot
+	UPROPERTY()
+	TArray<TObjectPtr<UAbilityViewModel>> DefaultAbilities;
+
+	UPROPERTY(FieldNotify, Getter)
+	TArray<TObjectPtr<UAbilityViewModel>> OptionalAbilities;
+
+	UPROPERTY(FieldNotify, Getter)
+	TArray<TObjectPtr<UAbilityViewModel>> Spellbook;
+
+	UPROPERTY(FieldNotify)
+	TObjectPtr<UAbilityViewModel> EquippedAbility = nullptr;
 };

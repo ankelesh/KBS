@@ -1,7 +1,6 @@
 #include "UI/Tactical/HUD/Popups/UnitSpellbookPopup.h"
-#include "GameMechanics/Units/Unit.h"
-#include "GameMechanics/Units/Abilities/AbilityInventoryComponent.h"
-#include "GameMechanics/Units/Abilities/UnitAbility.h"
+#include "UI/Tactical/ViewModels/AbilityViewModel.h"
+#include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "UI/Tactical/HUD/Slots/ActiveAbilitySlot.h"
 #include "UI/Tactical/HUD/Panels/AbilityTipPanel.h"
 #include "Components/Button.h"
@@ -84,7 +83,7 @@ UActiveAbilitySlot* UUnitSpellbookPopup::GetOrCreateAbilitySlot()
 	return AbilitySlotPool[AbilitySlotsInUse++];
 }
 
-void UUnitSpellbookPopup::SetupFromUnit(AUnit* Unit)
+void UUnitSpellbookPopup::SetupFromUnit(const UUnitViewModel* Unit)
 {
 	checkf(Unit, TEXT("UnitSpellbookPopup::SetupFromUnit - Unit is null"));
 
@@ -121,35 +120,25 @@ void UUnitSpellbookPopup::ResetAbilitySlots()
 	for (int32 i = 0; i < AbilitySlotsInUse; ++i)
 	{
 		UActiveAbilitySlot* PooledSlot = AbilitySlotPool[i];
-		PooledSlot->OnAbilitySelected.RemoveDynamic(this, &UUnitSpellbookPopup::OnAbilitySlotClicked);
-		PooledSlot->OnHoverChanged.RemoveDynamic(this, &UUnitSpellbookPopup::OnAbilitySlotHovered);
-		PooledSlot->Clean();
+		PooledSlot->OnClicked.RemoveAll(this);
+		PooledSlot->OnHoverChanged.RemoveAll(this);
+		PooledSlot->SetAbility(nullptr);
 		PooledSlot->RemoveFromParent();
 	}
 	AbilitySlotsInUse = 0;
 }
 
-void UUnitSpellbookPopup::PopulateAbilities(AUnit* Unit)
+void UUnitSpellbookPopup::PopulateAbilities(const UUnitViewModel* Unit)
 {
-	checkf(Unit, TEXT("UnitSpellbookPopup::PopulateAbilities - Unit is null"));
-
-	UAbilityInventoryComponent* AbilityInventory = Unit->GetAbilityInventory();
-	checkf(AbilityInventory, TEXT("UnitSpellbookPopup::PopulateAbilities - Unit has no AbilityInventory"));
-
-	// Get spellbook abilities
-	TArray<UUnitAbility*> SpellbookAbilities = AbilityInventory->GetSpellbookAbilities();
-
-	for (UUnitAbility* Ability : SpellbookAbilities)
+	for (UAbilityViewModel* Ability : Unit->GetSpellbook())
 	{
-		if (!Ability) continue;
-
 		const int32 Index = AbilitySlotsInUse;
 		UActiveAbilitySlot* AbilitySlot = GetOrCreateAbilitySlot();
 		AbilityGrid->AddChildToUniformGrid(AbilitySlot, Index / Columns, Index % Columns);
 		AbilitySlot->SetAbility(Ability);
 		AbilitySlot->SetVisibility(ESlateVisibility::Visible);
-		AbilitySlot->OnAbilitySelected.AddDynamic(this, &UUnitSpellbookPopup::OnAbilitySlotClicked);
-		AbilitySlot->OnHoverChanged.AddDynamic(this, &UUnitSpellbookPopup::OnAbilitySlotHovered);
+		AbilitySlot->OnClicked.AddUObject(this, &UUnitSpellbookPopup::OnAbilitySlotClicked);
+		AbilitySlot->OnHoverChanged.AddUObject(this, &UUnitSpellbookPopup::OnAbilitySlotHovered);
 	}
 }
 
@@ -163,7 +152,7 @@ void UUnitSpellbookPopup::OnCloseButtonClicked()
 	bIsProcessingClick = false;
 }
 
-void UUnitSpellbookPopup::OnAbilitySlotClicked(UUnitAbility* Ability)
+void UUnitSpellbookPopup::OnAbilitySlotClicked(UAbilityViewModel* Ability)
 {
 	// Multiclick protection
 	if (bIsProcessingClick) return;
@@ -171,7 +160,7 @@ void UUnitSpellbookPopup::OnAbilitySlotClicked(UUnitAbility* Ability)
 	bIsProcessingClick = true;
 
 	// Emit ability selection
-	OnAbilitySelected.Broadcast(Ability);
+	OnAbilityRequested.Broadcast(Ability);
 
 	// Close popup (quits on ability click)
 	OnCloseRequired.Broadcast();
@@ -179,7 +168,7 @@ void UUnitSpellbookPopup::OnAbilitySlotClicked(UUnitAbility* Ability)
 	bIsProcessingClick = false;
 }
 
-void UUnitSpellbookPopup::OnAbilitySlotHovered(UUnitAbility* Ability)
+void UUnitSpellbookPopup::OnAbilitySlotHovered(UAbilityViewModel* Ability)
 {
 	if (Ability)
 	{

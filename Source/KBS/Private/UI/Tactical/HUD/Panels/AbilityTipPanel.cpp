@@ -1,6 +1,5 @@
 #include "UI/Tactical/HUD/Panels/AbilityTipPanel.h"
-#include "GameMechanics/Units/Abilities/AbilityDisplayData.h"
-#include "GameMechanics/Units/Abilities/UnitAbility.h"
+#include "UI/Tactical/ViewModels/AbilityViewModel.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 
@@ -19,15 +18,14 @@ void UAbilityTipPanel::NativeDestruct()
 	Super::NativeDestruct();
 }
 
-void UAbilityTipPanel::ShowAbility(const UUnitAbility* Ability)
+void UAbilityTipPanel::ShowAbility(const UAbilityViewModel* Ability)
 {
 	checkf(Ability, TEXT("UAbilityTipPanel::ShowAbility - Ability is null"));
 
-	const FAbilityDisplayData Data = Ability->GetAbilityDisplayData();
-	AbilityNameText->SetText(FText::FromString(Data.AbilityName));
-	DescriptionText->SetText(FText::FromString(Data.Description));
-	TargetingText->SetText(FText::FromString(Data.TargetingInfo));
-	TargetingText->SetVisibility(Data.TargetingInfo.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	AbilityNameText->SetText(FText::FromString(Ability->GetName()));
+	DescriptionText->SetText(FText::FromString(Ability->GetDescription()));
+	TargetingText->SetText(FText::FromString(Ability->GetTargetingInfo()));
+	TargetingText->SetVisibility(Ability->GetTargetingInfo().IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 }
 

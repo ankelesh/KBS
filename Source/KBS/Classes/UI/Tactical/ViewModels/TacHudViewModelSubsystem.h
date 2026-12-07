@@ -6,6 +6,8 @@
 #include "TacHudViewModelSubsystem.generated.h"
 
 class AUnit;
+class UAbilityViewModel;
+class UUnitAbility;
 class UBattleTeam;
 class UBattleViewModel;
 class UTurnQueueViewModel;
@@ -42,6 +44,8 @@ public:
 
 	// Temporary, for the HUD only: the details popup still takes a unit (removed in B7)
 	AUnit* ResolveUnit(const UUnitViewModel* ViewModel) const;
+	// Turns an ability chosen in the HUD into the ability the turn subsystem acts on
+	UUnitAbility* ResolveAbility(const UAbilityViewModel* ViewModel) const;
 
 private:
 	UFUNCTION()
