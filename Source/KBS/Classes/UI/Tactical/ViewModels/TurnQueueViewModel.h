@@ -18,7 +18,27 @@ struct FTurnQueueEntry
 	UPROPERTY()
 	int32 Initiative = 0;
 
+	// Delayed by waiting; views show the wait mark instead of the initiative
+	UPROPERTY()
+	bool bWaiting = false;
+
 	bool operator==(const FTurnQueueEntry&) const = default;
+};
+
+// Whole turn order in one field, so views never see a new current unit with the old upcoming list
+USTRUCT()
+struct FTurnQueueView
+{
+	GENERATED_BODY()
+
+	// Unit is null while no turn is active
+	UPROPERTY()
+	FTurnQueueEntry Current;
+
+	UPROPERTY()
+	TArray<FTurnQueueEntry> Upcoming;
+
+	bool operator==(const FTurnQueueView&) const = default;
 };
 
 UCLASS()
@@ -27,20 +47,10 @@ class KBS_API UTurnQueueViewModel : public UMVVMViewModelBase
 	GENERATED_BODY()
 
 public:
-	// Unit is null while no turn is active
-	const FTurnQueueEntry& GetCurrent() const { return Current; }
-	const TArray<FTurnQueueEntry>& GetUpcoming() const { return Upcoming; }
-
-	void SetQueue(const FTurnQueueEntry& InCurrent, const TArray<FTurnQueueEntry>& InUpcoming)
-	{
-		UE_MVVM_SET_PROPERTY_VALUE(Current, InCurrent);
-		UE_MVVM_SET_PROPERTY_VALUE(Upcoming, InUpcoming);
-	}
+	const FTurnQueueView& GetQueue() const { return Queue; }
+	void SetQueue(const FTurnQueueView& InQueue) { UE_MVVM_SET_PROPERTY_VALUE(Queue, InQueue); }
 
 private:
-	UPROPERTY(FieldNotify, Getter)
-	FTurnQueueEntry Current;
-
-	UPROPERTY(FieldNotify, Getter)
-	TArray<FTurnQueueEntry> Upcoming;
+	UPROPERTY(FieldNotify, Getter, Setter)
+	FTurnQueueView Queue;
 };

@@ -66,8 +66,7 @@ private:
 	void SetCollapsed(bool bCollapsed);
 	UUnitTurnQueueSlot* CreateSlot(UPanelWidget* Container);
 
-	void HandleCurrentChanged();
-	void HandleUpcomingChanged();
+	void HandleQueueChanged();
 	void HandleDetailsRequested(UUnitViewModel* Unit);
 
 	UPROPERTY()

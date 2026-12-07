@@ -40,6 +40,7 @@ void UTacHudViewModelSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	TurnSubsystem->OnTurnStart.AddDynamic(this, &UTacHudViewModelSubsystem::HandleTurnStart);
 	TurnSubsystem->OnTurnEnd.AddDynamic(this, &UTacHudViewModelSubsystem::HandleTurnEnd);
 	TurnSubsystem->OnBattleEnd.AddDynamic(this, &UTacHudViewModelSubsystem::HandleBattleEnd);
+	TurnSubsystem->OnTurnOrderChanged.AddUObject(this, &UTacHudViewModelSubsystem::RefreshTurnQueue);
 }
 
 void UTacHudViewModelSubsystem::Deinitialize()
@@ -49,6 +50,7 @@ void UTacHudViewModelSubsystem::Deinitialize()
 	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleTurnStart);
 	TurnSubsystem->OnTurnEnd.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleTurnEnd);
 	TurnSubsystem->OnBattleEnd.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleBattleEnd);
+	TurnSubsystem->OnTurnOrderChanged.RemoveAll(this);
 	LogSubsystem->OnEventClosed.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleLogEventClosed);
 	Super::Deinitialize();
 }
@@ -154,22 +156,25 @@ void UTacHudViewModelSubsystem::RefreshTurnStates()
 	}
 }
 
+FTurnQueueEntry UTacHudViewModelSubsystem::MakeQueueEntry(AUnit* Unit) const
+{
+	FTurnQueueEntry Entry;
+	Entry.Unit = GetUnit(Unit);
+	Entry.Initiative = TurnSubsystem->GetUnitInitiative(Unit);
+	Entry.bWaiting = TurnSubsystem->HasWaited(Unit);
+	return Entry;
+}
+
 void UTacHudViewModelSubsystem::RefreshTurnQueue()
 {
-	FTurnQueueEntry Current;
+	FTurnQueueView Queue;
 	if (AUnit* CurrentUnit = TurnSubsystem->GetCurrentUnit())
 	{
-		Current.Unit = GetUnit(CurrentUnit);
-		Current.Initiative = TurnSubsystem->GetUnitInitiative(CurrentUnit);
+		Queue.Current = MakeQueueEntry(CurrentUnit);
 	}
-
-	TArray<FTurnQueueEntry> Upcoming;
 	for (AUnit* Unit : TurnSubsystem->GetRemainingUnits())
 	{
-		FTurnQueueEntry& Entry = Upcoming.AddDefaulted_GetRef();
-		Entry.Unit = GetUnit(Unit);
-		Entry.Initiative = TurnSubsystem->GetUnitInitiative(Unit);
+		Queue.Upcoming.Add(MakeQueueEntry(Unit));
 	}
-
-	TurnQueue->SetQueue(Current, Upcoming);
+	TurnQueue->SetQueue(Queue);
 }

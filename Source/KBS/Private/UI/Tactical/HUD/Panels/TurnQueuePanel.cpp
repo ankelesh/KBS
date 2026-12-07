@@ -41,10 +41,8 @@ void UTurnQueuePanel::Init(const FTacticalHudContext& Context)
 		QueueSlots.Add(CreateSlot(QueueContainer));
 	}
 
-	using FFields = UTurnQueueViewModel::FFieldNotificationClassDescriptor;
 	Bindings.Reset();
-	Bindings.Bind(TurnQueue, FFields::Current, this, &ThisClass::HandleCurrentChanged);
-	Bindings.Bind(TurnQueue, FFields::Upcoming, this, &ThisClass::HandleUpcomingChanged);
+	Bindings.Bind(TurnQueue, UTurnQueueViewModel::FFieldNotificationClassDescriptor::Queue, this, &ThisClass::HandleQueueChanged);
 }
 
 UUnitTurnQueueSlot* UTurnQueuePanel::CreateSlot(UPanelWidget* Container)
@@ -74,14 +72,12 @@ void UTurnQueuePanel::SetCollapsed(const bool bInCollapsed)
 	TurnCounter->SetCollapsed(bCollapsed);
 }
 
-void UTurnQueuePanel::HandleCurrentChanged()
+void UTurnQueuePanel::HandleQueueChanged()
 {
-	CurrentUnitSlot->SetEntry(TurnQueue->GetCurrent(), true);
-}
+	const FTurnQueueView& Queue = TurnQueue->GetQueue();
+	CurrentUnitSlot->SetEntry(Queue.Current, true);
 
-void UTurnQueuePanel::HandleUpcomingChanged()
-{
-	const TArray<FTurnQueueEntry>& Upcoming = TurnQueue->GetUpcoming();
+	const TArray<FTurnQueueEntry>& Upcoming = Queue.Upcoming;
 	for (int32 i = 0; i < MAX_QUEUE_SLOTS; ++i)
 	{
 		if (Upcoming.IsValidIndex(i))

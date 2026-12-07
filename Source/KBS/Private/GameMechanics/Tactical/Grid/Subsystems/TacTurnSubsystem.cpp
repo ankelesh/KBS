@@ -262,6 +262,7 @@ void UTacTurnSubsystem::Wait()
 	{
 		UE_LOG(LogKBSTurn, Log, TEXT("Wait() called"));
 		TurnOrder->Wait();
+		OnTurnOrderChanged.Broadcast();
 	}
 }
 
@@ -293,6 +294,7 @@ EUnitTurnState UTacTurnSubsystem::GetTurnState(const AUnit* Unit) const
 void UTacTurnSubsystem::HandleUnitDied(AUnit* Unit)
 {
 	TurnOrder->RemoveUnit(Unit);
+	OnTurnOrderChanged.Broadcast();
 }
 
 void UTacTurnSubsystem::RegisterSummonedUnit(AUnit* Unit)
@@ -300,6 +302,7 @@ void UTacTurnSubsystem::RegisterSummonedUnit(AUnit* Unit)
 	checkf(Unit, TEXT("RegisterSummonedUnit: null unit"));
 	Unit->OnUnitDied.AddDynamic(this, &UTacTurnSubsystem::HandleUnitDied);
 	TurnOrder->InsertUnit(Unit);
+	OnTurnOrderChanged.Broadcast();
 }
 
 void UTacTurnSubsystem::ReloadTurnOrder()
@@ -316,6 +319,7 @@ void UTacTurnSubsystem::ReloadTurnOrder()
 		Unit->OnUnitDied.RemoveDynamic(this, &UTacTurnSubsystem::HandleUnitDied);
 		Unit->OnUnitDied.AddDynamic(this, &UTacTurnSubsystem::HandleUnitDied);
 	}
+	OnTurnOrderChanged.Broadcast();
 }
 
 void UTacTurnSubsystem::RecordPhase(ETurnState State)

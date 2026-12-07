@@ -13,6 +13,7 @@ class UBattleViewModel;
 class UCombatLogViewModel;
 class UTacLogSubsystem;
 class UTurnQueueViewModel;
+struct FTurnQueueEntry;
 class UUnitViewModel;
 class UTacSubsystemControl;
 class UTacTurnSubsystem;
@@ -67,6 +68,7 @@ private:
 	UUnitViewModel* AddUnit(AUnit* Unit);
 	void RefreshTurnStates();
 	void RefreshTurnQueue();
+	FTurnQueueEntry MakeQueueEntry(AUnit* Unit) const;
 
 	UPROPERTY()
 	TObjectPtr<UTacSubsystemControl> Control;

@@ -50,6 +50,8 @@ public:
 	// Fires once when battle initialization finishes, before round 1 starts.
 	FOnBattleStart OnBattleStart;
 	FOnBattleEnd OnBattleEnd;
+	// Queue changed outside a turn start: wait, death, summon, round repopulation
+	FSimpleMulticastDelegate OnTurnOrderChanged;
 
 	// Battle control
 	void StartBattle();

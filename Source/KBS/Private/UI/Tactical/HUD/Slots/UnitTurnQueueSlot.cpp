@@ -38,11 +38,10 @@ void UUnitTurnQueueSlot::SetEntry(const FTurnQueueEntry& Entry, const bool bIsCu
 	Bindings.Reset();
 	Unit = Entry.Unit;
 
-	// A negative initiative marks a waiting unit: the wait icon takes the place of the number
-	const bool bWaiting = Entry.Initiative < 0;
+	// The wait icon takes the place of the initiative
 	InitiativeLabel->SetText(FText::AsNumber(Entry.Initiative));
-	InitiativeLabel->SetVisibility(bWaiting ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
-	WaitingIcon->SetVisibility(bWaiting ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	InitiativeLabel->SetVisibility(Entry.bWaiting ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	WaitingIcon->SetVisibility(Entry.bWaiting ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 
 	const FTurnQueueStyle& Queue = HudVisual->TurnQueue;
 	Frame->SetColorAndOpacity(bIsCurrentUnit ? Queue.CurrentUnitFrameColor : (Unit->IsAlly() ? Queue.AllyFrameColor : Queue.EnemyFrameColor));
