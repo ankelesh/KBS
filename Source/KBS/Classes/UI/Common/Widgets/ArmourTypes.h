@@ -46,4 +46,8 @@ struct KBS_API FArmourStyle
 	// Must contain every source in SlotOrder; also used for weapon badges
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	TMap<EDamageSource, FLinearColor> SourceColors;
+
+	// Ascending armour percents; reaching each one fills one more quarter above the first (any positive armour fills one)
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TArray<int32> QuarterThresholds = { 30, 60, 90 };
 };

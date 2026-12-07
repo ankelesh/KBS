@@ -34,4 +34,7 @@ struct KBS_API FStatlineStyle
 	// Must contain every status the panel can display (Defending, Fleeing, Pinned, Silenced, Disoriented)
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	TMap<EUnitStatus, TObjectPtr<UTexture2D>> StatusIcons;
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FVector2D StatusIconSize = FVector2D(20.0, 20.0);
 };

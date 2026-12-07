@@ -62,7 +62,7 @@ struct KBS_API FMedallionSetup
 	FEffectBadgeSetup Debuff;
 };
 
-// Medallion look. Meant to be embedded into the HUD visual definition; the medallion also keeps a default copy.
+// Medallion look. Lives in the HUD visual definition.
 USTRUCT(BlueprintType)
 struct KBS_API FMedallionStyle
 {
