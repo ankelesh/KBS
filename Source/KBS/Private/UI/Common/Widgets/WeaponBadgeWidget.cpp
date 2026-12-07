@@ -7,7 +7,7 @@ namespace
 {
 	const FName CountParam(TEXT("Count"));
 
-	const FName& ColorParam(const int32 Index)
+	const FName& GradientColorParam(const int32 Index)
 	{
 		static const TArray<FName> Names = []
 		{
@@ -44,7 +44,7 @@ void UWeaponBadgeWidget::ApplySetup(const FWeaponBadgeSetup& Setup)
 	{
 		const FLinearColor* Color = SourceColors.Find(Setup.Sources[Index]);
 		checkf(Color, TEXT("UWeaponBadgeWidget: no colour for damage source %d"), static_cast<int32>(Setup.Sources[Index]));
-		GradientMaterial->SetVectorParameterValue(ColorParam(Index), *Color);
+		GradientMaterial->SetVectorParameterValue(GradientColorParam(Index), *Color);
 	}
 
 	LabelText->SetText(FText::Format(NSLOCTEXT("Weapon", "Badge", "[{0}] {1}"), FText::AsNumber(Setup.Damage), *Label));

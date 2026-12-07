@@ -2,9 +2,10 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/Common/ViewModels/ViewModelBindings.h"
 #include "TurnCounterLabel.generated.h"
 
-class UTacTurnSubsystem;
+class UBattleViewModel;
 class UHudVisualDefinition;
 class UButton;
 class UTextBlock;
@@ -27,8 +28,7 @@ public:
 	// Switches the glyph under the turn number
 	void SetCollapsed(bool bCollapsed);
 
-	// Refresh display with current turn number
-	void Refresh();
+	void SetViewModel(UBattleViewModel* InBattle);
 
 protected:
 	virtual void NativeConstruct() override;
@@ -55,12 +55,13 @@ protected:
 	UPROPERTY()
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
-	UPROPERTY(BlueprintReadOnly)
-	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;
+	UPROPERTY()
+	TObjectPtr<UBattleViewModel> Battle = nullptr;
 
 private:
-	UFUNCTION()
-	void OnRoundStarted(int32 Turn);
+	void HandleRoundChanged();
+
+	FViewModelBindings Bindings;
 
 	UFUNCTION()
 	void HandleToggleClicked();

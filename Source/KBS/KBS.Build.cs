@@ -9,7 +9,8 @@ public class KBS : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "UMG",
-			"Slate", "SlateCore", "EnhancedInput", "Niagara", "ProceduralMeshComponent", "GameplayTags", "StructUtils"});
+			"Slate", "SlateCore", "EnhancedInput", "Niagara", "ProceduralMeshComponent", "GameplayTags", "StructUtils",
+			"ModelViewViewModel", "FieldNotification"});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 

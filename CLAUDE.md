@@ -45,6 +45,15 @@ Never edit .uasset/.umap as files (use the editor asset tooling below)
 - Self-documenting code; comments only for non-obvious intent.
 - Header changes to UCLASS/USTRUCT layout need an editor restart (no Live Coding) — flag it.
 
+## UI / MVVM
+- Plugin ModelViewViewModel (Beta), C++ bindings only (no UMG View Bindings).
+- ViewModels: `UMVVMViewModelBase` under UI/Tactical/ViewModels/, owned by `UTacHudViewModelSubsystem`;
+  fields `UPROPERTY(FieldNotify, Getter, Setter)` + `UE_MVVM_SET_PROPERTY_VALUE`. VMs read gameplay; never write it.
+- Widgets never read gameplay or subsystems: they get VMs from their owner and bind with a `FViewModelBindings` member:
+  `Bindings.Bind(VM, UXViewModel::FFieldNotificationClassDescriptor::Field, this, &ThisClass::Handler)` (runs the handler once),
+  `Bindings.Reset()` in NativeDestruct.
+- Input: widget -> panel -> command to controller/turn subsystem.
+
 ## Collaboration
 - Design/architecture ambiguity → ask before acting.
 - Tool/command failure → try alternatives; after 2 failed attempts on the same problem, stop and report.

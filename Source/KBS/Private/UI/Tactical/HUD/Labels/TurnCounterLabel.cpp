@@ -2,35 +2,18 @@
 #include "Components/TextBlock.h"
 #include "Components/Button.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
+#include "UI/Tactical/ViewModels/BattleViewModel.h"
 
 void UTurnCounterLabel::NativeConstruct()
 {
 	Super::NativeConstruct();
 	ToggleButton->OnClicked.AddDynamic(this, &UTurnCounterLabel::HandleToggleClicked);
-
-	// Get TurnSubsystem and bind to OnRoundStart
-	if (UWorld* World = GetWorld())
-	{
-		TurnSubsystem = World->GetSubsystem<UTacTurnSubsystem>();
-		if (TurnSubsystem)
-		{
-			TurnSubsystem->OnRoundStart.AddDynamic(this, &UTurnCounterLabel::OnRoundStarted);
-			Refresh(); // Initial display
-		}
-	}
 }
 
 void UTurnCounterLabel::NativeDestruct()
 {
 	ToggleButton->OnClicked.RemoveDynamic(this, &UTurnCounterLabel::HandleToggleClicked);
-
-	// Unbind from TurnSubsystem
-	if (TurnSubsystem)
-	{
-		TurnSubsystem->OnRoundStart.RemoveDynamic(this, &UTurnCounterLabel::OnRoundStarted);
-		TurnSubsystem = nullptr;
-	}
+	Bindings.Reset();
 
 	Super::NativeDestruct();
 }
@@ -53,18 +36,17 @@ void UTurnCounterLabel::HandleToggleClicked()
 	OnToggleClicked.Broadcast();
 }
 
-void UTurnCounterLabel::OnRoundStarted(int32 Turn)
+void UTurnCounterLabel::SetViewModel(UBattleViewModel* InBattle)
 {
-	Refresh();
+	checkf(InBattle, TEXT("UTurnCounterLabel: Battle ViewModel is null"));
+	Bindings.Reset();
+	Battle = InBattle;
+	Bindings.Bind(Battle, UBattleViewModel::FFieldNotificationClassDescriptor::Round, this, &UTurnCounterLabel::HandleRoundChanged);
 }
 
-void UTurnCounterLabel::Refresh()
+void UTurnCounterLabel::HandleRoundChanged()
 {
-	if (!TurnSubsystem || !TurnNumber) return;
-
-	int32 CurrentRound = TurnSubsystem->GetCurrentRound();
-	TurnNumber->SetText(FText::AsNumber(CurrentRound));
-
-	// Call BP hook for custom styling
-	BP_OnTurnUpdated(CurrentRound);
+	const int32 Round = Battle->GetRound();
+	TurnNumber->SetText(FText::AsNumber(Round));
+	BP_OnTurnUpdated(Round);
 }

@@ -9,7 +9,10 @@
     (TacticalHUD, AbilityPanel, TeamPanel, TurnQueuePanel, UnitDetailsPopup, CombatLogPanel.Accumulated); only breaks on HUD re-construct.
   - TeamPanel::OnTurnStarted dereferences Unit (null only on the empty-turn-order error path).
   - Widgets that get re-parented (e.g. spellbook slots) rerun NativeConstruct: every NativeConstruct bind needs a NativeDestruct unbind.
-- NEXT: B1 (MVVM plugin + pilot).
+- B1 done: plugin ModelViewViewModel (Beta) enabled; UBattleViewModel{Round};
+  pilot UTacHudViewModelSubsystem (Battle only, no tactical-world gating yet - no other tactical subsystem gates either);
+  FViewModelBindings (UI/Common/ViewModels); TurnCounterLabel gets the VM from TurnQueuePanel (temporary until B2 context).
+- NEXT: B2 (ViewModel layer).
 
 # PART B - MVVM migration
 Goal: Model = gameplay (units, abilities, effects, subsystems). ViewModel = UI-side observable objects (UE ModelViewViewModel plugin,
