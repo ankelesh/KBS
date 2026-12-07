@@ -116,9 +116,10 @@ FUnitArmour::FUnitArmour()
 }
 
 FUnitArmour::FUnitArmour(TMap<EDamageSource, int32> Base)
-	: BaseArmour(Base), ModifiedArmour(Base), FlatModifiers(), MultiplierModifiers(), OverridingModifiers(),
-	  bIsDirty(true)
+	: BaseArmour(InitArmourMap()), FlatModifiers(), MultiplierModifiers(), OverridingModifiers(), bIsDirty(true)
 {
+	BaseArmour.Append(Base);
+	ModifiedArmour = BaseArmour;
 }
 
 bool FUnitArmour::IsDirty() const
@@ -150,7 +151,7 @@ void FUnitArmour::CalcArmourMultipliers() const
 	TMap<EDamageSource, int32> FinalMultipliers;
 	for (const FUnitArmourModifier& Mod : MultiplierModifiers)
 	{
-		FinalMultipliers[Mod.Source] += Mod.Amount;
+		FinalMultipliers.FindOrAdd(Mod.Source) += Mod.Amount;
 	}
 	TArray<EDamageSource> KeysOfMultipliers;
 	FinalMultipliers.GetKeys(KeysOfMultipliers);
@@ -165,16 +166,13 @@ void FUnitArmour::CalcOverrides() const
 	TMap<EDamageSource, int32> FinalOverrides;
 	for (const FUnitArmourModifier& Mod : OverridingModifiers)
 	{
-		if (FinalOverrides.Contains(Mod.Source))
+		if (int32* Existing = FinalOverrides.Find(Mod.Source))
 		{
-			if (FinalOverrides[Mod.Source] < Mod.Amount)
-			{
-				FinalOverrides[Mod.Source] = Mod.Amount;
-			}
+			*Existing = FMath::Max(*Existing, Mod.Amount);
 		}
 		else
 		{
-			FinalOverrides[Mod.Source] = Mod.Amount;
+			FinalOverrides.Add(Mod.Source, Mod.Amount);
 		}
 	}
 	for (const auto& Pair : FinalOverrides)
@@ -257,7 +255,8 @@ TMap<EDamageSource, int32> FUnitArmour::InitArmourMap()
 
 void FUnitArmour::InitFromBase(const FUnitArmour& Template)
 {
-	BaseArmour = Template.BaseArmour;
+	BaseArmour = InitArmourMap();
+	BaseArmour.Append(Template.BaseArmour);
 	ModifiedArmour = BaseArmour;
 	FlatModifiers.Empty();
 	MultiplierModifiers.Empty();
