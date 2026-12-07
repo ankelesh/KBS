@@ -39,6 +39,9 @@ void UUnitViewModel::Bind(AUnit* InUnit, const bool bInAlly)
 	Description = InUnit->GetUnitDefinition()->Description;
 	Side = InUnit->GetTeamSide();
 	bAlly = bInAlly;
+	UE_MVVM_SET_PROPERTY_VALUE(Name, Unit->GetUnitDefinition()->UnitName);
+	// Enemy portraits are mirrored to look towards the player's side
+	UE_MVVM_SET_PROPERTY_VALUE(Portrait, UnitPortrait::FromUnit(Unit, !bAlly));
 
 	Unit->OnHealthChanged.AddDynamic(this, &UUnitViewModel::HandleHealthChanged);
 	Unit->OnUnitDied.AddDynamic(this, &UUnitViewModel::HandleDied);
@@ -67,7 +70,7 @@ void UUnitViewModel::Bind(AUnit* InUnit, const bool bInAlly)
 		ChargeComponent->OnChargeChanged.AddDynamic(this, &UUnitViewModel::HandleChargeChanged);
 	}
 
-	RefreshFromUnit();
+	RefreshAll();
 }
 
 void UUnitViewModel::HandleChargeChanged(const FGameplayTag&, int32)
@@ -131,14 +134,46 @@ void UUnitViewModel::RefreshTurnState(const UTacTurnSubsystem* TurnSubsystem)
 	TurnState = TurnSubsystem->GetTurnState(Unit);
 	UE_MVVM_SET_PROPERTY_VALUE(bWaited, TurnSubsystem->HasWaited(Unit));
 	// Status changes such as defending or recovering from a stun raise no unit event; turn boundaries catch them
-	RefreshFromUnit();
+	RefreshAll();
 }
 
-void UUnitViewModel::HandleHealthChanged(AUnit*, int32) { RefreshFromUnit(); }
-void UUnitViewModel::HandleDied(AUnit*) { RefreshFromUnit(); }
-void UUnitViewModel::HandleStatusChanged(AUnit*, EUnitStatus) { RefreshFromUnit(); }
-void UUnitViewModel::HandleStatsModified(AUnit*, FUnitCoreStats&) { RefreshFromUnit(); }
-void UUnitViewModel::HandleEffectsChanged() { RefreshFromUnit(); }
+void UUnitViewModel::HandleHealthChanged(AUnit*, int32)
+{
+	RefreshHealth();
+	RefreshActState();
+}
+
+void UUnitViewModel::HandleDied(AUnit*)
+{
+	RefreshHealth();
+	RefreshActState();
+}
+
+void UUnitViewModel::HandleStatusChanged(AUnit*, EUnitStatus)
+{
+	RefreshStatline();
+	RefreshAbilities();
+	RefreshActState();
+}
+
+void UUnitViewModel::HandleStatsModified(AUnit*, FUnitCoreStats&)
+{
+	RefreshHealth();
+	RefreshDefense();
+	RefreshStatline();
+}
+
+// Effects change stats, statuses and weapons without raising their own events
+void UUnitViewModel::HandleEffectsChanged()
+{
+	RefreshEffects();
+	RefreshHealth();
+	RefreshDefense();
+	RefreshStatline();
+	RefreshWeapons();
+	RefreshAbilities();
+	RefreshActState();
+}
 
 void UUnitViewModel::HandleActiveAbilityChanged(UUnitAbility* Ability)
 {
@@ -154,20 +189,31 @@ void UUnitViewModel::HandleActiveAbilityChanged(UUnitAbility* Ability)
 	UE_MVVM_SET_PROPERTY_VALUE(EquippedAbility, NewEquipped);
 }
 
-void UUnitViewModel::RefreshFromUnit()
+void UUnitViewModel::RefreshAll()
+{
+	RefreshHealth();
+	RefreshEffects();
+	RefreshDefense();
+	RefreshStatline();
+	RefreshPassives();
+	RefreshWeapons();
+	RefreshCharges();
+	RefreshAbilities();
+	RefreshActState();
+}
+
+void UUnitViewModel::RefreshHealth()
 {
 	const FUnitCoreStats& Stats = Unit->GetStats();
-
-	UE_MVVM_SET_PROPERTY_VALUE(Name, Unit->GetUnitDefinition()->UnitName);
-	// Enemy portraits are mirrored to look towards the player's side
-	UE_MVVM_SET_PROPERTY_VALUE(Portrait, UnitPortrait::FromUnit(Unit, !bAlly));
-
 	FUnitHealthView NewHealth;
 	NewHealth.Current = Stats.Health.GetCurrent();
 	NewHealth.Maximum = Stats.Health.GetMaximum();
 	NewHealth.bDead = Unit->IsDead();
 	UE_MVVM_SET_PROPERTY_VALUE(Health, NewHealth);
+}
 
+void UUnitViewModel::RefreshEffects()
+{
 	FUnitEffectSummary NewEffects;
 	TArray<FEffectBadgeSetup> NewEffectBadges;
 	for (const UBattleEffect* Effect : Unit->EffectManager->GetActiveEffects())
@@ -178,11 +224,20 @@ void UUnitViewModel::RefreshFromUnit()
 	}
 	UE_MVVM_SET_PROPERTY_VALUE(Effects, NewEffects);
 	UE_MVVM_SET_PROPERTY_VALUE(EffectBadges, NewEffectBadges);
+}
 
-	UE_MVVM_SET_PROPERTY_VALUE(bDefending, Stats.Status.IsDefending());
+void UUnitViewModel::RefreshDefense()
+{
+	const FUnitCoreStats& Stats = Unit->GetStats();
 	UE_MVVM_SET_PROPERTY_VALUE(bHasWards, Stats.Defense.Wards.GetWards().Num() > 0);
-	UE_MVVM_SET_PROPERTY_VALUE(FlankTurns, Stats.Status.FlankTurnsLeft());
 	UE_MVVM_SET_PROPERTY_VALUE(Armour, ArmourSetup::AllSources(Stats.Defense));
+}
+
+void UUnitViewModel::RefreshStatline()
+{
+	const FUnitCoreStats& Stats = Unit->GetStats();
+	UE_MVVM_SET_PROPERTY_VALUE(bDefending, Stats.Status.IsDefending());
+	UE_MVVM_SET_PROPERTY_VALUE(FlankTurns, Stats.Status.FlankTurnsLeft());
 
 	FStatlineSetup NewStatline;
 	NewStatline.Initiative = Stats.Initiative.GetValue();
@@ -196,12 +251,6 @@ void UUnitViewModel::RefreshFromUnit()
 		}
 	}
 	UE_MVVM_SET_PROPERTY_VALUE(Statline, NewStatline);
-
-	RefreshPassives();
-	RefreshWeapons();
-	RefreshCharges();
-	RefreshAbilities();
-	RefreshActState();
 }
 
 void UUnitViewModel::RefreshPassives()

@@ -37,6 +37,8 @@ private:
 	virtual EAbilityTurnReleasePolicy DecideTurnRelease() const override;
 	// False when every weapon is excluded or unusable, so the attack has nothing to attack with.
 	bool HasUsableWeapon() const;
+	// Resolved descriptor of the longest-reach usable weapon; null when there is none.
+	UCombatDescriptor* FindAttackDescriptor() const;
 public:
 	virtual FTargetingDescriptor GetTargeting() const override;
 	virtual FGameplayTagContainer BuildTags() const override;

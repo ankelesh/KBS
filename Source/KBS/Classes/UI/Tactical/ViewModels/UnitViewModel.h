@@ -205,7 +205,12 @@ private:
 	UFUNCTION()
 	void HandleChargeChanged(const FGameplayTag& Tag, int32 NewValue);
 
-	void RefreshFromUnit();
+	// Everything but the fixed identity fields; Bind and turn boundaries only, events refresh what they touch
+	void RefreshAll();
+	void RefreshHealth();
+	void RefreshEffects();
+	void RefreshDefense();
+	void RefreshStatline();
 	void RefreshPassives();
 	void RefreshWeapons();
 	void RefreshCharges();

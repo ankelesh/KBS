@@ -14,6 +14,7 @@ FEffectBadgeSetup EffectBadge::FromEffect(const UBattleEffect* Effect)
 	}
 	Badge.Duration = Effect->GetDuration();
 	Badge.Polarity = Effect->GetPolarity();
-	Badge.Tooltip = FText::Format(FText::FromString(TEXT("{0}\n{1}")), Config->Name, Config->Description);
+	static const FTextFormat TooltipFormat(FText::FromString(TEXT("{0}\n{1}")));
+	Badge.Tooltip = FText::Format(TooltipFormat, Config->Name, Config->Description);
 	return Badge;
 }

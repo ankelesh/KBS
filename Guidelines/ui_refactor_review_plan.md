@@ -15,8 +15,15 @@
   - C2: UTacTurnSubsystem::OnTurnOrderChanged (wait/death/summon/repopulate) -> VM RefreshTurnQueue; FTurnQueueView Queue
     is the single FieldNotify field; FTurnQueueEntry::bWaiting from HasWaited.
   - C3: ActiveAbilitySlot always sets/clears the icon (checkf on the material), re-broadcasts hover when its ability changes.
-  - Noted for C4: AutoAttack computes SelectMaxReachDescriptor twice in CanExecute (HasUsableWeapon + GetTargeting).
-- NEXT: C4.
+- C4 done (build OK, awaiting PIE by the user, then commit):
+  - UUnitViewModel: RefreshFromUnit split into RefreshHealth/Effects/Defense/Statline (+bDefending, FlankTurns)/Passives/
+    Weapons/Charges/Abilities/ActState; RefreshAll at Bind and turn boundaries; Name/Portrait set once in Bind.
+    Event map: Health/Died -> Health+ActState; Status -> Statline+Abilities+ActState; StatsModified -> Health+Defense+Statline;
+    EffectsChanged -> all but Passives/Charges (effects change stats/statuses/weapons without own events).
+  - OnUnitStatusChanged is declared but never broadcast (statuses reach the VM via effects/turn boundaries).
+  - EffectBadge: static FTextFormat. LoadSynchronous kept: TSoftObjectPtr returns the loaded object without I/O after first load.
+  - AutoAttack: FindAttackDescriptor (select + resolve) shared by CanExecute and GetTargeting.
+- NEXT: C5.
 
 # Architecture facts the fixes rely on
 - UTacHudViewModelSubsystem builds unit VMs on Control->TurnReadyForStart (grid ready -> turn ready -> ReadyForStart builds HUD);
