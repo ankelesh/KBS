@@ -273,6 +273,7 @@ private:
 	UPROPERTY(FieldNotify, Getter)
 	FStatlineSetup Statline;
 
+	// Never pruned: active abilities are never removed from an inventory (only passives are, and they have no ViewModel)
 	UPROPERTY()
 	TMap<TObjectPtr<UUnitAbility>, TObjectPtr<UAbilityViewModel>> AbilityViewModels;
 

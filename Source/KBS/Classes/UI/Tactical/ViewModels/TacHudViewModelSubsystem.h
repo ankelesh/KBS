@@ -22,6 +22,8 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FOnUnitViewModelAdded, UUnitViewModel*);
 
 // Owns the tactical HUD ViewModels and feeds them from gameplay events.
 // Unit ViewModels are built at TurnReadyForStart, so they exist before ReadyForStart builds the HUD.
+// ViewModels live as long as the world, like the units and components they subscribe to, so their
+// gameplay subscriptions are never removed; only the subsystem's own ones are, in Deinitialize.
 UCLASS()
 class KBS_API UTacHudViewModelSubsystem : public UWorldSubsystem
 {
@@ -96,6 +98,10 @@ private:
 
 	UPROPERTY()
 	TArray<TObjectPtr<UUnitViewModel>> Defenders;
+
+	// Teams whose OnUnitAdded this subsystem listens to
+	UPROPERTY()
+	TArray<TObjectPtr<UBattleTeam>> BoundTeams;
 
 	bool bReady = false;
 };

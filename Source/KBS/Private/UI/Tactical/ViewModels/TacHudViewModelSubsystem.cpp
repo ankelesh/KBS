@@ -52,6 +52,10 @@ void UTacHudViewModelSubsystem::Deinitialize()
 	TurnSubsystem->OnBattleEnd.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleBattleEnd);
 	TurnSubsystem->OnTurnOrderChanged.RemoveAll(this);
 	LogSubsystem->OnEventClosed.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleLogEventClosed);
+	for (UBattleTeam* Team : BoundTeams)
+	{
+		Team->OnUnitAdded.RemoveAll(this);
+	}
 	Super::Deinitialize();
 }
 
@@ -81,6 +85,7 @@ UUnitAbility* UTacHudViewModelSubsystem::ResolveAbility(const UAbilityViewModel*
 
 void UTacHudViewModelSubsystem::HandleTurnReady()
 {
+	checkf(!bReady, TEXT("UTacHudViewModelSubsystem: TurnReadyForStart fired twice"));
 	UTacGridSubsystem* GridSubsystem = GetWorld()->GetSubsystem<UTacGridSubsystem>();
 	checkf(GridSubsystem, TEXT("UTacHudViewModelSubsystem: TacGridSubsystem not found"));
 
@@ -97,6 +102,7 @@ void UTacHudViewModelSubsystem::BindTeam(UBattleTeam* Team)
 		AddUnit(Unit);
 	}
 	Team->OnUnitAdded.AddUObject(this, &UTacHudViewModelSubsystem::HandleTeamUnitAdded);
+	BoundTeams.Add(Team);
 }
 
 UUnitViewModel* UTacHudViewModelSubsystem::AddUnit(AUnit* Unit)

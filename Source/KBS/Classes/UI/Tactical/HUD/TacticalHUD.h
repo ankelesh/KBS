@@ -54,8 +54,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Popups")
 	TSubclassOf<UBattleResultPopup> BattleResultPopupClass;
 
-	// Generic popup management with input locking
+	// One modal popup at a time: the blocker covers whatever could open a second one
 	void ShowPopup(UUserWidget* PopupWidget);
+	// Releases the blocker and input only when PopupWidget is the active popup
 	void HidePopup(UUserWidget* PopupWidget);
 
 	// Full-screen, hit-testable layer between the panels and the popups
@@ -111,6 +112,13 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UTacHudViewModelSubsystem> ViewModels = nullptr;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UUserWidget> ActivePopup = nullptr;
+
+	// Lives in the viewport, not in the HUD tree; removed in NativeDestruct
+	UPROPERTY(Transient)
+	TObjectPtr<UBattleResultPopup> BattleResultPopup = nullptr;
 
 	FViewModelBindings BattleBindings;
 };

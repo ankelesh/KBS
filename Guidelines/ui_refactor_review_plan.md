@@ -15,7 +15,17 @@
   - C2: UTacTurnSubsystem::OnTurnOrderChanged (wait/death/summon/repopulate) -> VM RefreshTurnQueue; FTurnQueueView Queue
     is the single FieldNotify field; FTurnQueueEntry::bWaiting from HasWaited.
   - C3: ActiveAbilitySlot always sets/clears the icon (checkf on the material), re-broadcasts hover when its ability changes.
-- C4 done (build OK, awaiting PIE by the user, then commit):
+- C5 done (build OK, PIE by the user):
+  - VM subscriptions kept by design (VMs live as long as the world); subsystem removes Team->OnUnitAdded via BoundTeams.
+  - HandleTurnReady checkf(!bReady). AbilityViewModels not pruned (active abilities are never removed; documented).
+  - TacticalHUD: BattleResultPopup tracked, removed in NativeDestruct; ActivePopup = one modal at a time (checkf in ShowPopup,
+    HidePopup releases blocker/input only for the active one).
+  - UnitSpellbookPopup: ReleasePools in NativeDestruct (Super last).
+  - ShouldCreateSubsystem: dropped (no tactical subsystem has one; would be a cross-subsystem change).
+  - QuickStrike (user-approved, same PIE pass): UAutoAttackAbility::ResolveTargetingDescriptor hook (default = Resolve-
+    AttackDescriptor; Charged needs it, its descriptor has asset-defined reach). QuickStrike returns the weapon descriptor,
+    so CanExecute/GetTargeting no longer DuplicateObject. FindAttackDescriptor renamed FindTargetingDescriptor.
+- C4 done (78b68f5):
   - UUnitViewModel: RefreshFromUnit split into RefreshHealth/Effects/Defense/Statline (+bDefending, FlankTurns)/Passives/
     Weapons/Charges/Abilities/ActState; RefreshAll at Bind and turn boundaries; Name/Portrait set once in Bind.
     Event map: Health/Died -> Health+ActState; Status -> Statline+Abilities+ActState; StatsModified -> Health+Defense+Statline;
@@ -23,7 +33,7 @@
   - OnUnitStatusChanged is declared but never broadcast (statuses reach the VM via effects/turn boundaries).
   - EffectBadge: static FTextFormat. LoadSynchronous kept: TSoftObjectPtr returns the loaded object without I/O after first load.
   - AutoAttack: FindAttackDescriptor (select + resolve) shared by CanExecute and GetTargeting.
-- NEXT: C5.
+- NEXT: C6.
 
 # Architecture facts the fixes rely on
 - UTacHudViewModelSubsystem builds unit VMs on Control->TurnReadyForStart (grid ready -> turn ready -> ReadyForStart builds HUD);
@@ -58,7 +68,7 @@ Each phase: fix, build, WBP check if BP API changed, PIE (user), commit.
 - The DynMaterial null check hides a contract violation: checkf the material once, always set/clear the icon.
 - A slot set to null while hovered never sends unhover -> AbilityPanel tip may keep a stale ability.
 
-## C4. Unit VM refresh granularity (performance, event ordering)
+## C4. Unit VM refresh granularity (performance, event ordering) - DONE
 - Every unit event calls RefreshFromUnit: rebuilds name, portrait, effects, armour, statline, passives, weapons
   (GetEffectsTooltips text), charges, abilities and Refresh() on every ability VM.
   A lethal hit = OnHealthChanged + OnUnitDied + OnUnitStatsModified + OnActiveEffectsChanged = 4 full rebuilds.
@@ -69,7 +79,7 @@ Each phase: fix, build, WBP check if BP API changed, PIE (user), commit.
 - Transient state: ChangeUnitHP broadcasts OnHealthChanged before HandleDeath sets dead -> views get Health{0, bDead=false}
   for one notification. Harmless now; keep in mind if death presentation hooks the health field.
 
-## C5. Lifecycle and ownership
+## C5. Lifecycle and ownership - DONE
 - UTacHudViewModelSubsystem: Team->OnUnitAdded (AddUObject) never removed; UUnitViewModel::Bind / UAbilityViewModel::Bind
   subscriptions (unit, effects, inventory, history, charges, ability) never removed. Add Unbind and call it from Deinitialize.
 - HandleTurnReady: checkf(!bReady) - a second TurnReadyForStart would duplicate VMs and subscriptions.
@@ -112,6 +122,17 @@ Each phase: fix, build, WBP check if BP API changed, PIE (user), commit.
   if it should persist, it belongs on the unit VM.
 - UnitDetailsPopup: portrait uses the raw texture, ignoring Center/Radius/bMirrored (comment if intended).
 - TeamPanel: switches to the enemy team on every current-unit change, overriding the player's toggle (confirm intended).
+
+## C9. Passive proc reporting (feature; after C6-C8, user's choice)
+- Today: no ability-level proc event; procs only reach the UI as combat log text. Logged ad hoc: EvasiveStance, HistoryAction,
+  ArmourPenetration, ServeAndProtect, Summoned, CounterReaction (via UUnitAbility::TryFireReactionAttack).
+  Silent: Paveesa (OnResultApplied), ApplyEffectPassive (UnloggedSteps at battle start).
+- Gameplay: native FOnPassiveTriggered OnTriggered + NotifyTriggered() on UUnitAbility; call at every Reaction log point and
+  in the silent ones. Per-hit modifiers (Paveesa) notify only when they actually changed the result.
+- VM: UPassiveAbilityViewModel (name/icon/tooltip fixed at bind, FieldNotify ProcCount). UUnitViewModel::Passives becomes
+  TArray<TObjectPtr<UPassiveAbilityViewModel>>; refresh the list on inventory change (GrantAbility effect, RemovePassiveAbility).
+- Widget: PassiveAbilitySlot binds ProcCount, plays a short flash anim on change (skip the initial bind run).
+  Check every view using Passives (unit panels, details popup).
 
 ## Reviewed as OK
 - GridDataManager::SpawnUnit adds to team after spawn + placement (no add/remove on failure).

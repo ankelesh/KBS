@@ -16,6 +16,12 @@ protected:
 	virtual void OnWeaponUsed(const UWeapon& UsedWeapon) {}
 	// Descriptor actually used for targeting/preview/execution given the one picked from the weapon.
 	virtual UCombatDescriptor* ResolveAttackDescriptor(UCombatDescriptor* WeaponDescriptor) const { return WeaponDescriptor; }
+	// Descriptor whose reach drives targeting and CanExecute; override when the attack descriptor keeps the weapon's reach
+	// but is costly to resolve.
+	virtual UCombatDescriptor* ResolveTargetingDescriptor(UCombatDescriptor* WeaponDescriptor) const
+	{
+		return ResolveAttackDescriptor(WeaponDescriptor);
+	}
 	// Called after the attack resolved, with the descriptor that was used. Append any extra log steps to OutSteps.
 	virtual void OnAttackResolved(const UCombatDescriptor* UsedDescriptor, TArray<TInstancedStruct<FTacLogStepBase>>& OutSteps) {}
 	// Every descriptor this ability may attack with; ability tags are cached, so they must not depend on current state.
@@ -37,8 +43,8 @@ private:
 	virtual EAbilityTurnReleasePolicy DecideTurnRelease() const override;
 	// False when every weapon is excluded or unusable, so the attack has nothing to attack with.
 	bool HasUsableWeapon() const;
-	// Resolved descriptor of the longest-reach usable weapon; null when there is none.
-	UCombatDescriptor* FindAttackDescriptor() const;
+	// Targeting descriptor of the longest-reach usable weapon; null when there is none.
+	UCombatDescriptor* FindTargetingDescriptor() const;
 public:
 	virtual FTargetingDescriptor GetTargeting() const override;
 	virtual FGameplayTagContainer BuildTags() const override;

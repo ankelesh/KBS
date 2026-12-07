@@ -16,6 +16,11 @@ public:
 
 protected:
 	virtual UCombatDescriptor* ResolveAttackDescriptor(UCombatDescriptor* WeaponDescriptor) const override;
+	// The scaled copy keeps the weapon's reach; targeting skips the duplicate
+	virtual UCombatDescriptor* ResolveTargetingDescriptor(UCombatDescriptor* WeaponDescriptor) const override
+	{
+		return WeaponDescriptor;
+	}
 	virtual void OnAttackResolved(const UCombatDescriptor* UsedDescriptor,
 	                              TArray<TInstancedStruct<FTacLogStepBase>>& OutSteps) override;
 

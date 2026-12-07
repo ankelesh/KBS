@@ -102,13 +102,13 @@ bool UAutoAttackAbility::CanExecute() const
 {
 	if (!Owner || RemainingUses <= 0 || !OwnerCanAct() || !CanActByContext()) return false;
 
-	const UCombatDescriptor* AttackDescriptor = FindAttackDescriptor();
-	if (!AttackDescriptor) return false;
+	const UCombatDescriptor* TargetingDescriptor = FindTargetingDescriptor();
+	if (!TargetingDescriptor) return false;
 
 	UTacGridTargetingService* TargetingService = GetTargetingService();
 	if (!TargetingService) return false;
 
-	return TargetingService->HasAnyValidTargets(Owner, AttackDescriptor->GetTargeting());
+	return TargetingService->HasAnyValidTargets(Owner, TargetingDescriptor->GetTargeting());
 }
 
 EAbilityTurnReleasePolicy UAutoAttackAbility::DecideTurnRelease() const
@@ -131,17 +131,17 @@ FTargetingDescriptor UAutoAttackAbility::GetTargeting() const
 		UE_LOG(LogTemp, Warning, TEXT("AutoAttack '%s': Config Targeting is ignored, targeting comes from weapons"),
 		       *Config->AbilityName);
 	}
-	if (const UCombatDescriptor* AttackDescriptor = FindAttackDescriptor())
+	if (const UCombatDescriptor* TargetingDescriptor = FindTargetingDescriptor())
 	{
-		return AttackDescriptor->GetTargeting();
+		return TargetingDescriptor->GetTargeting();
 	}
 	return FTargetingDescriptor{};
 }
 
-UCombatDescriptor* UAutoAttackAbility::FindAttackDescriptor() const
+UCombatDescriptor* UAutoAttackAbility::FindTargetingDescriptor() const
 {
 	UCombatDescriptor* WeaponDescriptor = FDamageCalculation::SelectMaxReachDescriptor(Owner, true, GetExcludedWeapon());
-	return WeaponDescriptor ? ResolveAttackDescriptor(WeaponDescriptor) : nullptr;
+	return WeaponDescriptor ? ResolveTargetingDescriptor(WeaponDescriptor) : nullptr;
 }
 
 FGameplayTagContainer UAutoAttackAbility::BuildTags() const

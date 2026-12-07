@@ -28,14 +28,12 @@ void UUnitSpellbookPopup::NativeConstruct()
 
 void UUnitSpellbookPopup::NativeDestruct()
 {
-	Super::NativeDestruct();
-	Clear();
-
-	// Unbind close button
 	if (CloseButton)
 	{
 		CloseButton->OnClicked.RemoveDynamic(this, &UUnitSpellbookPopup::OnCloseButtonClicked);
 	}
+	ReleasePools();
+	Super::NativeDestruct();
 }
 
 FReply UUnitSpellbookPopup::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
@@ -63,6 +61,12 @@ void UUnitSpellbookPopup::InitializePools()
 	{
 		AbilitySlotPool.Add(CreateAbilitySlot());
 	}
+}
+
+void UUnitSpellbookPopup::ReleasePools()
+{
+	Clear();
+	AbilitySlotPool.Reset();
 }
 
 UActiveAbilitySlot* UUnitSpellbookPopup::CreateAbilitySlot()

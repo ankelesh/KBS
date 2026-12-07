@@ -86,6 +86,8 @@ protected:
 
 private:
 	void InitializePools();
+	// NativeConstruct refills the pool, so a re-constructed popup starts from an empty one
+	void ReleasePools();
 	void PopulateAbilities(const UUnitViewModel* Unit);
 	void ResetAbilitySlots();
 
@@ -100,7 +102,7 @@ private:
 	// Ability is nullptr when the pointer leaves the slot
 	void OnAbilitySlotHovered(UAbilityViewModel* Ability);
 
-	// Widget pool (never shrinks, only grows as needed)
+	// Grows as needed while constructed; emptied in NativeDestruct
 	UPROPERTY()
 	TArray<TObjectPtr<UActiveAbilitySlot>> AbilitySlotPool;
 

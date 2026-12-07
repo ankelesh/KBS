@@ -59,6 +59,7 @@ void UTacticalHUD::NativeConstruct()
 	SpellbookPopup->SetVisibility(ESlateVisibility::Collapsed);
 
 	ModalBlocker->SetVisibility(ESlateVisibility::Collapsed);
+	ActivePopup = nullptr;
 
 	BattleBindings.Bind(ViewModels->GetBattle(), UBattleViewModel::FFieldNotificationClassDescriptor::Result, this, &ThisClass::HandleBattleResultChanged);
 }
@@ -75,6 +76,11 @@ void UTacticalHUD::NativeDestruct()
 	UnitDetailsPopup->OnCloseRequired.RemoveDynamic(this, &UTacticalHUD::OnUnitDetailsPopupCloseRequested);
 	SpellbookPopup->OnCloseRequired.RemoveDynamic(this, &UTacticalHUD::OnSpellbookPopupCloseRequested);
 	SpellbookPopup->OnAbilityRequested.RemoveAll(this);
+	if (BattleResultPopup)
+	{
+		BattleResultPopup->RemoveFromParent();
+		BattleResultPopup = nullptr;
+	}
 	Super::NativeDestruct();
 }
 
@@ -104,10 +110,11 @@ void UTacticalHUD::HandleBattleResultChanged()
 	HideSpellbookPopup();
 
 	checkf(BattleResultPopupClass, TEXT("BattleResultPopupClass is not set in HUD Blueprint"));
-	UBattleResultPopup* Popup = CreateWidget<UBattleResultPopup>(GetOwningPlayer(), BattleResultPopupClass);
-	Popup->AddToViewport(BattleResultZOrder);
-	Popup->Setup(Result);
-	ShowPopup(Popup);
+	checkf(!BattleResultPopup, TEXT("UTacticalHUD: battle result shown twice"));
+	BattleResultPopup = CreateWidget<UBattleResultPopup>(GetOwningPlayer(), BattleResultPopupClass);
+	BattleResultPopup->AddToViewport(BattleResultZOrder);
+	BattleResultPopup->Setup(Result);
+	ShowPopup(BattleResultPopup);
 }
 
 void UTacticalHUD::ShowUnitDetailsPopup(UUnitViewModel* Unit)
@@ -153,6 +160,8 @@ void UTacticalHUD::HandleAbilityRequested(UAbilityViewModel* Ability)
 
 void UTacticalHUD::ShowPopup(UUserWidget* PopupWidget)
 {
+	checkf(!ActivePopup, TEXT("UTacticalHUD: %s opened while %s is open"), *PopupWidget->GetName(), *ActivePopup->GetName());
+	ActivePopup = PopupWidget;
 	ModalBlocker->SetVisibility(ESlateVisibility::Visible);
 	PopupWidget->SetVisibility(ESlateVisibility::Visible);
 	PopupWidget->SetKeyboardFocus();
@@ -167,6 +176,11 @@ void UTacticalHUD::ShowPopup(UUserWidget* PopupWidget)
 void UTacticalHUD::HidePopup(UUserWidget* PopupWidget)
 {
 	PopupWidget->SetVisibility(ESlateVisibility::Collapsed);
+	if (PopupWidget != ActivePopup)
+	{
+		return;
+	}
+	ActivePopup = nullptr;
 	ModalBlocker->SetVisibility(ESlateVisibility::Collapsed);
 
 	APlayerController* PC = GetOwningPlayer();
