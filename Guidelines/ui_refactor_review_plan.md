@@ -1,90 +1,27 @@
 # CURRENT STATE (update on resume)
-- Branch tactical-hud-rework.
-- Commits: f667230 (sec 1 hooks), 6226416 (Advance fix), 33648c4 (per-unit turn state), a42ec7a (sec 2 HUD foundation + common *Types.h + EffectBadgeSetup.h).
-- Everything else STAGED (~173 files, git add -A). To commit a part: git reset -q, git add <paths>, commit, git add -A.
-  (Split a file by hunk: git diff --cached -U0 -> patch -> git apply --cached -R --unidiff-zero.)
-- Staged later-section files already contain section-2 follow-ups: MedallionWidget.cpp (UnitPortrait::ApplyCrop),
-  CombatLogPanel/AbilityPanel/TeamPanel.cpp (HudVisual sub-structs), UnitTeamSlot/UnitTurnQueueSlot.cpp (UnitPortrait::Apply/FromUnit),
-  UnitInfoPanel/slots (UnitActState::Resolve(Unit, GetTurnState)).
-- Builds: Rider MCP build_solution_start; result "Result:" in %LOCALAPPDATA%\UnrealBuildTool\Log.txt. No builds while editor runs.
-- Intermediate commits may not compile on their own (accepted).
-- Pre-existing, not this branch: FTurnChangePayload enums NewTurnTeam/ChangeKind uninitialized (TacLogPayloads.h:123) -> editor LogClass error.
-- A1 committed. PIE ran clean; HUD visual check of A1 left to the user (capture_image failed, editor crashed after).
-  UnitInfoPanel/UnitDetailsPopup.cpp (staged, A4) already use ArmourSetup::FromDefense and the new WeaponBadge::SetStyle.
-- A2 committed (no changes; recruit/warrior Quemin data is intentional test wiring, warrior's None ability entries left).
-- A3 committed 3acc869 (no fixes). PENDING: delete Quemin/DA_quemin_{attack,defend,wait}_reward (unloadable, unreferenced;
-  EditorAssetLibrary.delete_asset returns False, git rm blocked by editor file lock) -> delete in Content Browser or with editor closed.
-- Quemin reward assets deleted: 363b0b6.
-- A4 committed (bug pass). Fixed: ActiveAbilitySlot NativeDestruct unbinds SlotButton (spellbook re-parent ->
-  duplicate AddDynamic ensure, seen in log 2026-12-06); CombatLogPanel next-tick scroll uses weak lambda;
-  BattleEffectSlotSnapshot hides icon for icon-less effect (pooled reuse showed stale icon).
-  Left as-is (MVVM / never happens now): HUD-level widgets bind/create children in NativeConstruct without symmetric cleanup
-  (TacticalHUD, AbilityPanel, TeamPanel, TurnQueuePanel, UnitDetailsPopup, CombatLogPanel.Accumulated) - only breaks if
-  the HUD is re-constructed; TeamPanel::OnTurnStarted derefs Unit (null only on empty turn order error path).
-- NEXT: Part B, phase B1 (MVVM plugin + pilot).
+- Branch mvvm-ui-migration (from tactical-hud-rework @ 83ef658; Part A review of the HUD rework is done and committed there).
+- Builds: Rider MCP build_solution_start; real result is "Result:" in %LOCALAPPDATA%\UnrealBuildTool\Log.txt
+  (Rider may report "failed without diagnostics" on success). No builds while the editor runs.
+- Visual checks: PIE by the user; avoid capture_image (editor crashed after a failed capture).
+- Known, not this branch: FTurnChangePayload enums NewTurnTeam/ChangeKind uninitialized (TacLogPayloads.h:123) -> editor LogClass error.
+- Inherited from the HUD rework (fix while migrating the affected widget, not separately):
+  - HUD-level widgets bind delegates / create children in NativeConstruct without symmetric cleanup in NativeDestruct
+    (TacticalHUD, AbilityPanel, TeamPanel, TurnQueuePanel, UnitDetailsPopup, CombatLogPanel.Accumulated); only breaks on HUD re-construct.
+  - TeamPanel::OnTurnStarted dereferences Unit (null only on the empty-turn-order error path).
+  - Widgets that get re-parented (e.g. spellbook slots) rerun NativeConstruct: every NativeConstruct bind needs a NativeDestruct unbind.
+- NEXT: B1 (MVVM plugin + pilot).
 
-# PART A - finish review of staged work (new order)
-Principle: MVVM (Part B) rewrites panel/slot data gathering + notifications. Only code that survives MVVM gets a full review;
-code that will be rewritten gets a bug-only pass (crashes, unbinding, lifetime) and keeps working as the PIE baseline for Part B.
-Status legend: [ ] todo, [~] reviewing, [x] reviewed+committed
-
-## [x] Done
-- Sec 1 Gameplay hooks: f667230 + 6226416
-- Turn state: 33648c4 (EUnitTurnState{Queued,Active,Acted}, FRolledInitiative::State, GetTurnState O(1))
-- Sec 2 HUD visual foundation: a42ec7a (UHudVisualDefinition split into body + FTeamPanelStyle/FCombatLogStyle/FAbilityTipStyle,
-  FUnitPortraitData + UnitPortrait::ApplyCrop/Bind/Apply/FromUnit, UnitActState::Resolve(Unit, EUnitTurnState), DA_HudVisual, HUD materials)
-
-## [x] A1. Common widgets - FULL review (pure views, survive MVVM)
-Source/KBS/**/UI/Common/Widgets/* (StatlineWidget, ArmourRowWidget, ArmourShieldWidget, WeaponBadgeWidget)
-+ MedallionWidget moved to UI/Tactical/HUD/Widgets (C++ and WBP_Medallion -> HUD/Tactical/Widgets); MedallionTypes stays in Common.
-Content/_KBS/Blueprints/HUD/Common/WBP_* (4)
-Fixed: C4701 in ApplyAct; removed LastSetup re-apply (non-UPROPERTY TObjectPtrs); stale comments; ArmourRow param shadowing +
-per-slot source checkf; ArmourSetup::FromDefense (Common/HUD) replaces duplicated loops in UnitInfoPanel/UnitDetailsPopup;
-Statline pools status images, StatusIconSize -> FStatlineStyle, one percent formatter; WeaponBadge static param FNames,
-SetStyle takes source colour map instead of FArmourStyle; armour quarter thresholds -> FArmourStyle::QuarterThresholds.
-
-## [x] A2. Unit portraits and unit data - FULL review (content)
-Content/Characters/Units/*/*/Textures (19 new units), senior_huntress portrait
-Content/_KBS/Data/Units/{Demons/infernii, Empire/Infantry/fearless, League/warrior_of_the_past, Quemin/*}
-
-## [x] A3. Ability content - FULL review (content)
-Icons: Characters/Base/Textures/Ability/* + PassiveAbility (deleted) -> _KBS/UI/Icons/Abilities (19 new)
-Ability data assets: _KBS/Data/Units/Abilities/{Default,Empire,Spells,Passives} (~30 modified)
-Check: orphaned references to deleted Characters/Base/Textures/Ability/*
-
-## [x] A4. Tactical HUD panels (old sections 4-9) - BUG-ONLY pass, one squashed commit "Rework tactical HUD panels"
-Check only: crashes/checkf contracts, delegate unbinding in NativeDestruct, object lifetime, PIE works (capture_image).
-Skip: design/coupling findings ("covered by MVVM").
-- Unit info: UnitInfoPanel (new), CurrentUnitPanel, HoveredUnitPanel; WBP_UnitInfoCurrent/Hovered (new); WBP_CurrentUnitPanel/HoveredUnitPanel (deleted)
-- Abilities code: AbilityPanel, AbilityTipPanel (new), ActiveAbilitySlot, PassiveAbilitySlot, DefaultAbilitiesPanel (deleted);
-  WBP_AbilityPanel, WBP_AbilityTipPanel, WBP_ActiveAbilitySlot, WBP_PassiveAbilitySlot, WBP_DefaultAbilitiesPanel (deleted)
-- Team/queue: TeamPanel, TeamTable (+ native OnUnitAdded from sec 1), UnitTeamSlot, TurnQueuePanel, UnitTurnQueueSlot, TurnCounterLabel,
-  BattleEffectSlotSnapshot; WBP_TeamPanel, WBP_TurnQueuePanel, WBP_UnitTeamSlot, WBP_TurnCounterLabel, Snapshots/Tables WBPs
-- History/log: ActionHistoryPanel, ActionHistorySlot, CombatLogPanel; WBP_ActionHistoryPanel, WBP_ActionHistorySlot, WBP_CombatLogPanel
-- Popups/charges: UnitDetailsPopup, UnitSpellbookPopup, SpellbookSlot (deleted), UnitChargePanel, UnitChargeSlot;
-  WBP_UnitDetailsPopup, WBP_SpellbookPopup, WBP_SpellbookSlot (deleted), WBP_ChargePanel, WBP_ChargeSlot
-- HUD root/map: TacticalHUD.h/.cpp, Content/Maps/_Testing/BaseTestGround.umap, Content/_KBS/Blueprints/HUD/Tactical/* (root WBP)
-
-## Review checklist (A1-A3 full; A4 bugs only)
-- Headers first: checkf contracts, no null checks on owned members, dead code, naming
-- .cpp only where logic matters; Rider inspections on touched files
-- BP side: bindings, CDO recompile, PIE + capture_image
-Review lenses (user-required, full reviews): UE5/C++20; DRY/SOLID, cohesion, coupling, separation; bugs, edge cases, lifecycle,
-memory, perf; API design, readability, maintainability; event ordering, delegates, re-entrancy, state consistency.
-Output: short description of changes, then short bullets of issues.
-
-# PART B - MVVM migration (after Part A)
+# PART B - MVVM migration
 Goal: Model = gameplay (units, abilities, effects, subsystems). ViewModel = UI-side observable objects (UE ModelViewViewModel plugin,
 FieldNotify). View = widgets. Views never read gameplay or subsystems; they bind to ViewModel fields from C++ (no designer bindings).
 Input goes the other way: widget -> panel -> command to controller/turn subsystem; ViewModels never write gameplay.
-Each phase: build, fix WBPs whose Setup signatures changed (recompile), PIE + capture_image, commit.
+Each phase: build, fix WBPs whose Setup signatures changed (recompile), PIE (user visual check), commit.
 
 ## Decisions (made)
 - Plugin MVVM, C++ bindings only (no UMG View Bindings).
 - ViewModel owner: separate world subsystem UTacHudViewModelSubsystem (tactical worlds only), not the HUD.
 - One UUnitViewModel per unit (fields notify separately), not split per aspect.
 - Registry keyed by FGuid (unit ID); GetUnit(const AUnit*) convenience lookup with checkf.
-- Part A first, then Part B.
 
 ## Target shape
 UTacHudViewModelSubsystem : UWorldSubsystem
