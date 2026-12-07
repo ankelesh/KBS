@@ -6,10 +6,10 @@
 #include "KbsGameInstance.h"
 #include "UI/Tactical/HUD/Panels/TurnQueuePanel.h"
 #include "UI/Tactical/HUD/Panels/AbilityPanel.h"
+#include "UI/Tactical/HUD/Panels/CombatLogPanel.h"
 #include "UI/Tactical/HUD/Panels/CurrentUnitPanel.h"
 #include "UI/Tactical/HUD/Panels/HoveredUnitPanel.h"
 #include "UI/Tactical/HUD/Panels/TeamPanel.h"
-#include "UI/Tactical/HUD/Labels/TurnCounterLabel.h"
 #include "GameMechanics/Units/Unit.h"
 #include "GameMechanics/Units/Abilities/UnitAbility.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
@@ -29,7 +29,9 @@ void UTacticalHUD::NativeConstruct()
 	checkf(TurnSubsystem, TEXT("UTacticalHUD::NativeConstruct - TacTurnSubsystem not found"));
 
 	AbilityPanel->OnAbilitySelected.AddDynamic(this, &UTacticalHUD::HandleAbilityPanelAbilitySelected);
+	CombatLogPanel->SetStyle(GetHudVisual());
 
+	UnitDetailsPopup->SetStyle(GetHudVisual());
 	UnitDetailsPopup->OnCloseRequired.AddDynamic(this, &UTacticalHUD::OnUnitDetailsPopupCloseRequested);
 	UnitDetailsPopup->SetVisibility(ESlateVisibility::Collapsed);
 
@@ -50,6 +52,18 @@ void UTacticalHUD::NativeDestruct()
 {
 	TurnSubsystem->OnBattleEnd.RemoveDynamic(this, &UTacticalHUD::HandleBattleEnd);
 	Super::NativeDestruct();
+}
+
+FReply UTacticalHUD::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	// The popup handles its own clicks, so a click reaching the HUD while it is open landed on the blocker
+	if (UnitDetailsPopup->IsVisible())
+	{
+		HideUnitDetailsPopup();
+		return FReply::Handled();
+	}
+
+	return Super::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
 }
 
 void UTacticalHUD::HandleBattleEnd(UBattleTeam* WinnerTeam)

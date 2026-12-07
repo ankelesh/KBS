@@ -49,7 +49,7 @@ void UUnitChargePanel::Clear()
 	SlotMap.Empty();
 	CurrentUnit = nullptr;
 
-	SetVisibility(ESlateVisibility::Hidden);
+	SetVisibility(ESlateVisibility::Collapsed);
 }
 
 void UUnitChargePanel::OnTurnStarted(AUnit* Unit)

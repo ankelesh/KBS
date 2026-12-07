@@ -12,7 +12,16 @@
 - A1 committed. PIE ran clean; HUD visual check of A1 left to the user (capture_image failed, editor crashed after).
   UnitInfoPanel/UnitDetailsPopup.cpp (staged, A4) already use ArmourSetup::FromDefense and the new WeaponBadge::SetStyle.
 - A2 committed (no changes; recruit/warrior Quemin data is intentional test wiring, warrior's None ability entries left).
-- NEXT: A3 (ability content).
+- A3 committed 3acc869 (no fixes). PENDING: delete Quemin/DA_quemin_{attack,defend,wait}_reward (unloadable, unreferenced;
+  EditorAssetLibrary.delete_asset returns False, git rm blocked by editor file lock) -> delete in Content Browser or with editor closed.
+- Quemin reward assets deleted: 363b0b6.
+- A4 committed (bug pass). Fixed: ActiveAbilitySlot NativeDestruct unbinds SlotButton (spellbook re-parent ->
+  duplicate AddDynamic ensure, seen in log 2026-12-06); CombatLogPanel next-tick scroll uses weak lambda;
+  BattleEffectSlotSnapshot hides icon for icon-less effect (pooled reuse showed stale icon).
+  Left as-is (MVVM / never happens now): HUD-level widgets bind/create children in NativeConstruct without symmetric cleanup
+  (TacticalHUD, AbilityPanel, TeamPanel, TurnQueuePanel, UnitDetailsPopup, CombatLogPanel.Accumulated) - only breaks if
+  the HUD is re-constructed; TeamPanel::OnTurnStarted derefs Unit (null only on empty turn order error path).
+- NEXT: Part B, phase B1 (MVVM plugin + pilot).
 
 # PART A - finish review of staged work (new order)
 Principle: MVVM (Part B) rewrites panel/slot data gathering + notifications. Only code that survives MVVM gets a full review;
@@ -38,12 +47,12 @@ SetStyle takes source colour map instead of FArmourStyle; armour quarter thresho
 Content/Characters/Units/*/*/Textures (19 new units), senior_huntress portrait
 Content/_KBS/Data/Units/{Demons/infernii, Empire/Infantry/fearless, League/warrior_of_the_past, Quemin/*}
 
-## [ ] A3. Ability content - FULL review (content)
+## [x] A3. Ability content - FULL review (content)
 Icons: Characters/Base/Textures/Ability/* + PassiveAbility (deleted) -> _KBS/UI/Icons/Abilities (19 new)
 Ability data assets: _KBS/Data/Units/Abilities/{Default,Empire,Spells,Passives} (~30 modified)
 Check: orphaned references to deleted Characters/Base/Textures/Ability/*
 
-## [ ] A4. Tactical HUD panels (old sections 4-9) - BUG-ONLY pass, one squashed commit "Rework tactical HUD panels"
+## [x] A4. Tactical HUD panels (old sections 4-9) - BUG-ONLY pass, one squashed commit "Rework tactical HUD panels"
 Check only: crashes/checkf contracts, delegate unbinding in NativeDestruct, object lifetime, PIE works (capture_image).
 Skip: design/coupling findings ("covered by MVVM").
 - Unit info: UnitInfoPanel (new), CurrentUnitPanel, HoveredUnitPanel; WBP_UnitInfoCurrent/Hovered (new); WBP_CurrentUnitPanel/HoveredUnitPanel (deleted)
@@ -121,3 +130,14 @@ B8. Cleanup: remove AUnit::GetDisplayData / FUnitDisplayData / FUnitTurnQueueDis
 - Panels/popups: fetch subsystems + HUD themselves (GetWorld()->GetSubsystem, Controller->GetTacticalHUD(), OwningHUD);
   raw stats/effects/weapons/abilities/teams; UnitInfoPanel 22 accesses, UnitDetailsPopup similar.
 - Player side queried in 7 places (TeamPanel, UnitInfoPanel, ActionHistoryPanel, AbilityPanel, UnitTurnQueueSlot, UnitTeamSlot portrait).
+
+# END OF REFACTOR - content TODO for the user (report, don't fix)
+Placeholder icons (reused from another ability):
+- Spellbook: DA_antimagic_spell, DA_haste_spell, DA_ice_storm_spell, DA_ignite_blades_spell, DA_stone_skin_spell, DA_word_of_power_spell
+- Wait: DA_unit_reload_ability
+- VeilOfShadows: DA_summon_skeleton_spell
+- Lightning: DA_mind_dominance_spell
+- Fireball: DA_bladestorm_spell
+- AutoAttack: DA_ability_combined_warfare
+Missing icons: DA_quemin_protect_everyone (active), DA_passive_apply_effect_paralysis (passive)
+Missing presentation on a spell: DA_summon_skeleton_spell

@@ -6,76 +6,61 @@
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 
+FEffectBadgeSetup UBattleEffectSlotSnapshot::MakeBadge(UBattleEffect* Effect)
+{
+	const UBattleEffectDataAsset* Config = Effect->GetConfig();
+	checkf(Config, TEXT("UBattleEffectSlotSnapshot::MakeBadge - effect has no config"));
+
+	FEffectBadgeSetup Badge;
+	if (!Config->Image.IsNull())
+	{
+		Badge.Icon = Config->Image.LoadSynchronous();
+	}
+	Badge.Duration = Effect->GetDuration();
+	Badge.Polarity = Effect->GetPolarity();
+	Badge.Tooltip = FText::Format(FText::FromString(TEXT("{0}\n{1}")), Config->Name, Config->Description);
+	return Badge;
+}
+
 void UBattleEffectSlotSnapshot::SetupFromEffect(UBattleEffect* Effect)
 {
-	if (!Effect)
+	if (!Effect || !Effect->GetConfig())
 	{
 		Clear();
 		return;
 	}
+	SetupFromBadge(MakeBadge(Effect));
+}
 
-	UBattleEffectDataAsset* Config = Effect->GetConfig();
-	if (!Config)
+void UBattleEffectSlotSnapshot::SetupFromBadge(const FEffectBadgeSetup& Badge)
+{
+	// Pooled slots are reused without Clear, so an icon-less effect must hide the previous icon
+	if (EffectIcon)
 	{
-		Clear();
-		return;
+		EffectIcon->SetBrushFromTexture(Badge.Icon);
+		EffectIcon->SetVisibility(Badge.Icon ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	}
 
-	// Set icon
-	if (EffectIcon && !Config->Image.IsNull())
-	{
-		UTexture2D* IconTexture = Config->Image.LoadSynchronous();
-		if (IconTexture)
-		{
-			EffectIcon->SetBrushFromTexture(IconTexture);
-			EffectIcon->SetVisibility(ESlateVisibility::Visible);
-		}
-	}
-
-	// Set duration
 	if (DurationText)
 	{
-		const int32 Duration = Effect->GetDuration();
-		if (Duration > 0)
-		{
-			DurationText->SetText(FText::AsNumber(Duration));
-		}
-		else
-		{
-			DurationText->SetText(FText::FromString(TEXT("∞")));
-		}
+		const bool bFinite = Badge.Duration > 0 && Badge.Duration <= FEffectBadgeSetup::MaxDisplayedDuration;
+		DurationText->SetText(bFinite ? FText::AsNumber(Badge.Duration) : FText::FromString(TEXT("∞")));
 		DurationText->SetVisibility(ESlateVisibility::Visible);
 	}
 
-	// Set frame color based on effect type
 	if (EffectFrameBorder)
 	{
 		FLinearColor FrameColor = NeutralFrameColor;
-
-		switch (Effect->GetPolarity())
+		switch (Badge.Polarity)
 		{
-			case EEffectPolarity::Positive:
-				FrameColor = PositiveFrameColor;
-				break;
-			case EEffectPolarity::Negative:
-				FrameColor = NegativeFrameColor;
-				break;
-			case EEffectPolarity::Neutral:
-				FrameColor = NeutralFrameColor;
-				break;
+			case EEffectPolarity::Positive: FrameColor = PositiveFrameColor; break;
+			case EEffectPolarity::Negative: FrameColor = NegativeFrameColor; break;
+			case EEffectPolarity::Neutral: break;
 		}
-
 		EffectFrameBorder->SetBrushColor(FrameColor);
 	}
 
-	// Set tooltip
-	FText TooltipText = FText::Format(
-		FText::FromString(TEXT("{0}\n{1}")),
-		Config->Name,
-		Config->Description
-	);
-	SetToolTipText(TooltipText);
-
+	SetToolTipText(Badge.Tooltip);
 	SetVisibility(ESlateVisibility::Visible);
 }
 

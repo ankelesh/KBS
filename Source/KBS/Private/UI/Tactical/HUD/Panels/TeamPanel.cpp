@@ -4,13 +4,21 @@
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 #include "GameMechanics/Tactical/Grid/BattleTeam.h"
 #include "GameMechanics/Units/Unit.h"
+#include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Tactical/Controller/TacticalGameController.h"
+#include "UI/Tactical/HUD/TacticalHUD.h"
 #include "Components/WidgetSwitcher.h"
-#include "Components/Button.h"
+#include "Components/CheckBox.h"
+#include "Components/TextBlock.h"
 
 void UTeamPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
 	checkf(TeamTableClass, TEXT("TeamTableClass not set in TeamPanel"));
+
+	const ATacticalGameController* Controller = Cast<ATacticalGameController>(GetOwningPlayer());
+	checkf(Controller, TEXT("UTeamPanel: owner is not a TacticalGameController"));
+	HudVisual = Controller->GetTacticalHUD()->GetHudVisual();
 
 	GridSubsystem = GetWorld()->GetSubsystem<UTacGridSubsystem>();
 	checkf(GridSubsystem, TEXT("TacGridSubsystem not found"));
@@ -23,13 +31,18 @@ void UTeamPanel::NativeConstruct()
 
 	AttackerTable = CreateWidget<UTeamTable>(this, TeamTableClass);
 	TeamSwitcher->AddChild(AttackerTable);
+	AttackerTable->SetStyle(HudVisual);
 	AttackerTable->SetTeam(AttackerTeam);
 
 	DefenderTable = CreateWidget<UTeamTable>(this, TeamTableClass);
 	TeamSwitcher->AddChild(DefenderTable);
+	DefenderTable->SetStyle(HudVisual);
 	DefenderTable->SetTeam(DefenderTeam);
 
-	SwapButton->OnClicked.AddDynamic(this, &UTeamPanel::OnSwapButtonClicked);
+	AllyNameText->SetText(HudVisual->TeamPanel.AllyTeamName);
+	EnemyNameText->SetText(HudVisual->TeamPanel.EnemyTeamName);
+	AllyToggle->OnCheckStateChanged.AddDynamic(this, &UTeamPanel::OnAllyToggled);
+	EnemyToggle->OnCheckStateChanged.AddDynamic(this, &UTeamPanel::OnEnemyToggled);
 	TurnSubsystem->OnTurnStart.AddDynamic(this, &UTeamPanel::OnTurnStarted);
 
 	if (AUnit* CurrentUnit = TurnSubsystem->GetCurrentUnit())
@@ -45,7 +58,8 @@ void UTeamPanel::NativeConstruct()
 void UTeamPanel::NativeDestruct()
 {
 	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UTeamPanel::OnTurnStarted);
-	SwapButton->OnClicked.RemoveDynamic(this, &UTeamPanel::OnSwapButtonClicked);
+	EnemyToggle->OnCheckStateChanged.RemoveDynamic(this, &UTeamPanel::OnEnemyToggled);
+	AllyToggle->OnCheckStateChanged.RemoveDynamic(this, &UTeamPanel::OnAllyToggled);
 
 	Super::NativeDestruct();
 }
@@ -80,18 +94,22 @@ void UTeamPanel::ShowTeam(ETeamSide Side)
 {
 	DisplayedTeamSide = Side;
 	TeamSwitcher->SetActiveWidgetIndex(static_cast<int32>(Side));
+
+	const bool bEnemyShown = Side != GridSubsystem->GetPlayerTeam()->GetTeamSide();
+	EnemyToggle->SetIsChecked(bEnemyShown);
+	AllyToggle->SetIsChecked(!bEnemyShown);
 	BP_OnTeamSwapped(Side);
 }
 
-void UTeamPanel::OnSwapButtonClicked()
+// A click on the already active button must not leave both unchecked, so the state is always re-applied
+void UTeamPanel::OnEnemyToggled(bool bChecked)
 {
-	BP_OnSwapButtonClicked();
+	ShowTeam(GetAITeam()->GetTeamSide());
+}
 
-	ETeamSide NewSide = (DisplayedTeamSide == ETeamSide::Attacker)
-		? ETeamSide::Defender
-		: ETeamSide::Attacker;
-
-	ShowTeam(NewSide);
+void UTeamPanel::OnAllyToggled(bool bChecked)
+{
+	ShowTeam(GridSubsystem->GetPlayerTeam()->GetTeamSide());
 }
 
 void UTeamPanel::OnTurnStarted(AUnit* Unit)

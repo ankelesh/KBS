@@ -5,7 +5,12 @@
 #include "UnitDetailsPopup.generated.h"
 
 class AUnit;
+class UBorder;
+class UButton;
 class UImage;
+class UStatlineWidget;
+class UArmourRowWidget;
+class UHudVisualDefinition;
 class UTextBlock;
 class UVerticalBox;
 class UHorizontalBox;
@@ -39,10 +44,24 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Unit Details Popup")
 	void Clear();
 
+	// Common look of the HUD bricks; called by the HUD right after construction
+	void SetStyle(UHudVisualDefinition* Visual);
+
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
+
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	UButton* CloseButton;
+
+	// UI Components - Progression
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	UTextBlock* LevelValue;
+
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	UTextBlock* ExpValue;
 
 	// UI Components - Portrait
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
@@ -51,6 +70,9 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	UTextBlock* UnitNameText;
 
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	UTextBlock* UnitDescription;
+
 	// UI Components - Stats
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	UTextBlock* CurrentHealthText;
@@ -58,28 +80,16 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	UTextBlock* MaxHealthText;
 
+	// Shared HUD bricks, styled from the HUD visual definition
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UTextBlock* InitiativeText;
+	TObjectPtr<UStatlineWidget> Statline;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UTextBlock* AccuracyText;
+	TObjectPtr<UArmourRowWidget> ArmourRow;
 
-	// UI Components - Defence
+	// Card behind the popup; coloured from the HUD visual definition
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UTextBlock* ArmourText;
-
-	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UTextBlock* WardsText;
-
-	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UTextBlock* ImmunitiesText;
-
-	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UTextBlock* DamageReductionText;
-
-	// UI Components - Status
-	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UTextBlock* StatusText;
+	TObjectPtr<UBorder> Card;
 
 	// UI Components - Weapon Containers
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
@@ -123,12 +133,15 @@ protected:
 	int32 InitialEffectSlots = 5;
 
 private:
+	UFUNCTION()
+	void HandleCloseClicked();
+
 	void InitializePools();
 	void PopulateStats(AUnit* Unit);
 	void PopulateWeapons(AUnit* Unit);
 	void PopulateAbilities(AUnit* Unit);
 	void PopulateEffects(AUnit* Unit);
-	void PopulateStatus(AUnit* Unit);
+	void PopulateDefence(AUnit* Unit);
 
 	void ResetWeaponSlots();
 	void ResetAbilitySlots();
@@ -152,6 +165,9 @@ private:
 
 	UPROPERTY()
 	TArray<TObjectPtr<UBattleEffectSlotSnapshot>> EffectSlotPool;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UHudVisualDefinition> HudVisual = nullptr;
 
 	// Track how many slots are currently in use
 	int32 WeaponSlotsInUse = 0;

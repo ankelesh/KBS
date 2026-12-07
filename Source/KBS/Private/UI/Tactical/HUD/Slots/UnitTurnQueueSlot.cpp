@@ -1,114 +1,80 @@
 #include "UI/Tactical/HUD/Slots/UnitTurnQueueSlot.h"
-#include "Components/Border.h"
+#include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/UnitActState.h"
+#include "UI/Common/HUD/UnitPortrait.h"
+#include "GameMechanics/Units/Unit.h"
+#include "GameMechanics/Tactical/Grid/BattleTeam.h"
+#include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
+#include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
-#include "GameMechanics/Units/Unit.h"
-#include "GameMechanics/Units/UnitDefinition.h"
-#include "GameMechanics/Units/Components/Config/UnitVisualDefinition.h"
 
-void UUnitTurnQueueSlot::SetupSlot(AUnit* Unit, int32 RolledInitiative, bool bIsCurrentUnit)
+void UUnitTurnQueueSlot::SetStyle(const UHudVisualDefinition* InHudVisual)
 {
-	checkf(Unit, TEXT("UUnitTurnQueueSlot::SetupSlot - Unit is null"));
+	checkf(InHudVisual, TEXT("UUnitTurnQueueSlot: HUD visual definition is null"));
+	HudVisual = InHudVisual;
 
-	TrackedUnit = Unit;
-	UUnitDefinition* UnitDef = Unit->GetUnitDefinition();
+	const FStatusIndicatorStyle& Status = HudVisual->StatusIndicators;
+	checkf(Status.WaitingIcon, TEXT("UUnitTurnQueueSlot: waiting icon is not set in the HUD visual definition"));
 
-	// Set unit name
-	if (UnitName)
-	{
-		FString Name = UnitDef ? UnitDef->UnitName : TEXT("Unknown");
-		UnitName->SetText(FText::FromString(Name));
-		UnitName->SetVisibility(ESlateVisibility::Visible);
-	}
+	TurnSubsystem = GetWorld()->GetSubsystem<UTacTurnSubsystem>();
+	GridSubsystem = GetWorld()->GetSubsystem<UTacGridSubsystem>();
+	checkf(TurnSubsystem && GridSubsystem, TEXT("UUnitTurnQueueSlot: tactical subsystems not found"));
 
-	// Set initiative label
-	if (InitiativeLabel)
-	{
-		FString InitiativeText = FString::Printf(TEXT("%d"), RolledInitiative);
-		InitiativeLabel->SetText(FText::FromString(InitiativeText));
-		InitiativeLabel->SetVisibility(ESlateVisibility::Visible);
-	}
-
-	// Set portrait
-	UUnitVisualDefinition* VisualDef = Unit->GetActiveVisualDefinition();
-	if (Portrait && VisualDef && VisualDef->Portrait)
-	{
-		Portrait->SetBrushFromTexture(VisualDef->Portrait);
-		Portrait->SetVisibility(ESlateVisibility::Visible);
-	}
-
-	// Make border visible
-	if (SlotBorder)
-	{
-		SlotBorder->SetVisibility(ESlateVisibility::Visible);
-		UpdateFrameColor(bIsCurrentUnit);
-	}
-
-	// Call BP hook for custom styling
-	BP_OnSetupSlot(Unit, RolledInitiative, bIsCurrentUnit);
+	PortraitMaterial = UnitPortrait::Bind(Portrait, HudVisual, this);
+	WaitingIcon->SetBrushFromTexture(Status.WaitingIcon);
+	WaitingIcon->SetColorAndOpacity(Status.IconColor);
+	InitiativeLabel->SetColorAndOpacity(FSlateColor(Status.FlankDelayColor));
 }
 
-void UUnitTurnQueueSlot::UpdateFrameColor(bool bIsCurrentUnit)
+void UUnitTurnQueueSlot::SetupSlot(AUnit* Unit, const int32 RolledInitiative, const bool bIsCurrentUnit)
 {
-	const FLinearColor& TeamColor = TrackedUnit->GetTeamSide() == ETeamSide::Defender
-		? DefenderFrameColor
-		: AttackerFrameColor;
+	check(Unit);
+	checkf(HudVisual, TEXT("UUnitTurnQueueSlot: SetStyle must precede SetupSlot"));
+	TrackedUnit = Unit;
 
-	SlotBorder->SetBrushColor(bIsCurrentUnit ? CurrentUnitFrameColor : TeamColor);
+	// Enemy portraits are mirrored to look towards the player's side
+	const bool bAlly = Unit->GetTeamSide() == GridSubsystem->GetPlayerTeam()->GetTeamSide();
+	UnitPortrait::Apply(Portrait, PortraitMaterial, UnitPortrait::FromUnit(Unit, !bAlly));
+
+	// A negative initiative marks a waiting unit: the wait icon takes the place of the number
+	const bool bWaiting = RolledInitiative < 0;
+	InitiativeLabel->SetText(FText::AsNumber(RolledInitiative));
+	InitiativeLabel->SetVisibility(bWaiting ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	WaitingIcon->SetVisibility(bWaiting ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+
+	const FTurnQueueStyle& Queue = HudVisual->TurnQueue;
+	Frame->SetColorAndOpacity(bIsCurrentUnit ? Queue.CurrentUnitFrameColor : (bAlly ? Queue.AllyFrameColor : Queue.EnemyFrameColor));
+
+	const FMedallionStyle& Medallion = HudVisual->Medallion;
+	FLinearColor ActColor;
+	switch (UnitActState::Resolve(Unit, TurnSubsystem->GetTurnState(Unit)))
+	{
+	case EMedallionActState::CannotAct: ActColor = Medallion.CannotActColor; break;
+	case EMedallionActState::Acted:     ActColor = Medallion.ActedColor; break;
+	case EMedallionActState::CanAct:    ActColor = Medallion.CanActColor; break;
+	default: checkNoEntry(); return;
+	}
+	ActSemaphore->SetColorAndOpacity(ActColor);
+
+	SetVisibility(ESlateVisibility::Visible);
 }
 
 void UUnitTurnQueueSlot::Clear()
 {
-	// Clear text elements
-	if (UnitName)
-	{
-		UnitName->SetText(FText::GetEmpty());
-		UnitName->SetVisibility(ESlateVisibility::Collapsed);
-	}
-
-	if (InitiativeLabel)
-	{
-		InitiativeLabel->SetText(FText::GetEmpty());
-		InitiativeLabel->SetVisibility(ESlateVisibility::Collapsed);
-	}
-
-	// Clear portrait
-	if (Portrait)
-	{
-		Portrait->SetBrushFromTexture(nullptr);
-		Portrait->SetVisibility(ESlateVisibility::Collapsed);
-	}
-
-	// Hide border
-	if (SlotBorder)
-	{
-		SlotBorder->SetVisibility(ESlateVisibility::Collapsed);
-	}
-
-	// Call BP hook
-	BP_OnClear();
-}
-
-void UUnitTurnQueueSlot::Clean()
-{
-	// Clear visual data
-	Clear();
-
-	// Unbind unit reference
 	TrackedUnit = nullptr;
-
-	// Call BP hook
-	BP_OnClean();
+	SetVisibility(ESlateVisibility::Collapsed);
 }
 
 FReply UUnitTurnQueueSlot::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
 {
-	// Handle right-click to emit details request
-	if (InMouseEvent.IsMouseButtonDown(EKeys::RightMouseButton) && TrackedUnit)
+	if (InMouseEvent.IsMouseButtonDown(EKeys::RightMouseButton))
 	{
-		OnDetailsRequested.Broadcast(TrackedUnit);
-		return FReply::Handled();
+		if (AUnit* Unit = TrackedUnit.Get())
+		{
+			OnDetailsRequested.Broadcast(Unit);
+			return FReply::Handled();
+		}
 	}
-
 	return Super::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
 }

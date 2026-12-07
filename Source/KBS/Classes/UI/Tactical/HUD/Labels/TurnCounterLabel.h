@@ -5,6 +5,11 @@
 #include "TurnCounterLabel.generated.h"
 
 class UTacTurnSubsystem;
+class UHudVisualDefinition;
+class UButton;
+class UTextBlock;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTurnCounterToggleClicked);
 
 UCLASS()
 class KBS_API UTurnCounterLabel : public UUserWidget
@@ -12,6 +17,16 @@ class KBS_API UTurnCounterLabel : public UUserWidget
 	GENERATED_BODY()
 
 public:
+	// Fired when the player presses the label; the owner decides what it collapses
+	UPROPERTY(BlueprintAssignable, Category = "Events")
+	FOnTurnCounterToggleClicked OnToggleClicked;
+
+	// Must be called before SetCollapsed
+	void SetStyle(const UHudVisualDefinition* InHudVisual);
+
+	// Switches the glyph under the turn number
+	void SetCollapsed(bool bCollapsed);
+
 	// Refresh display with current turn number
 	void Refresh();
 
@@ -29,12 +44,26 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	class UTextBlock* Explanation;
 
+	// The whole label is the collapse button
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UButton> ToggleButton;
+
+	// Collapse / expand glyph below the number
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UTextBlock> ToggleGlyph;
+
+	UPROPERTY()
+	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
+
 	UPROPERTY(BlueprintReadOnly)
 	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;
 
 private:
 	UFUNCTION()
 	void OnRoundStarted(int32 Turn);
+
+	UFUNCTION()
+	void HandleToggleClicked();
 	
 public:
 	// Blueprint hook for custom visual styling when turn updates

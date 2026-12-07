@@ -4,6 +4,9 @@
 #include "UI/Tactical/HUD/Slots/UnitTurnQueueSlot.h"
 #include "UI/Tactical/HUD/TacticalHUD.h"
 #include "Components/VerticalBox.h"
+#include "Components/TextBlock.h"
+#include "UI/Tactical/HUD/Labels/TurnCounterLabel.h"
+#include "UI/Common/HUD/HudVisualDefinition.h"
 #include "UI/Tactical/Controller/TacticalGameController.h"
 
 void UTurnQueuePanel::NativeConstruct()
@@ -24,8 +27,16 @@ void UTurnQueuePanel::NativeConstruct()
 	OwningHUD = TacticalController->GetTacticalHUD();
 	checkf(OwningHUD, TEXT("USpellbookSlot::OnSpellbookButtonClicked - TacticalHUD is null"));
 
+	checkf(UnitTurnQueueSlotClass, TEXT("UnitTurnQueueSlotClass not set in TurnQueuePanel"));
+	HudVisual = OwningHUD->GetHudVisual();
+
+	TurnCounter->SetStyle(HudVisual);
+	TurnCounter->OnToggleClicked.AddDynamic(this, &UTurnQueuePanel::OnToggleClicked);
+	SetCollapsed(HudVisual->TurnQueue.bCollapsedByDefault);
+
 	// Pre-allocate current unit slot
 	CurrentUnitSlot = CreateWidget<UUnitTurnQueueSlot>(this, UnitTurnQueueSlotClass);
+	CurrentUnitSlot->SetStyle(HudVisual);
 	CurrentUnitContainer->AddChild(CurrentUnitSlot);
 	CurrentUnitSlot->OnDetailsRequested.AddDynamic(this, &UTurnQueuePanel::OnUnitDetailsRequested);
 	CurrentUnitSlot->SetVisibility(ESlateVisibility::Collapsed);
@@ -35,6 +46,7 @@ void UTurnQueuePanel::NativeConstruct()
 	for (int32 i = 0; i < MAX_QUEUE_SLOTS; ++i)
 	{
 		UUnitTurnQueueSlot* UtqSlot = CreateWidget<UUnitTurnQueueSlot>(this, UnitTurnQueueSlotClass);
+		UtqSlot->SetStyle(HudVisual);
 		QueueContainer->AddChild(UtqSlot);
 		UtqSlot->OnDetailsRequested.AddDynamic(this, &UTurnQueuePanel::OnUnitDetailsRequested);
 		UtqSlot->SetVisibility(ESlateVisibility::Collapsed);
@@ -52,6 +64,7 @@ void UTurnQueuePanel::NativeConstruct()
 void UTurnQueuePanel::NativeDestruct()
 {
 	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UTurnQueuePanel::OnTurnStart);
+	TurnCounter->OnToggleClicked.RemoveDynamic(this, &UTurnQueuePanel::OnToggleClicked);
 
 	CurrentUnitSlot->OnDetailsRequested.RemoveDynamic(this, &UTurnQueuePanel::OnUnitDetailsRequested);
 
@@ -72,10 +85,19 @@ void UTurnQueuePanel::OnTurnStart(AUnit* Unit)
 
 void UTurnQueuePanel::OnUnitDetailsRequested(AUnit* Unit)
 {
-	if (OwningHUD)
-	{
-		OwningHUD->ShowUnitDetailsPopup(Unit);
-	}
+	OwningHUD->ShowUnitDetailsPopup(Unit);
+}
+
+void UTurnQueuePanel::OnToggleClicked()
+{
+	SetCollapsed(!bCollapsed);
+}
+
+void UTurnQueuePanel::SetCollapsed(const bool bInCollapsed)
+{
+	bCollapsed = bInCollapsed;
+	Content->SetVisibility(bCollapsed ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
+	TurnCounter->SetCollapsed(bCollapsed);
 }
 
 void UTurnQueuePanel::UpdatePanel()
@@ -83,8 +105,12 @@ void UTurnQueuePanel::UpdatePanel()
 	AUnit* CurrentUnit = TurnSubsystem->GetCurrentUnit();
 	UpdateCurrentUnitSlot(CurrentUnit);
 
-	TArray<AUnit*> RemainingUnits = TurnSubsystem->GetRemainingUnits(MAX_QUEUE_SLOTS);
+	const TArray<AUnit*> RemainingUnits = TurnSubsystem->GetRemainingUnits();
 	UpdateQueueSlots(RemainingUnits);
+
+	const int32 Hidden = RemainingUnits.Num() - MAX_QUEUE_SLOTS;
+	OverflowText->SetText(FText::FromString(FString::Printf(TEXT("+%d"), Hidden)));
+	OverflowText->SetVisibility(Hidden > 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 }
 
 void UTurnQueuePanel::UpdateCurrentUnitSlot(AUnit* CurrentUnit)
@@ -93,12 +119,10 @@ void UTurnQueuePanel::UpdateCurrentUnitSlot(AUnit* CurrentUnit)
 	{
 		int32 Initiative = TurnSubsystem->GetUnitInitiative(CurrentUnit);
 		CurrentUnitSlot->SetupSlot(CurrentUnit, Initiative, true);
-		CurrentUnitSlot->SetVisibility(ESlateVisibility::Visible);
 	}
 	else
 	{
 		CurrentUnitSlot->Clear();
-		CurrentUnitSlot->SetVisibility(ESlateVisibility::Collapsed);
 	}
 }
 
@@ -111,12 +135,10 @@ void UTurnQueuePanel::UpdateQueueSlots(const TArray<AUnit*>& RemainingUnits)
 			AUnit* Unit = RemainingUnits[i];
 			int32 Initiative = TurnSubsystem->GetUnitInitiative(Unit);
 			QueueSlots[i]->SetupSlot(Unit, Initiative, false);
-			QueueSlots[i]->SetVisibility(ESlateVisibility::Visible);
 		}
 		else
 		{
 			QueueSlots[i]->Clear();
-			QueueSlots[i]->SetVisibility(ESlateVisibility::Collapsed);
 		}
 	}
 }

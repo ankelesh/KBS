@@ -36,6 +36,7 @@ void UPassiveAbilitySlot::SetupFromAbility(UUnitAbility* Ability, bool bBindToEv
 	{
 		AbilityIcon->SetBrushFromTexture(DisplayData.Icon);
 	}
+	SetToolTipText(FText::FromString(FString::Printf(TEXT("%s\n%s"), *DisplayData.AbilityName, *DisplayData.Description)));
 	SetVisibility(ESlateVisibility::Visible);
 }
 
@@ -49,6 +50,7 @@ void UPassiveAbilitySlot::Clear()
 
 	BoundAbility = nullptr;
 	bIsListeningToEvents = false;
+	SetToolTipText(FText::GetEmpty());
 
 	SetVisibility(ESlateVisibility::Collapsed);
 }

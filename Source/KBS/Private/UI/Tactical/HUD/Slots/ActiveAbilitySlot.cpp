@@ -12,6 +12,8 @@ void UActiveAbilitySlot::NativeConstruct()
 	Super::NativeConstruct();
 
 	SlotButton->OnClicked.AddDynamic(this, &UActiveAbilitySlot::OnSlotButtonClicked);
+	SlotButton->OnHovered.AddDynamic(this, &UActiveAbilitySlot::OnSlotButtonHovered);
+	SlotButton->OnUnhovered.AddDynamic(this, &UActiveAbilitySlot::OnSlotButtonUnhovered);
 
 	// Sync visuals with initial logical state (Hidden)
 	ApplyHiddenVisuals();
@@ -19,6 +21,11 @@ void UActiveAbilitySlot::NativeConstruct()
 
 void UActiveAbilitySlot::NativeDestruct()
 {
+	// Spellbook slots are re-parented on every popup open, which reruns NativeConstruct
+	SlotButton->OnClicked.RemoveDynamic(this, &UActiveAbilitySlot::OnSlotButtonClicked);
+	SlotButton->OnHovered.RemoveDynamic(this, &UActiveAbilitySlot::OnSlotButtonHovered);
+	SlotButton->OnUnhovered.RemoveDynamic(this, &UActiveAbilitySlot::OnSlotButtonUnhovered);
+
 	if (BoundAbility)
 	{
 		BoundAbility->OnAbilityAvailabilityChange.RemoveDynamic(this, &UActiveAbilitySlot::OnAbilityAvailabilityChanged);
@@ -34,6 +41,19 @@ void UActiveAbilitySlot::OnSlotButtonClicked()
 	{
 		OnAbilitySelected.Broadcast(BoundAbility);
 	}
+}
+
+void UActiveAbilitySlot::OnSlotButtonHovered()
+{
+	if (BoundAbility)
+	{
+		OnHoverChanged.Broadcast(BoundAbility);
+	}
+}
+
+void UActiveAbilitySlot::OnSlotButtonUnhovered()
+{
+	OnHoverChanged.Broadcast(nullptr);
 }
 
 void UActiveAbilitySlot::SetAbility(UUnitAbility* NewAbility)
@@ -199,6 +219,21 @@ void UActiveAbilitySlot::Hide()
 bool UActiveAbilitySlot::HasAbility(UUnitAbility* Ability) const
 {
 	return (Ability == BoundAbility);
+}
+
+void UActiveAbilitySlot::SetHotkeyLabel(const FText& Label)
+{
+	if (HotkeyText)
+	{
+		HotkeyText->SetText(Label);
+		HotkeyText->SetVisibility(Label.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	}
+}
+
+void UActiveAbilitySlot::SetIconSize(float Size)
+{
+	IconBox->SetWidthOverride(Size);
+	IconBox->SetHeightOverride(Size);
 }
 
 // Visual state helpers - C++ guarantees essential state, BP hooks add custom styling

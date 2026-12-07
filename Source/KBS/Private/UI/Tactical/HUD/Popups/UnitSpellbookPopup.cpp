@@ -3,10 +3,10 @@
 #include "GameMechanics/Units/Abilities/AbilityInventoryComponent.h"
 #include "GameMechanics/Units/Abilities/UnitAbility.h"
 #include "UI/Tactical/HUD/Slots/ActiveAbilitySlot.h"
+#include "UI/Tactical/HUD/Panels/AbilityTipPanel.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
-#include "Components/WrapBox.h"
-#include "Components/WrapBoxSlot.h"
+#include "Components/UniformGridPanel.h"
 
 DEFINE_LOG_CATEGORY(LogKBSUI);
 
@@ -58,53 +58,30 @@ FReply UUnitSpellbookPopup::NativeOnMouseButtonDown(const FGeometry& InGeometry,
 
 void UUnitSpellbookPopup::InitializePools()
 {
-	// Pre-create ability slots (reserve 10 as specified)
-	if (AbilitySlotClass && AbilityListContainer)
+	checkf(AbilitySlotClass, TEXT("UnitSpellbookPopup: AbilitySlotClass is not set"));
+	AbilityGrid->SetSlotPadding(AbilitySlotPadding);
+	for (int32 i = 0; i < InitialAbilitySlots; ++i)
 	{
-		for (int32 i = 0; i < InitialAbilitySlots; ++i)
-		{
-			UActiveAbilitySlot* NewSlot = CreateWidget<UActiveAbilitySlot>(this, AbilitySlotClass);
-			if (NewSlot)
-			{
-				NewSlot->Expand();
-				NewSlot->SetVisibility(ESlateVisibility::Collapsed);
-				if (UWrapBoxSlot* WrapSlot = Cast<UWrapBoxSlot>(AbilityListContainer->AddChild(NewSlot)))
-				{
-					WrapSlot->SetPadding(AbilitySlotPadding);
-				}
-				AbilitySlotPool.Add(NewSlot);
-			}
-		}
+		AbilitySlotPool.Add(CreateAbilitySlot());
 	}
+}
+
+UActiveAbilitySlot* UUnitSpellbookPopup::CreateAbilitySlot()
+{
+	UActiveAbilitySlot* NewSlot = CreateWidget<UActiveAbilitySlot>(this, AbilitySlotClass);
+	NewSlot->Expand();
+	NewSlot->SetIconSize(AbilityIconSize);
+	NewSlot->SetVisibility(ESlateVisibility::Collapsed);
+	return NewSlot;
 }
 
 UActiveAbilitySlot* UUnitSpellbookPopup::GetOrCreateAbilitySlot()
 {
-	// Reuse existing slot from pool
-	if (AbilitySlotsInUse < AbilitySlotPool.Num())
+	if (AbilitySlotsInUse == AbilitySlotPool.Num())
 	{
-		return AbilitySlotPool[AbilitySlotsInUse++];
+		AbilitySlotPool.Add(CreateAbilitySlot());
 	}
-
-	// Pool exhausted, create new slot and add to pool
-	if (AbilitySlotClass && AbilityListContainer)
-	{
-		UActiveAbilitySlot* NewSlot = CreateWidget<UActiveAbilitySlot>(this, AbilitySlotClass);
-		if (NewSlot)
-		{
-			NewSlot->Expand();
-			NewSlot->SetVisibility(ESlateVisibility::Collapsed);
-			if (UWrapBoxSlot* WrapSlot = Cast<UWrapBoxSlot>(AbilityListContainer->AddChild(NewSlot)))
-			{
-				WrapSlot->SetPadding(AbilitySlotPadding);
-			}
-			AbilitySlotPool.Add(NewSlot);
-			AbilitySlotsInUse++;
-			return NewSlot;
-		}
-	}
-
-	return nullptr;
+	return AbilitySlotPool[AbilitySlotsInUse++];
 }
 
 void UUnitSpellbookPopup::SetupFromUnit(AUnit* Unit)
@@ -129,6 +106,8 @@ void UUnitSpellbookPopup::Clear()
 		TitleText->SetText(DefaultTitleText);
 	}
 
+	TipPanel->Clear();
+
 	// Reset dynamic widgets (hides them, doesn't destroy)
 	ResetAbilitySlots();
 
@@ -139,14 +118,13 @@ void UUnitSpellbookPopup::Clear()
 void UUnitSpellbookPopup::ResetAbilitySlots()
 {
 	// Clean and hide all currently used slots
-	for (int32 i = 0; i < AbilitySlotsInUse && i < AbilitySlotPool.Num(); ++i)
+	for (int32 i = 0; i < AbilitySlotsInUse; ++i)
 	{
-		if (AbilitySlotPool[i])
-		{
-			// Unbind from previous ability
-			AbilitySlotPool[i]->OnAbilitySelected.RemoveDynamic(this, &UUnitSpellbookPopup::OnAbilitySlotClicked);
-			AbilitySlotPool[i]->Clean();
-		}
+		UActiveAbilitySlot* PooledSlot = AbilitySlotPool[i];
+		PooledSlot->OnAbilitySelected.RemoveDynamic(this, &UUnitSpellbookPopup::OnAbilitySlotClicked);
+		PooledSlot->OnHoverChanged.RemoveDynamic(this, &UUnitSpellbookPopup::OnAbilitySlotHovered);
+		PooledSlot->Clean();
+		PooledSlot->RemoveFromParent();
 	}
 	AbilitySlotsInUse = 0;
 }
@@ -165,15 +143,13 @@ void UUnitSpellbookPopup::PopulateAbilities(AUnit* Unit)
 	{
 		if (!Ability) continue;
 
+		const int32 Index = AbilitySlotsInUse;
 		UActiveAbilitySlot* AbilitySlot = GetOrCreateAbilitySlot();
-		if (AbilitySlot)
-		{
-			// Bind to ability and display it
-			AbilitySlot->SetAbility(Ability);
-			AbilitySlot->SetVisibility(ESlateVisibility::Visible);
-			// Listen for ability selection
-			AbilitySlot->OnAbilitySelected.AddDynamic(this, &UUnitSpellbookPopup::OnAbilitySlotClicked);
-		}
+		AbilityGrid->AddChildToUniformGrid(AbilitySlot, Index / Columns, Index % Columns);
+		AbilitySlot->SetAbility(Ability);
+		AbilitySlot->SetVisibility(ESlateVisibility::Visible);
+		AbilitySlot->OnAbilitySelected.AddDynamic(this, &UUnitSpellbookPopup::OnAbilitySlotClicked);
+		AbilitySlot->OnHoverChanged.AddDynamic(this, &UUnitSpellbookPopup::OnAbilitySlotHovered);
 	}
 }
 
@@ -201,4 +177,14 @@ void UUnitSpellbookPopup::OnAbilitySlotClicked(UUnitAbility* Ability)
 	OnCloseRequired.Broadcast();
 
 	bIsProcessingClick = false;
+}
+
+void UUnitSpellbookPopup::OnAbilitySlotHovered(UUnitAbility* Ability)
+{
+	if (Ability)
+	{
+		TipPanel->ShowAbility(Ability);
+		return;
+	}
+	TipPanel->Clear();
 }

@@ -1,7 +1,7 @@
 #include "UI/Tactical/HUD/Panels/AbilityPanel.h"
-#include "UI/Tactical/HUD/Panels/DefaultAbilitiesPanel.h"
+#include "UI/Tactical/HUD/Panels/AbilityTipPanel.h"
 #include "UI/Tactical/HUD/Slots/ActiveAbilitySlot.h"
-#include "UI/Tactical/HUD/Slots/SpellbookSlot.h"
+#include "UI/Tactical/HUD/Snapshots/ActiveAbilitySlotSnapshot.h"
 #include "UI/Tactical/HUD/TacticalHUD.h"
 #include "UI/Tactical/HUD/Popups/UnitSpellbookPopup.h"
 #include "UI/Tactical/Controller/TacticalGameController.h"
@@ -12,14 +12,26 @@
 #include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
 #include "GameMechanics/Tactical/Grid/BattleTeam.h"
 #include "Components/HorizontalBox.h"
+#include "Components/Button.h"
+#include "Components/SizeBox.h"
+#include "UI/Common/HUD/HudVisualDefinition.h"
+
+namespace
+{
+	const TCHAR* DefaultSlotHotkeys[] = {TEXT("1"), TEXT("2"), TEXT("3"), TEXT("4"), TEXT("5")};
+	const TCHAR* OptionalSlotHotkeys[] = {TEXT("Q"), TEXT("W"), TEXT("E"), TEXT("R"), TEXT("T")};
+}
 
 void UAbilityPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
 
-	checkf(DefaultAbilitiesPanel, TEXT("DefaultAbilitiesPanel not bound in AbilityPanel"));
-	checkf(SpellbookSlot, TEXT("SpellbookSlot not bound in AbilityPanel"));
+	checkf(AttackSlot && MoveSlot && WaitSlot && DefendSlot && FleeSlot, TEXT("Default ability slots not bound in AbilityPanel"));
+	checkf(OptionalAbilitiesContainer, TEXT("OptionalAbilitiesContainer not bound in AbilityPanel"));
 	checkf(ActiveAbilitySlotsContainer, TEXT("ActiveAbilitySlotsContainer not bound in AbilityPanel"));
+	checkf(SpellbookContainer && SpellbookButton && SpellbookSpellSlot, TEXT("Spellbook widgets not bound in AbilityPanel"));
+	checkf(TipPanel && TipBox && MainRow, TEXT("TipPanel, TipBox or MainRow not bound in AbilityPanel"));
+	static_assert(UE_ARRAY_COUNT(OptionalSlotHotkeys) == MAX_ACTIVE_ABILITY_SLOTS);
 	checkf(ActiveAbilitySlotClass, TEXT("ActiveAbilitySlotClass not set in AbilityPanel"));
 
 	// Get subsystems - check once on init
@@ -42,11 +54,17 @@ void UAbilityPanel::NativeConstruct()
 	OwningHUD = TacticalController->GetTacticalHUD();
 	checkf(OwningHUD, TEXT("OwningHUD not found in AbilityPanel"));
 
-	// Bind to TurnSubsystem
+	TipPanel->SetMinimized(OwningHUD->GetHudVisual()->AbilityTip.bCollapsedByDefault);
 
+	TArray<UActiveAbilitySlot*> DefaultSlots = GetDefaultSlots();
+	for (int32 i = 0; i < DefaultSlots.Num(); ++i)
+	{
+		DefaultSlots[i]->OnAbilitySelected.AddDynamic(this, &UAbilityPanel::ForwardSelection);
+		DefaultSlots[i]->OnHoverChanged.AddDynamic(this, &UAbilityPanel::HandleSlotHover);
+		DefaultSlots[i]->SetHotkeyLabel(FText::FromString(DefaultSlotHotkeys[i]));
+	}
 
-	// Bind to DefaultAbilitiesPanel
-	DefaultAbilitiesPanel->OnAbilitySelected.AddDynamic(this, &UAbilityPanel::ForwardSelection);
+	SpellbookButton->OnClicked.AddDynamic(this, &UAbilityPanel::OnSpellbookButtonClicked);
 
 	// Bind to Spellbook popup via HUD
 	UUnitSpellbookPopup* SpellbookPopup = OwningHUD->GetSpellbookPopup();
@@ -62,6 +80,8 @@ void UAbilityPanel::NativeConstruct()
 
 		ActiveAbilitySlotsContainer->AddChild(AASlot);
 		AASlot->OnAbilitySelected.AddDynamic(this, &UAbilityPanel::ForwardSelection);
+		AASlot->OnHoverChanged.AddDynamic(this, &UAbilityPanel::HandleSlotHover);
+		AASlot->SetHotkeyLabel(FText::FromString(OptionalSlotHotkeys[i]));
 		ActiveAbilitySlots.Add(AASlot);
 	}
 	TurnSubsystem->OnTurnStart.AddDynamic(this, &UAbilityPanel::OnTurnStarted);
@@ -77,13 +97,18 @@ void UAbilityPanel::NativeDestruct()
 	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UAbilityPanel::OnTurnStarted);
 	UnbindFromInventory();
 
-	// Unbind from DefaultAbilitiesPanel
-	DefaultAbilitiesPanel->OnAbilitySelected.RemoveDynamic(this, &UAbilityPanel::ForwardSelection);
+	for (UActiveAbilitySlot* DefaultSlot : GetDefaultSlots())
+	{
+		DefaultSlot->OnAbilitySelected.RemoveDynamic(this, &UAbilityPanel::ForwardSelection);
+		DefaultSlot->OnHoverChanged.RemoveDynamic(this, &UAbilityPanel::HandleSlotHover);
+	}
+	SpellbookButton->OnClicked.RemoveDynamic(this, &UAbilityPanel::OnSpellbookButtonClicked);
 
 	// Unbind from active ability slots
 	for (UActiveAbilitySlot* AASlot : ActiveAbilitySlots)
 	{
 		AASlot->OnAbilitySelected.RemoveDynamic(this, &UAbilityPanel::ForwardSelection);
+		AASlot->OnHoverChanged.RemoveDynamic(this, &UAbilityPanel::HandleSlotHover);
 	}
 
 	// Unbind from spellbook popup
@@ -95,8 +120,10 @@ void UAbilityPanel::NativeDestruct()
 
 void UAbilityPanel::Clear()
 {
-	// Clear default abilities panel
-	DefaultAbilitiesPanel->Clear();
+	for (UActiveAbilitySlot* DefaultSlot : GetDefaultSlots())
+	{
+		DefaultSlot->Clean();
+	}
 
 	// Clear active ability slots
 	for (UActiveAbilitySlot* AASlot : ActiveAbilitySlots)
@@ -104,8 +131,11 @@ void UAbilityPanel::Clear()
 		AASlot->Clean();
 	}
 
-	// Clear spellbook slot
-	SpellbookSlot->Clear();
+	SpellbookSpellSlot->Clear();
+	SpellbookSpellSlot->SetVisibility(ESlateVisibility::Collapsed);
+	SpellbookContainer->SetVisibility(ESlateVisibility::Collapsed);
+	OptionalAbilitiesContainer->SetVisibility(ESlateVisibility::Collapsed);
+	TipPanel->Clear();
 
 	// Reset state
 	UnbindFromInventory();
@@ -154,16 +184,15 @@ void UAbilityPanel::SetUnit(AUnit* Unit)
 	UAbilityInventoryComponent* Inventory = Unit->GetAbilityInventory();
 	checkf(Inventory, TEXT("Unit has no AbilityInventoryComponent"));
 
-	// Populate default abilities panel
-	DefaultAbilitiesPanel->SetUnit(Unit);
+	SetDefaultAbilities(Inventory);
 
 	// Populate active ability slots
 	PopulateActiveAbilitySlots(Unit);
 
-	// Populate spellbook slot
-	SpellbookSlot->SetupUnit(Unit);
+	SpellbookContainer->SetVisibility(Inventory->IsSpellbookAvailable() ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
 
 	Inventory->OnActiveAbilityChanged.AddUniqueDynamic(this, &UAbilityPanel::SelectAbility);
+	FitTipToSlots();
 	SelectAbility(Inventory->GetCurrentActiveAbility());
 }
 
@@ -195,6 +224,22 @@ void UAbilityPanel::PopulateActiveAbilitySlots(AUnit* Unit)
 	{
 		ActiveAbilitySlots[i]->Clean();
 	}
+
+	OptionalAbilitiesContainer->SetVisibility(SlotIndex > 0 ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+}
+
+void UAbilityPanel::SetDefaultAbilities(UAbilityInventoryComponent* Inventory)
+{
+	AttackSlot->SetAbility(Inventory->GetDefaultAbility(EDefaultAbilitySlot::Attack));
+	MoveSlot->SetAbility(Inventory->GetDefaultAbility(EDefaultAbilitySlot::Move));
+	WaitSlot->SetAbility(Inventory->GetDefaultAbility(EDefaultAbilitySlot::Wait));
+	DefendSlot->SetAbility(Inventory->GetDefaultAbility(EDefaultAbilitySlot::Defend));
+	FleeSlot->SetAbility(Inventory->GetDefaultAbility(EDefaultAbilitySlot::Flee));
+}
+
+TArray<UActiveAbilitySlot*> UAbilityPanel::GetDefaultSlots() const
+{
+	return {AttackSlot, MoveSlot, WaitSlot, DefendSlot, FleeSlot};
 }
 
 void UAbilityPanel::SelectAbility(UUnitAbility* Ability)
@@ -204,13 +249,18 @@ void UAbilityPanel::SelectAbility(UUnitAbility* Ability)
 		return;
 	}
 
-	// Deselect all first
+	checkf(CurrentUnit, TEXT("SelectAbility called without a current unit"));
+
 	DeselectAllSlots();
 
-	// Select in default panel
-	DefaultAbilitiesPanel->SelectAbility(Ability);
+	for (UActiveAbilitySlot* DefaultSlot : GetDefaultSlots())
+	{
+		if (DefaultSlot->HasAbility(Ability))
+		{
+			DefaultSlot->Select();
+		}
+	}
 
-	// Select in active ability slots
 	for (UActiveAbilitySlot* AASlot : ActiveAbilitySlots)
 	{
 		if (AASlot->HasAbility(Ability))
@@ -219,18 +269,62 @@ void UAbilityPanel::SelectAbility(UUnitAbility* Ability)
 		}
 	}
 
-	// Note: SpellbookSlot selection is handled by the SpellbookPopup itself
+	if (CurrentUnit->GetAbilityInventory()->GetSpellbookAbilities().Contains(Ability))
+	{
+		SpellbookSpellSlot->SetupFromAbility(Ability);
+		SpellbookSpellSlot->SetVisibility(ESlateVisibility::Visible);
+	}
+
+	TipPanel->ShowAbility(Ability);
 }
 
 void UAbilityPanel::DeselectAllSlots()
 {
-	// Deselect all default ability slots (handled by DefaultAbilitiesPanel internally)
+	for (UActiveAbilitySlot* DefaultSlot : GetDefaultSlots())
+	{
+		DefaultSlot->Deselect();
+	}
 
 	// Deselect all active ability slots
 	for (UActiveAbilitySlot* AASlot : ActiveAbilitySlots)
 	{
 		AASlot->Deselect();
 	}
+}
+
+void UAbilityPanel::OnSpellbookButtonClicked()
+{
+	checkf(CurrentUnit, TEXT("Spellbook clicked without a current unit"));
+	OwningHUD->ShowSpellbookPopup(CurrentUnit);
+}
+
+void UAbilityPanel::HandleSlotHover(UUnitAbility* Ability)
+{
+	if (Ability)
+	{
+		TipPanel->ShowAbility(Ability);
+		return;
+	}
+
+	if (!CurrentUnit)
+	{
+		return;
+	}
+
+	if (const UUnitAbility* Equipped = CurrentUnit->GetAbilityInventory()->GetCurrentActiveAbility())
+	{
+		TipPanel->ShowAbility(Equipped);
+	}
+	else
+	{
+		TipPanel->Clear();
+	}
+}
+
+void UAbilityPanel::FitTipToSlots()
+{
+	MainRow->ForceLayoutPrepass();
+	TipBox->SetWidthOverride(MainRow->GetDesiredSize().X);
 }
 
 void UAbilityPanel::ForwardSelection(UUnitAbility* Ability)

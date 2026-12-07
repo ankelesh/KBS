@@ -10,6 +10,12 @@
 #include "UI/Tactical/HUD/Snapshots/PassiveAbilitySlotSnapshot.h"
 #include "UI/Tactical/HUD/Snapshots/BattleEffectSlotSnapshot.h"
 #include "UI/Tactical/HUD/Slots/WeaponSlot.h"
+#include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/ArmourSetup.h"
+#include "UI/Common/Widgets/ArmourRowWidget.h"
+#include "UI/Common/Widgets/StatlineWidget.h"
+#include "Components/Border.h"
+#include "Components/Button.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
@@ -22,9 +28,32 @@ void UUnitDetailsPopup::NativeConstruct()
 	// Pre-create widget pools
 	InitializePools();
 
-	// Make widget focusable for modal behavior
 	SetIsFocusable(true);
-	SetKeyboardFocus();
+	CloseButton->OnClicked.AddDynamic(this, &UUnitDetailsPopup::HandleCloseClicked);
+}
+
+void UUnitDetailsPopup::SetStyle(UHudVisualDefinition* Visual)
+{
+	HudVisual = Visual;
+	Card->SetBrushColor(Visual->PanelBackground);
+	ArmourRow->SetStyle(Visual->Armour);
+	Statline->SetStyle(Visual->Statline);
+}
+
+void UUnitDetailsPopup::HandleCloseClicked()
+{
+	OnCloseRequired.Broadcast();
+}
+
+FReply UUnitDetailsPopup::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
+{
+	if (InKeyEvent.GetKey() == EKeys::Escape)
+	{
+		OnCloseRequired.Broadcast();
+		return FReply::Handled();
+	}
+
+	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
 }
 
 void UUnitDetailsPopup::NativeDestruct()
@@ -35,14 +64,13 @@ void UUnitDetailsPopup::NativeDestruct()
 
 FReply UUnitDetailsPopup::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
 {
-	// Right-click anywhere closes the popup
 	if (InMouseEvent.GetEffectingButton() == EKeys::RightMouseButton)
 	{
 		OnCloseRequired.Broadcast();
-		return FReply::Handled();
 	}
 
-	return Super::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
+	// Clicks on the card must not reach the HUD, which treats unhandled clicks as "outside the popup"
+	return FReply::Handled();
 }
 
 void UUnitDetailsPopup::InitializePools()
@@ -217,7 +245,7 @@ void UUnitDetailsPopup::SetupFromUnit(AUnit* Unit)
 
 	// Populate all sections
 	PopulateStats(Unit);
-	PopulateStatus(Unit);
+	PopulateDefence(Unit);
 	PopulateWeapons(Unit);
 	PopulateAbilities(Unit);
 	PopulateEffects(Unit);
@@ -228,15 +256,11 @@ void UUnitDetailsPopup::Clear()
 	// Clear stats
 	if (PortraitImage) PortraitImage->SetBrushFromTexture(nullptr);
 	if (UnitNameText) UnitNameText->SetText(FText::GetEmpty());
+	if (UnitDescription) UnitDescription->SetText(FText::GetEmpty());
 	if (CurrentHealthText) CurrentHealthText->SetText(FText::GetEmpty());
 	if (MaxHealthText) MaxHealthText->SetText(FText::GetEmpty());
-	if (InitiativeText) InitiativeText->SetText(FText::GetEmpty());
-	if (AccuracyText) AccuracyText->SetText(FText::GetEmpty());
-	if (ArmourText) ArmourText->SetText(FText::GetEmpty());
-	if (WardsText) WardsText->SetText(FText::GetEmpty());
-	if (ImmunitiesText) ImmunitiesText->SetText(FText::GetEmpty());
-	if (DamageReductionText) DamageReductionText->SetText(FText::GetEmpty());
-	if (StatusText) StatusText->SetText(FText::GetEmpty());
+	if (LevelValue) LevelValue->SetText(FText::GetEmpty());
+	if (ExpValue) ExpValue->SetText(FText::GetEmpty());
 
 	// Reset dynamic widgets (hides them, doesn't destroy)
 	ResetWeaponSlots();
@@ -321,63 +345,32 @@ void UUnitDetailsPopup::PopulateStats(AUnit* Unit)
 		MaxHealthText->SetText(FText::AsNumber(FMath::RoundToInt(DisplayData.MaxHealth)));
 	}
 
-	// Initiative
-	if (InitiativeText)
-	{
-		InitiativeText->SetText(FText::AsNumber(DisplayData.Initiative));
-	}
+	UnitDescription->SetText(DisplayData.Description);
+	LevelValue->SetText(FText::AsNumber(DisplayData.Level));
+	ExpValue->SetText(FText::Format(NSLOCTEXT("KBS", "UnitDetailsExp", "{0} / {1}"),
+		DisplayData.Experience, DisplayData.ExperienceToNextLevel));
 
-	// Accuracy
-	if (AccuracyText)
-	{
-		AccuracyText->SetText(FText::AsNumber(FMath::RoundToInt(DisplayData.Accuracy)));
-	}
-
-	// Defence stats
-	if (ArmourText)
-	{
-		ArmourText->SetText(FText::FromString(DisplayData.Armour));
-	}
-	if (WardsText)
-	{
-		WardsText->SetText(FText::FromString(DisplayData.Wards));
-	}
-	if (ImmunitiesText)
-	{
-		ImmunitiesText->SetText(FText::FromString(DisplayData.Immunities));
-	}
-	if (DamageReductionText)
-	{
-		DamageReductionText->SetText(FText::AsNumber(DisplayData.DamageReduction));
-	}
 }
 
-void UUnitDetailsPopup::PopulateStatus(AUnit* Unit)
+void UUnitDetailsPopup::PopulateDefence(AUnit* Unit)
 {
-	if (!Unit || !StatusText) return;
+	const FUnitCoreStats& Stats = Unit->GetStats();
 
-	FUnitDisplayData DisplayData = Unit->GetDisplayData();
+	ArmourRow->ApplySetup(ArmourSetup::FromDefense(Stats.Defense, HudVisual->Armour));
 
-	TArray<FString> StatusStrings;
-
-	// Add defending status if active
-	if (DisplayData.bIsDefending)
+	FStatlineSetup StatlineSetup;
+	StatlineSetup.Initiative = Stats.Initiative.GetValue();
+	StatlineSetup.AccuracyPercent = Stats.Accuracy.GetValue();
+	StatlineSetup.DamageResistancePercent = Stats.Defense.DamageReduction.GetValue();
+	for (const EUnitStatus Status : {EUnitStatus::Defending, EUnitStatus::Fleeing, EUnitStatus::Pinned,
+	                                 EUnitStatus::Silenced, EUnitStatus::Disoriented})
 	{
-		StatusStrings.Add(TEXT("Defending"));
+		if (Stats.Status.IsStatusActive(Status))
+		{
+			StatlineSetup.Statuses.Add(Status);
+		}
 	}
-
-	// Add active effects as status indicators
-	if (!DisplayData.ActiveEffectNames.IsEmpty())
-	{
-		StatusStrings.Add(DisplayData.ActiveEffectNames);
-	}
-
-	// Combine all status strings
-	FString FinalStatus = StatusStrings.Num() > 0
-		? FString::Join(StatusStrings, TEXT(", "))
-		: TEXT("None");
-
-	StatusText->SetText(FText::FromString(FinalStatus));
+	Statline->ApplySetup(StatlineSetup);
 }
 
 void UUnitDetailsPopup::PopulateWeapons(AUnit* Unit)

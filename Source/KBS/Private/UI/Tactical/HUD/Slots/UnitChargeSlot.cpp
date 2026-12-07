@@ -6,6 +6,7 @@
 void UUnitChargeSlot::SetupSlot(const FGameplayTag& Tag, int32 Value, const FText& Name, TSoftObjectPtr<UTexture2D> Icon)
 {
 	BoundTag = Tag;
+	SetToolTipText(Name);
 
 	if (ChargeNameText)
 	{

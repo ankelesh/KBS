@@ -2,21 +2,31 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "GameMechanics/Units/Stats/UnitStatusContainer.h"
 #include "UnitTeamSlot.generated.h"
 
 class AUnit;
+class UTacticalHUD;
+struct FUnitCoreStats;
 class UImage;
 class UTextBlock;
-class UButton;
+class UHudVisualDefinition;
+class UTacTurnSubsystem;
+class UTacGridSubsystem;
+class UMaterialInstanceDynamic;
 
-// Light, self-refreshable view of a unit's state for team display
-// Displays portrait, frame, name, and HP overlay; listens to unit events for updates
+// Light, self-refreshable view of a unit's state for team display.
+// Frame = act state, overlays = lost health / death, bottom icons = effects, defend, wait,
+// top corners = wards dot and flank delay. All colors and icons come from the HUD visual definition.
 UCLASS(Blueprintable)
 class KBS_API UUnitTeamSlot : public UUserWidget
 {
 	GENERATED_BODY()
 
 public:
+	// Must be called before SetupUnit
+	void SetStyle(const UHudVisualDefinition* InHudVisual);
+
 	// Set up widget with unit reference (binds to unit events, refreshes display)
 	UFUNCTION(BlueprintCallable, Category = "Unit Team Slot")
 	void SetupUnit(AUnit* InUnit);
@@ -30,52 +40,86 @@ protected:
 	virtual void NativeDestruct() override;
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 
-	// UI Components
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UImage* Portrait;
+	TObjectPtr<UImage> Portrait;
+
+	// Tinted by act state
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UImage> Frame;
+
+	// Unit names are FString in the unit definition, so this text is not localizable
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UTextBlock> Name;
+
+	// Grows from the bottom with lost health; dark red over the whole portrait when dead
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UImage> HPOverlay;
+
+	// Reserved for damage-over-time tinting; collapsed until the DoT source field exists
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UImage> DotOverlay;
+
+	// Green / red / yellow by effect polarity mix, collapsed without effects
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UImage> EffectSemaphore;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UImage* Frame;
+	TObjectPtr<UImage> DefendingIcon;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UTextBlock* Name;
+	TObjectPtr<UImage> WaitingIcon;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UImage* HPOverlay;
+	TObjectPtr<UImage> WardDot;
 
-	// Visual properties
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visuals")
-	FLinearColor OverlayColor = FLinearColor(1.0f, 0.0f, 0.0f, 0.5f);
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visuals")
-	FLinearColor OverlayDeathColor = FLinearColor(0.2f, 0.2f, 0.2f, 0.7f);
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visuals")
-	FLinearColor AttackerFrameColor = FLinearColor::White;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visuals")
-	FLinearColor DefenderFrameColor = FLinearColor(1.0f, 0.5f, 0.0f, 1.0f); // Orange tint
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UTextBlock> FlankDelayText;
 
 	UPROPERTY(BlueprintReadOnly, Category = "State")
 	TWeakObjectPtr<AUnit> BoundUnit = nullptr;
 
 private:
-	// Event handlers
 	UFUNCTION()
 	void OnUnitHealthChange(AUnit* Owner, int32 NewHealth);
 
 	UFUNCTION()
 	void OnUnitDied(AUnit* Unit);
 
-	// Visual update methods
-	void RefreshDisplay();
-	void UpdateHPOverlay();
-	void UpdateFrameColor();
-	void SetHPOverlayHeight(float HealthPercent);
-	void ApplyDeathVisuals();
+	UFUNCTION()
+	void OnUnitStatusChanged(AUnit* Unit, EUnitStatus Status);
 
-	// Helper to get TacticalHUD from player controller
-	class UTacticalHUD* GetTacticalHUD() const;
+	UFUNCTION()
+	void OnUnitStatsModified(AUnit* Unit, FUnitCoreStats& Stats);
+
+	UFUNCTION()
+	void OnEffectsChanged();
+
+	UFUNCTION()
+	void OnTurnEvent(AUnit* Unit);
+
+	void Unbind();
+	void Refresh();
+	void RefreshPortrait();
+	void RefreshFrame();
+	void RefreshHealth();
+	void RefreshEffects();
+	void RefreshStatusIcons();
+	void RefreshWardsAndFlank();
+	static void ShowIcon(UImage* Icon, bool bVisible);
+
+	UTacticalHUD* GetTacticalHUD() const;
+
+	UPROPERTY()
+	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
+
+	UPROPERTY()
+	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;
+
+	UPROPERTY()
+	TObjectPtr<UTacGridSubsystem> GridSubsystem = nullptr;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> PortraitMaterial;
 
 public:
 	// Blueprint hooks for custom visual effects (empty by default, override to add styling)

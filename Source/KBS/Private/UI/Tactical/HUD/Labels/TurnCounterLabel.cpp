@@ -1,10 +1,13 @@
 #include "UI/Tactical/HUD/Labels/TurnCounterLabel.h"
 #include "Components/TextBlock.h"
+#include "Components/Button.h"
+#include "UI/Common/HUD/HudVisualDefinition.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 
 void UTurnCounterLabel::NativeConstruct()
 {
 	Super::NativeConstruct();
+	ToggleButton->OnClicked.AddDynamic(this, &UTurnCounterLabel::HandleToggleClicked);
 
 	// Get TurnSubsystem and bind to OnRoundStart
 	if (UWorld* World = GetWorld())
@@ -20,6 +23,8 @@ void UTurnCounterLabel::NativeConstruct()
 
 void UTurnCounterLabel::NativeDestruct()
 {
+	ToggleButton->OnClicked.RemoveDynamic(this, &UTurnCounterLabel::HandleToggleClicked);
+
 	// Unbind from TurnSubsystem
 	if (TurnSubsystem)
 	{
@@ -28,6 +33,24 @@ void UTurnCounterLabel::NativeDestruct()
 	}
 
 	Super::NativeDestruct();
+}
+
+void UTurnCounterLabel::SetStyle(const UHudVisualDefinition* InHudVisual)
+{
+	checkf(InHudVisual, TEXT("UTurnCounterLabel: HUD visual definition is null"));
+	HudVisual = InHudVisual;
+	Explanation->SetText(HudVisual->TurnQueue.TurnCaption);
+}
+
+void UTurnCounterLabel::SetCollapsed(const bool bCollapsed)
+{
+	checkf(HudVisual, TEXT("UTurnCounterLabel: SetStyle must precede SetCollapsed"));
+	ToggleGlyph->SetText(bCollapsed ? HudVisual->TurnQueue.ExpandGlyph : HudVisual->TurnQueue.CollapseGlyph);
+}
+
+void UTurnCounterLabel::HandleToggleClicked()
+{
+	OnToggleClicked.Broadcast();
 }
 
 void UTurnCounterLabel::OnRoundStarted(int32 Turn)

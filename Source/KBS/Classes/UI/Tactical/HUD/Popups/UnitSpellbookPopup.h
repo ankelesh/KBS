@@ -8,17 +8,19 @@ DECLARE_LOG_CATEGORY_EXTERN(LogKBSUI, Log, All);
 
 class AUnit;
 class UActiveAbilitySlot;
+class UAbilityTipPanel;
 class UUnitAbility;
 class UButton;
 class UTextBlock;
-class UWrapBox;
+class UUniformGridPanel;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAbilitySelected, UUnitAbility*, Ability);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FSpellbookPopupOnCloseRequired);
 
 // Modal popup displaying spellbook abilities from AbilityInventoryComponent
-// Hidden by default, shows clickable ability slots with multiclick protection
-// Closes on ability selection or quit button click
+// Abilities are laid out row by row in a fixed-column grid, slots show icon and name;
+// hovering a slot previews its description in the tip panel.
+// Closes on ability selection, quit button click or right click
 UCLASS(Blueprintable)
 class KBS_API UUnitSpellbookPopup : public UUserWidget
 {
@@ -47,8 +49,13 @@ protected:
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 
 	// UI Components
+	// Slots are placed row-major, Columns per row
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UWrapBox* AbilityListContainer;
+	TObjectPtr<UUniformGridPanel> AbilityGrid;
+
+	// Describes the hovered ability; hidden while nothing is hovered
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UAbilityTipPanel> TipPanel;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	UTextBlock* TitleText;
@@ -64,7 +71,14 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Pool Settings")
 	int32 InitialAbilitySlots = 10;
 
-	// Padding applied around each ability slot in the WrapBox
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI Settings", meta=(ClampMin="1"))
+	int32 Columns = 4;
+
+	// Side of each ability icon in pixels
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI Settings", meta=(ClampMin="16"))
+	float AbilityIconSize = 96.f;
+
+	// Padding applied around each ability slot in the grid
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI Settings")
 	FMargin AbilitySlotPadding = FMargin(6.f);
 
@@ -78,12 +92,17 @@ private:
 	void ResetAbilitySlots();
 
 	UActiveAbilitySlot* GetOrCreateAbilitySlot();
+	UActiveAbilitySlot* CreateAbilitySlot();
 
 	UFUNCTION()
 	void OnCloseButtonClicked();
 
 	UFUNCTION()
 	void OnAbilitySlotClicked(UUnitAbility* Ability);
+
+	// Ability is nullptr when the pointer leaves the slot
+	UFUNCTION()
+	void OnAbilitySlotHovered(UUnitAbility* Ability);
 
 	// Widget pool (never shrinks, only grows as needed)
 	UPROPERTY()

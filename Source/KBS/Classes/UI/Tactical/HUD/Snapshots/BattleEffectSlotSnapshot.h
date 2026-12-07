@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/Common/Widgets/EffectBadgeSetup.h"
 #include "BattleEffectSlotSnapshot.generated.h"
 
 class UBattleEffect;
@@ -20,6 +21,12 @@ public:
 	// Setup from effect data (read-only, no event binding)
 	UFUNCTION(BlueprintCallable, Category = "Battle Effect Slot Snapshot")
 	void SetupFromEffect(UBattleEffect* Effect);
+
+	static FEffectBadgeSetup MakeBadge(UBattleEffect* Effect);
+
+	// Setup from plain data (shared with medallion sockets)
+	UFUNCTION(BlueprintCallable, Category = "Battle Effect Slot Snapshot")
+	void SetupFromBadge(const FEffectBadgeSetup& Badge);
 
 	// Clear and hide widget
 	UFUNCTION(BlueprintCallable, Category = "Battle Effect Slot Snapshot")
