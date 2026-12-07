@@ -12,6 +12,7 @@ struct FUnitStatusContainer;
 enum class EDefaultAbilitySlot : uint8;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnActiveAbilityChanged, UUnitAbility*, Ability);
+DECLARE_MULTICAST_DELEGATE(FOnPassivesChanged);
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class KBS_API UAbilityInventoryComponent : public UActorComponent
@@ -21,6 +22,8 @@ class KBS_API UAbilityInventoryComponent : public UActorComponent
 public:
 	UPROPERTY(BlueprintAssignable, Category = "Abilities|Events")
 	FOnActiveAbilityChanged OnActiveAbilityChanged;
+	// A passive was added or removed
+	FOnPassivesChanged OnPassivesChanged;
 
 	// Lifecycle
 	UAbilityInventoryComponent();

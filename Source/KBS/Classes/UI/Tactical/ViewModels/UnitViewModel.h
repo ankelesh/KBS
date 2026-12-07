@@ -7,7 +7,6 @@
 #include "GameplayTypes/UnitTurnState.h"
 #include "UI/Common/HUD/UnitPortrait.h"
 #include "UI/Common/Widgets/MedallionTypes.h"
-#include "UI/Common/Widgets/AbilityBadgeSetup.h"
 #include "UI/Common/Widgets/ArmourTypes.h"
 #include "UI/Common/Widgets/EffectBadgeSetup.h"
 #include "UI/Common/Widgets/StatlineTypes.h"
@@ -20,6 +19,7 @@ class UUnitActionHistoryComponent;
 class UUnitChargeComponent;
 class UTexture2D;
 class UAbilityViewModel;
+class UPassiveAbilityViewModel;
 class UTacTurnSubsystem;
 class UUnitAbility;
 enum class EDefaultAbilitySlot : uint8;
@@ -170,7 +170,8 @@ public:
 	int32 GetFlankTurns() const { return FlankTurns; }
 	// Active effects in application order
 	const TArray<FEffectBadgeSetup>& GetEffectBadges() const { return EffectBadges; }
-	const TArray<FAbilityBadgeSetup>& GetPassives() const { return Passives; }
+	// Inventory order
+	const TArray<TObjectPtr<UPassiveAbilityViewModel>>& GetPassives() const { return Passives; }
 	// One shield per damage source; views arrange them with ArmourSetup::Arrange
 	const TArray<FArmourShieldSetup>& GetArmour() const { return Armour; }
 	const TArray<FWeaponBadgeSetup>& GetWeapons() const { return Weapons; }
@@ -207,12 +208,13 @@ private:
 	UFUNCTION()
 	void HandleChargeChanged(const FGameplayTag& Tag, int32 NewValue);
 
-	// Everything but the fixed identity fields; Bind and turn boundaries only, events refresh what they touch
+	// Everything but the fixed identity fields and passives; Bind and turn boundaries only, events refresh what they touch
 	void RefreshAll();
 	void RefreshHealth();
 	void RefreshEffects();
 	void RefreshDefense();
 	void RefreshStatline();
+	// Keeps the ViewModels of passives still in the inventory
 	void RefreshPassives();
 	void RefreshWeapons();
 	void RefreshCharges();
@@ -261,7 +263,7 @@ private:
 	TArray<FEffectBadgeSetup> EffectBadges;
 
 	UPROPERTY(FieldNotify, Getter)
-	TArray<FAbilityBadgeSetup> Passives;
+	TArray<TObjectPtr<UPassiveAbilityViewModel>> Passives;
 
 	UPROPERTY(FieldNotify, Getter)
 	TArray<FArmourShieldSetup> Armour;
@@ -275,7 +277,7 @@ private:
 	UPROPERTY(FieldNotify, Getter)
 	FStatlineSetup Statline;
 
-	// Never pruned: active abilities are never removed from an inventory (only passives are, and they have no ViewModel)
+	// Never pruned: active abilities are never removed from an inventory (only passives are, see Passives)
 	UPROPERTY()
 	TMap<TObjectPtr<UUnitAbility>, TObjectPtr<UAbilityViewModel>> AbilityViewModels;
 

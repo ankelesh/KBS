@@ -13,6 +13,7 @@ void UDefensiveInfantryPassive::OnBattleStart()
 	                                        Owner->GetUnitID(), FGuid());
 
 	Owner->GetStats().Status.SetDefending();
+	NotifyTriggered();
 
 	FAbilityUsePayload Payload;
 	Payload.AbilityAssetId    = Config->GetPrimaryAssetId();

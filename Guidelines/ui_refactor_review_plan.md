@@ -69,7 +69,16 @@
   - UUnitViewModel::LastSpell (FieldNotify, set on equip of a spellbook ability, kept across turns); AbilityPanel binds it.
   - TeamPanel auto-switches only when the acting side changes (ActingSide), the player's toggle holds otherwise.
   - Details popup portrait: full art by design (comment).
-- NEXT: C9.
+- C9 done (build OK, BPs compile, PIE by the user):
+  - UUnitAbility::OnTriggered (native, no params) + protected NotifyTriggered(). Called in TryFireReactionAttack (also
+    BraceForImpact, unobserved), ArmourPenetration, ServeAndProtect, EvasiveStance, HistoryActionPassive (after OnTriggered),
+    DefensiveInfantry, ApplyEffectPassive, Paveesa (only if damage changed). Summoned despawn: no notify (unit leaves).
+  - UAbilityInventoryComponent::OnPassivesChanged (Add/RemovePassiveAbility) -> UUnitViewModel::RefreshPassives (reuses VMs
+    by ability; no longer in RefreshAll).
+  - UPassiveAbilityViewModel: Icon/Tooltip fixed at Bind (tooltip key UnitViewModel/PassiveTooltip kept), FieldNotify ProcCount.
+  - UPassiveAbilitySlot: Show(VM) = snapshot (details popup), Follow(VM) = Show + bind ProcCount (info panel), plays the
+    optional ProcFlash widget anim on change (not on bind). FAbilityBadgeSetup deleted (no users).
+- NEXT: Part C complete; only the END OF REFACTOR content list (user's) remains.
 
 # Architecture facts the fixes rely on
 - UTacHudViewModelSubsystem builds unit VMs on Control->TurnReadyForStart (grid ready -> turn ready -> ReadyForStart builds HUD);

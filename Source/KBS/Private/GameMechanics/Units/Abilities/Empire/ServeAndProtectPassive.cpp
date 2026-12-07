@@ -53,6 +53,7 @@ void UServeAndProtectPassive::OnCalculationPhase(FCombatContext& Context, FHitIn
 		Cover.FindOrAdd(Entry.Key) += Entry.Value;
 	if (bFirstCover)
 		Hit.Interfere(this);
+	NotifyTriggered();
 
 	UTacLogSubsystem* LogSubsystem = GetLogSubsystem();
 	check(LogSubsystem);

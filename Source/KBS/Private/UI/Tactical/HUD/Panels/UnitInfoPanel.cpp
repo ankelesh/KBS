@@ -7,6 +7,7 @@
 #include "UI/Tactical/HUD/TacticalHudContext.h"
 #include "UI/Tactical/HUD/Widgets/MedallionWidget.h"
 #include "UI/Tactical/HUD/Slots/PassiveAbilitySlot.h"
+#include "UI/Tactical/ViewModels/PassiveAbilityViewModel.h"
 #include "UI/Tactical/HUD/Snapshots/BattleEffectSlotSnapshot.h"
 #include "UI/Tactical/ViewModels/BattleViewModel.h"
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
@@ -156,9 +157,9 @@ void UUnitInfoPanel::RefreshMedallion()
 void UUnitInfoPanel::RefreshPassives()
 {
 	PassiveSlots.HideAll();
-	for (const FAbilityBadgeSetup& Passive : ShownUnit->GetPassives())
+	for (UPassiveAbilityViewModel* Passive : ShownUnit->GetPassives())
 	{
-		PassiveSlots.Acquire<UPassiveAbilitySlot>().ApplySetup(Passive);
+		PassiveSlots.Acquire<UPassiveAbilitySlot>().Follow(*Passive);
 	}
 }
 

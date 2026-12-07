@@ -28,6 +28,7 @@ void UArmourPenetrationPassive::OnCalculating(FCombatContext& Context, FHitInsta
 	const int32 ArmourBefore = TargetArmour.GetValue(EDamageSource::Physical);
 	TargetArmour.AddMultiplier(ModifierID, ArmourMultiplierPercent, EDamageSource::Physical);
 	Hit.Interfere(this);
+	NotifyTriggered();
 
 	FUnitStatDelta Delta;
 	Delta.ArmourDeltas.Add(EDamageSource::Physical, TargetArmour.GetValue(EDamageSource::Physical) - ArmourBefore);

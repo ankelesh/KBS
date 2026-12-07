@@ -7,6 +7,7 @@ void UApplyEffectPassive::OnBattleStart()
 {
 	TArray<TInstancedStruct<FTacLogStepBase>> UnloggedSteps;
 	ApplyConfiguredEffects(Owner, GetEffectsConfig().Effects, UnloggedSteps);
+	NotifyTriggered();
 }
 
 const UApplyEffectPassiveDefinition& UApplyEffectPassive::GetEffectsConfig() const

@@ -20,6 +20,9 @@ void UPaveesaPassive::OnResultApplied(FCombatContext& Context, FHitInstance& Hit
 		return;
 
 	const int32 DamageTaken = FMath::FloorToInt(Result.Damage * 0.5f);
+	if (DamageTaken == Result.Damage)
+		return;
 	Result.DamageBlocked += Result.Damage - DamageTaken;
 	Result.Damage = DamageTaken;
+	NotifyTriggered();
 }

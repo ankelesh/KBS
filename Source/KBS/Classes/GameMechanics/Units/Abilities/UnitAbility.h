@@ -29,6 +29,7 @@ struct FCombatContext;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnAbilityAvailabilityChange, const UUnitAbility*, Ability, bool, Available);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnAbilityUsed, int32, UsesLeft, bool, Available);
+DECLARE_MULTICAST_DELEGATE(FOnPassiveTriggered);
 UCLASS(Abstract, Blueprintable)
 class KBS_API UUnitAbility : public UObject
 {
@@ -75,7 +76,10 @@ public:
 	FOnAbilityAvailabilityChange OnAbilityAvailabilityChange;
 	UPROPERTY(EditAnywhere, BlueprintAssignable, Category = "Abilities|Events")
 	FOnAbilityUsed OnAbilityUsed;
+	// A passive or reaction fired and changed the outcome
+	FOnPassiveTriggered OnTriggered;
 protected:
+	void NotifyTriggered() const { OnTriggered.Broadcast(); }
 	// Service getters - full chain encapsulated, returns nullptr on any failure
 	UTacGridSubsystem* GetGridSubsystem() const;
 	UTacGridMovementService* GetMovementService() const;

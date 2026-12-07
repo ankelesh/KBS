@@ -115,6 +115,7 @@ void UAbilityInventoryComponent::AddPassiveAbility(UUnitAbility* Ability)
 	checkf(AbilitySubsystem, TEXT("AbilityInventory: TacAbilityEventSubsystem not found"));
 	Ability->Subscribe();
 	AbilitySubsystem->RegisterAbility(Ability);
+	OnPassivesChanged.Broadcast();
 }
 void UAbilityInventoryComponent::RemovePassiveAbility(UUnitAbility* Ability)
 {
@@ -126,6 +127,7 @@ void UAbilityInventoryComponent::RemovePassiveAbility(UUnitAbility* Ability)
 	Ability->Unsubscribe();
 	AbilitySubsystem->UnregisterAbility(Ability);
 	PassiveAbilities.Remove(Ability);
+	OnPassivesChanged.Broadcast();
 }
 void UAbilityInventoryComponent::RegisterPassives()
 {

@@ -259,6 +259,7 @@ bool UUnitAbility::TryFireReactionAttack(AUnit* Target, bool bUseWeapon, UCombat
 	FGuid EventId = LogSubsystem->OpenEvent(ETacLogEventType::Ability, ETacLogEventOrigin::Reaction,
 	                                        Owner->GetUnitID(), LogSubsystem->FindLatestEvent());
 	TArray<FCombatHitResult> HitResults = CombatSubsystem->ResolveReactionAttack(Owner, {Target}, Descriptor);
+	NotifyTriggered();
 
 	FAbilityUsePayload Payload;
 	Payload.AbilityAssetId    = Config->GetPrimaryAssetId();

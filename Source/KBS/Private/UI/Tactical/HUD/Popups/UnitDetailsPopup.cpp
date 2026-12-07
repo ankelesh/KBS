@@ -4,6 +4,7 @@
 #include "UI/Tactical/HUD/Snapshots/ActiveAbilitySlotSnapshot.h"
 #include "UI/Tactical/HUD/Snapshots/BattleEffectSlotSnapshot.h"
 #include "UI/Tactical/HUD/Slots/PassiveAbilitySlot.h"
+#include "UI/Tactical/ViewModels/PassiveAbilityViewModel.h"
 #include "UI/Tactical/HUD/Slots/WeaponSlot.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
 #include "UI/Common/HUD/ArmourSetup.h"
@@ -103,9 +104,9 @@ void UUnitDetailsPopup::SetupFromUnit(const UUnitViewModel* Unit)
 	{
 		ActiveAbilitySlots.Acquire<UActiveAbilitySlotSnapshot>().SetupFromViewModel(Ability);
 	}
-	for (const FAbilityBadgeSetup& Passive : Unit->GetPassives())
+	for (const UPassiveAbilityViewModel* Passive : Unit->GetPassives())
 	{
-		PassiveAbilitySlots.Acquire<UPassiveAbilitySlot>().ApplySetup(Passive);
+		PassiveAbilitySlots.Acquire<UPassiveAbilitySlot>().Show(*Passive);
 	}
 	for (const FEffectBadgeSetup& Effect : Unit->GetEffectBadges())
 	{

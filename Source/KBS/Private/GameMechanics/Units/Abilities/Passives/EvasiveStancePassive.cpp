@@ -1,4 +1,5 @@
 #include "GameMechanics/Units/Abilities/Passives/EvasiveStancePassive.h"
+#include "GameMechanics/Units/Abilities/UnitAbilityDefinition.h"
 #include "GameMechanics/Units/Unit.h"
 #include "GameplayTypes/CombatTypes.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacLogSubsystem.h"
@@ -33,6 +34,7 @@ void UEvasiveStancePassive::OnBeingTargeted(FCombatContext& Context, FHitInstanc
 {
 	Context.Attacker->GetStats().Accuracy.AddFlatModifier(ModifierID, AccuracyPenalty);
 	Hit.Interfere(this);
+	NotifyTriggered();
 
 	UTacLogSubsystem* LogSubsystem = GetLogSubsystem();
 	check(LogSubsystem);

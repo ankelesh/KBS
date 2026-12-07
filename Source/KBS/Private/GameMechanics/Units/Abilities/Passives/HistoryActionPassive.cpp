@@ -51,6 +51,7 @@ void UHistoryActionPassive::HandleActionRecorded(const FGameplayTag& ActionTag, 
 	if (TriggerConfig.bRequireChange && !bChangedFromPrevious)
 		return;
 	OnTriggered();
+	NotifyTriggered();
 }
 
 void UHistoryActionPassive::LogReaction(TArray<TInstancedStruct<FTacLogStepBase>>&& Steps) const

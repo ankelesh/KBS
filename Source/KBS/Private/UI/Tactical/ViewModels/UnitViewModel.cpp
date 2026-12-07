@@ -1,5 +1,6 @@
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "UI/Tactical/ViewModels/AbilityViewModel.h"
+#include "UI/Tactical/ViewModels/PassiveAbilityViewModel.h"
 #include "UI/Common/HUD/UnitActState.h"
 #include "UI/Common/HUD/ArmourSetup.h"
 #include "UI/Common/HUD/EffectBadge.h"
@@ -58,6 +59,8 @@ void UUnitViewModel::Bind(AUnit* InUnit, const bool bInAlly)
 	}
 	Inventory->OnActiveAbilityChanged.AddDynamic(this, &UUnitViewModel::HandleActiveAbilityChanged);
 	HandleActiveAbilityChanged(Inventory->GetCurrentActiveAbility());
+	Inventory->OnPassivesChanged.AddUObject(this, &UUnitViewModel::RefreshPassives);
+	RefreshPassives();
 
 	History = Unit->FindComponentByClass<UUnitActionHistoryComponent>();
 	if (History)
@@ -205,7 +208,6 @@ void UUnitViewModel::RefreshAll()
 	RefreshEffects();
 	RefreshDefense();
 	RefreshStatline();
-	RefreshPassives();
 	RefreshWeapons();
 	RefreshCharges();
 	RefreshAbilities();
@@ -265,14 +267,19 @@ void UUnitViewModel::RefreshStatline()
 
 void UUnitViewModel::RefreshPassives()
 {
-	static const FTextFormat TooltipFormat(LOCTEXT("PassiveTooltip", "{0}\n{1}"));
-	TArray<FAbilityBadgeSetup> NewPassives;
-	for (const UUnitAbility* Ability : Unit->GetAbilityInventory()->GetPassiveAbilities())
+	TArray<TObjectPtr<UPassiveAbilityViewModel>> NewPassives;
+	for (UUnitAbility* Ability : Unit->GetAbilityInventory()->GetPassiveAbilities())
 	{
-		const FAbilityDisplayData DisplayData = Ability->GetAbilityDisplayData();
-		FAbilityBadgeSetup& Badge = NewPassives.AddDefaulted_GetRef();
-		Badge.Icon = DisplayData.Icon;
-		Badge.Tooltip = FText::Format(TooltipFormat, DisplayData.AbilityName, DisplayData.Description);
+		const TObjectPtr<UPassiveAbilityViewModel>* Existing = Passives.FindByPredicate(
+			[Ability](const UPassiveAbilityViewModel* Passive) { return Passive->IsBoundTo(Ability); });
+		if (Existing)
+		{
+			NewPassives.Add(*Existing);
+			continue;
+		}
+		UPassiveAbilityViewModel* Passive = NewObject<UPassiveAbilityViewModel>(this);
+		Passive->Bind(Ability);
+		NewPassives.Add(Passive);
 	}
 	UE_MVVM_SET_PROPERTY_VALUE(Passives, NewPassives);
 }
