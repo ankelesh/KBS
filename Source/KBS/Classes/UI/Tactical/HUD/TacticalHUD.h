@@ -107,10 +107,10 @@ private:
 	void ShowSpellbookPopup(UUnitViewModel* Unit);
 	void ShowUnitDetailsPopup(UUnitViewModel* Unit);
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UTacHudViewModelSubsystem> ViewModels = nullptr;
 
 	UPROPERTY(Transient)

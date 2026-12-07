@@ -52,10 +52,10 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UTextBlock> ToggleGlyph;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UBattleViewModel> Battle = nullptr;
 
 private:

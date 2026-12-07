@@ -80,10 +80,10 @@ private:
 	void HandleFlankChanged();
 	static void ShowIcon(UImage* Icon, bool bVisible);
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UUnitViewModel> Unit = nullptr;
 
 	UPROPERTY(Transient)

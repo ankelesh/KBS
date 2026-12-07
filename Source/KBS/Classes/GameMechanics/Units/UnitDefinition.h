@@ -18,7 +18,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visual")
 	TObjectPtr<UUnitVisualDefinition> VisualDefinition;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Identity")
-	FString UnitName;
+	FText UnitName;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Identity", meta = (MultiLine = true))
 	FText Description;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stats")

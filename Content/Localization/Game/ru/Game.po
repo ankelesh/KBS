@@ -1,0 +1,1842 @@
+﻿# Game Russian translation.
+# Fill out your copyright notice in the Description page of Project Settings.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Game\n"
+"POT-Creation-Date: 2026-12-07 15:09\n"
+"PO-Revision-Date: 2026-12-07 15:09\n"
+"Language-Team: \n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. Key:	A9EFBA8B42BC0CCA9E7E3E9258CF6821
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Common/WBP_Statline.WBP_Statline_C:WidgetTree.AccuracyChipCaption.Text
+#: /Game/_KBS/Blueprints/HUD/Common/WBP_Statline.WBP_Statline_C:WidgetTree.AccuracyChipCaption.Text
+msgctxt ",A9EFBA8B42BC0CCA9E7E3E9258CF6821"
+msgid "Acc"
+msgstr "Точн"
+
+#. Key:	C7945795485161901BC8EC972193C6B3
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Common/WBP_Statline.WBP_Statline_C:WidgetTree.DamageResistanceChipCaption.Text
+#: /Game/_KBS/Blueprints/HUD/Common/WBP_Statline.WBP_Statline_C:WidgetTree.DamageResistanceChipCaption.Text
+msgctxt ",C7945795485161901BC8EC972193C6B3"
+msgid "Res"
+msgstr "Сопр"
+
+#. Key:	C96AAEA14E3E798F85D08490BE33791B
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Common/WBP_Statline.WBP_Statline_C:WidgetTree.InitiativeChipCaption.Text
+#: /Game/_KBS/Blueprints/HUD/Common/WBP_Statline.WBP_Statline_C:WidgetTree.InitiativeChipCaption.Text
+msgctxt ",C96AAEA14E3E798F85D08490BE33791B"
+msgid "Ini"
+msgstr "Ини"
+
+#. Key:	B9EB934342F4E502B907BF9D219BDCB9
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Picker/WBP_PickerHUD.WBP_PickerHUD_C:WidgetTree.FrontHint.Text
+#: /Game/_KBS/Blueprints/HUD/Picker/WBP_PickerHUD.WBP_PickerHUD_C:WidgetTree.FrontHint.Text
+msgctxt ",B9EB934342F4E502B907BF9D219BDCB9"
+msgid "Front rank (faces the enemy)"
+msgstr "Передний ряд (лицом к врагу)"
+
+#. Key:	AD3E80C54D0F858DDA7DA7AC7399A83A
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Picker/WBP_PickerHUD.WBP_PickerHUD_C:WidgetTree.RearHint.Text
+#: /Game/_KBS/Blueprints/HUD/Picker/WBP_PickerHUD.WBP_PickerHUD_C:WidgetTree.RearHint.Text
+msgctxt ",AD3E80C54D0F858DDA7DA7AC7399A83A"
+msgid "Rear rank. Right-click a cell to clear it."
+msgstr "Задний ряд. Правый клик по клетке очищает её."
+
+#. Key:	660434954BD9DBE007F9E9A8FF2288EE
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Picker/WBP_PickerHUD.WBP_PickerHUD_C:WidgetTree.RosterTitle.Text
+#: /Game/_KBS/Blueprints/HUD/Picker/WBP_PickerHUD.WBP_PickerHUD_C:WidgetTree.RosterTitle.Text
+msgctxt ",660434954BD9DBE007F9E9A8FF2288EE"
+msgid "Units: drag onto a cell, right-click for details"
+msgstr "Отряды: перетащите на клетку, правый клик — подробности"
+
+#. Key:	E23B7ABB48CE0E2CBE2C039F9BB9AE81
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Picker/WBP_PickerHUD.WBP_PickerHUD_C:WidgetTree.StartBattleText.Text
+#: /Game/_KBS/Blueprints/HUD/Picker/WBP_PickerHUD.WBP_PickerHUD_C:WidgetTree.StartBattleText.Text
+msgctxt ",E23B7ABB48CE0E2CBE2C039F9BB9AE81"
+msgid "Start battle"
+msgstr "Начать бой"
+
+#. Key:	422C971C44C14C2A6ACE648369A03151
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Picker/WBP_PickerHUD.WBP_PickerHUD_C:WidgetTree.SwapTeamText.Text
+#: /Game/_KBS/Blueprints/HUD/Picker/WBP_PickerHUD.WBP_PickerHUD_C:WidgetTree.SwapTeamText.Text
+msgctxt ",422C971C44C14C2A6ACE648369A03151"
+msgid "Edit other team"
+msgstr "Изменить другую команду"
+
+#. Key:	AF0B426447EE99E98B2A8FAC7FB001AC
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Labels/WBP_TurnCounterLabel.WBP_TurnCounterLabel_C:WidgetTree.Explanation.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Labels/WBP_TurnCounterLabel.WBP_TurnCounterLabel_C:WidgetTree.Explanation.Text
+msgctxt ",AF0B426447EE99E98B2A8FAC7FB001AC"
+msgid "Turn"
+msgstr "Ход"
+
+#. Key:	42B49C3B44AAAB078FB5B7BA0E9DB5BE
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Panels/WBP_ActionHistoryPanel.WBP_ActionHistoryPanel_C:WidgetTree.HistoryHeader.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Panels/WBP_ActionHistoryPanel.WBP_ActionHistoryPanel_C:WidgetTree.HistoryHeader.Text
+msgctxt ",42B49C3B44AAAB078FB5B7BA0E9DB5BE"
+msgid "Sequence"
+msgstr "Серия"
+
+#. Key:	2E7A73074926A1F987D9568DAB9036FD
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Panels/WBP_ChargePanel.WBP_ChargePanel_C:WidgetTree.ChargesHeader.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Panels/WBP_ChargePanel.WBP_ChargePanel_C:WidgetTree.ChargesHeader.Text
+msgctxt ",2E7A73074926A1F987D9568DAB9036FD"
+msgid "Charges"
+msgstr "Заряды"
+
+#. Key:	930CC8684D248496B7FD01854F1D9173
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_BattleResultPopup.WBP_BattleResultPopup_C:WidgetTree.ReturnText.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_BattleResultPopup.WBP_BattleResultPopup_C:WidgetTree.ReturnText.Text
+msgctxt ",930CC8684D248496B7FD01854F1D9173"
+msgid "Leave combat"
+msgstr "Покинуть бой"
+
+#. Key:	539C071442AEE46A1955818B477E9D5C
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_SpellbookPopup.WBP_SpellbookPopup_C:WidgetTree.TextBlock_35.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_SpellbookPopup.WBP_SpellbookPopup_C:WidgetTree.TextBlock_35.Text
+msgctxt ",539C071442AEE46A1955818B477E9D5C"
+msgid "Exit"
+msgstr "Выход"
+
+#. Key:	1E687F854B59DA092D2264AD1704555F
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_SpellbookPopup.WBP_SpellbookPopup_C:WidgetTree.TitleText.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_SpellbookPopup.WBP_SpellbookPopup_C:WidgetTree.TitleText.Text
+msgctxt ",1E687F854B59DA092D2264AD1704555F"
+msgid "Choose a spell"
+msgstr "Выберите заклинание"
+
+#. Key:	A9471A8247F444CC5A6D7580540E98B0
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.ActiveHeader.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.ActiveHeader.Text
+msgctxt ",A9471A8247F444CC5A6D7580540E98B0"
+msgid "Active abilities"
+msgstr "Активные способности"
+
+#. Key:	7D4D72774C5A1D6FFF715FBC94A05880
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.BaseHeader.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.BaseHeader.Text
+msgctxt ",7D4D72774C5A1D6FFF715FBC94A05880"
+msgid "Vitals"
+msgstr "Основное"
+
+#. Key:	4112066E40FB43F201E1BD89D731C904
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.DefenceHeader.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.DefenceHeader.Text
+msgctxt ",4112066E40FB43F201E1BD89D731C904"
+msgid "Defence"
+msgstr "Защита"
+
+#. Key:	B1E526F8416BFF8107B9498B766C2E5F
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.EffectsHeader.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.EffectsHeader.Text
+msgctxt ",B1E526F8416BFF8107B9498B766C2E5F"
+msgid "Active effects"
+msgstr "Активные эффекты"
+
+#. Key:	F6E5081D4BED0D54F529FB8095BD20FC
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.ExpLabel.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.ExpLabel.Text
+msgctxt ",F6E5081D4BED0D54F529FB8095BD20FC"
+msgid "Experience"
+msgstr "Опыт"
+
+#. Key:	4507023945ACC8261BD52DBDA1EEB855
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.ExpValue.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.ExpValue.Text
+msgctxt ",4507023945ACC8261BD52DBDA1EEB855"
+msgid "0"
+msgstr "0"
+
+#. Key:	0163E4374EC1DDD03B47F3A3099DC7E7
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.HealthLabel.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.HealthLabel.Text
+msgctxt ",0163E4374EC1DDD03B47F3A3099DC7E7"
+msgid "Health"
+msgstr "Здоровье"
+
+#. Key:	CC23C8214DE2B15DFF0A8A98F287AFF7
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.LevelLabel.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.LevelLabel.Text
+msgctxt ",CC23C8214DE2B15DFF0A8A98F287AFF7"
+msgid "Level"
+msgstr "Уровень"
+
+#. Key:	9961939B471F81B5EB034CAC29080625
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.LevelValue.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.LevelValue.Text
+msgctxt ",9961939B471F81B5EB034CAC29080625"
+msgid "0"
+msgstr "0"
+
+#. Key:	C4F61EBD44B08599225ED59F5CCD6059
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.PassiveHeader.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.PassiveHeader.Text
+msgctxt ",C4F61EBD44B08599225ED59F5CCD6059"
+msgid "Passive abilities"
+msgstr "Пассивные способности"
+
+#. Key:	AB01A739461D5385B95796BCEC426797
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.ProgressionHeader.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.ProgressionHeader.Text
+msgctxt ",AB01A739461D5385B95796BCEC426797"
+msgid "Progression"
+msgstr "Развитие"
+
+#. Key:	141A4BB34F55AB3670DA978D3731F915
+#. SourceLocation:	/Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.WeaponsHeader.Text
+#: /Game/_KBS/Blueprints/HUD/Tactical/Popups/WBP_UnitDetailsPopup.WBP_UnitDetailsPopup_C:WidgetTree.WeaponsHeader.Text
+msgctxt ",141A4BB34F55AB3670DA978D3731F915"
+msgid "Weapons"
+msgstr "Оружие"
+
+#. Key:	Attack
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.ActionHistory.ActionTypes(0 - Value).ActionTypes.Name
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.ActionHistory.ActionTypes(0 - Value).ActionTypes.Name
+msgctxt "KBS,Attack"
+msgid "Attack"
+msgstr "Атака"
+
+#. Key:	Defend
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.ActionHistory.ActionTypes(1 - Value).ActionTypes.Name
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.ActionHistory.ActionTypes(1 - Value).ActionTypes.Name
+msgctxt "KBS,Defend"
+msgid "Defend"
+msgstr "Защита"
+
+#. Key:	Wait
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.ActionHistory.ActionTypes(2 - Value).ActionTypes.Name
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.ActionHistory.ActionTypes(2 - Value).ActionTypes.Name
+msgctxt "KBS,Wait"
+msgid "Wait"
+msgstr "Ожидание"
+
+#. Key:	TargetLabel_Self
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(1 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(1 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_Self"
+msgid "self"
+msgstr "себя"
+
+#. Key:	TargetLabel_EmptyCell
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(10 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(10 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_EmptyCell"
+msgid "cell"
+msgstr "клетка"
+
+#. Key:	TargetLabel_EmptyCellOrFriendly
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(11 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(11 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_EmptyCellOrFriendly"
+msgid "cell/ally"
+msgstr "клетка/союзн."
+
+#. Key:	TargetLabel_GroundMove
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(12 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(12 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_GroundMove"
+msgid "move"
+msgstr "ход"
+
+#. Key:	TargetLabel_TeleportMovement
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(13 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(13 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_TeleportMovement"
+msgid "teleport"
+msgstr "телепорт"
+
+#. Key:	TargetLabel_Fly
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(14 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(14 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_Fly"
+msgid "fly"
+msgstr "полёт"
+
+#. Key:	TargetLabel_FlyChangeLayer
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(15 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(15 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_FlyChangeLayer"
+msgid "fly"
+msgstr "полёт"
+
+#. Key:	TargetLabel_RestrictedFly
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(16 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(16 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_RestrictedFly"
+msgid "fly"
+msgstr "полёт"
+
+#. Key:	TargetLabel_RestrictedFlyChangeLayer
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(17 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(17 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_RestrictedFlyChangeLayer"
+msgid "fly"
+msgstr "полёт"
+
+#. Key:	TargetLabel_AnyCorpse
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(18 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(18 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_AnyCorpse"
+msgid "corpse"
+msgstr "труп"
+
+#. Key:	TargetLabel_FriendlyCorpse
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(19 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(19 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_FriendlyCorpse"
+msgid "ally corpse"
+msgstr "труп союз."
+
+#. Key:	TargetLabel_ClosestEnemies
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(2 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(2 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_ClosestEnemies"
+msgid "closest"
+msgstr "ближ."
+
+#. Key:	TargetLabel_EnemyCorpse
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(20 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(20 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_EnemyCorpse"
+msgid "enemy corpse"
+msgstr "труп врага"
+
+#. Key:	TargetLabel_AnyNonBlockedCorpse
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(21 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(21 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_AnyNonBlockedCorpse"
+msgid "corpse"
+msgstr "труп"
+
+#. Key:	TargetLabel_FriendlyNonBlockedCorpse
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(22 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(22 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_FriendlyNonBlockedCorpse"
+msgid "ally corpse"
+msgstr "труп союз."
+
+#. Key:	TargetLabel_EnemyNonBlockedCorpse
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(23 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(23 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_EnemyNonBlockedCorpse"
+msgid "enemy corpse"
+msgstr "труп врага"
+
+#. Key:	TargetLabel_AnyUnit
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(24 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(24 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_AnyUnit"
+msgid "any"
+msgstr "любой"
+
+#. Key:	TargetLabel_AllUnits
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(25 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(25 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_AllUnits"
+msgid "all"
+msgstr "все"
+
+#. Key:	TargetLabel_ClosestFriendly
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(26 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(26 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_ClosestFriendly"
+msgid "closest ally"
+msgstr "ближ. союз."
+
+#. Key:	TargetLabel_EmptyCellOrEnemy
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(27 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(27 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_EmptyCellOrEnemy"
+msgid "cell/enemy"
+msgstr "клетка/враг"
+
+#. Key:	TargetLabel_AnyEnemy
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(3 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(3 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_AnyEnemy"
+msgid "enemy"
+msgstr "враг"
+
+#. Key:	TargetLabel_AllEnemies
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(4 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(4 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_AllEnemies"
+msgid "all"
+msgstr "все"
+
+#. Key:	TargetLabel_Area
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(5 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(5 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_Area"
+msgid "area"
+msgstr "обл."
+
+#. Key:	TargetLabel_AreaFriendly
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(6 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(6 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_AreaFriendly"
+msgid "area ally"
+msgstr "обл. союз."
+
+#. Key:	TargetLabel_AreaEnemy
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(7 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(7 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_AreaEnemy"
+msgid "area enemy"
+msgstr "обл. врагов"
+
+#. Key:	TargetLabel_AnyFriendly
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(8 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(8 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_AnyFriendly"
+msgid "ally"
+msgstr "союзн."
+
+#. Key:	TargetLabel_AllFriendlies
+#. SourceLocation:	/Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(9 - Value).TargetLabels
+#: /Game/_KBS/Data/HUD/DA_HudVisual.DA_HudVisual.Weapon.TargetLabels(9 - Value).TargetLabels
+msgctxt "HudVisual,TargetLabel_AllFriendlies"
+msgid "all allies"
+msgstr "все союзн."
+
+#. Key:	DA_unit_Defend_ability.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Default/DA_unit_Defend_ability.DA_unit_Defend_ability.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Default/DA_unit_Defend_ability.DA_unit_Defend_ability.AbilityName
+msgctxt "UnitAbilityDefinition,DA_unit_Defend_ability.AbilityName"
+msgid "Defend"
+msgstr "Защита"
+
+#. Key:	DA_unit_reload_ability.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Default/DA_unit_reload_ability.DA_unit_reload_ability.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Default/DA_unit_reload_ability.DA_unit_reload_ability.AbilityName
+msgctxt "UnitAbilityDefinition,DA_unit_reload_ability.AbilityName"
+msgid "Reload"
+msgstr "Перезарядка"
+
+#. Key:	DA_unit_SimpleMoveAbility.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Default/DA_unit_SimpleMoveAbility.DA_unit_SimpleMoveAbility.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Default/DA_unit_SimpleMoveAbility.DA_unit_SimpleMoveAbility.AbilityName
+msgctxt "UnitAbilityDefinition,DA_unit_SimpleMoveAbility.AbilityName"
+msgid "Move"
+msgstr "Движение"
+
+#. Key:	DA_unit_Wait_Ability.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Default/DA_unit_Wait_Ability.DA_unit_Wait_Ability.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Default/DA_unit_Wait_Ability.DA_unit_Wait_Ability.AbilityName
+msgctxt "UnitAbilityDefinition,DA_unit_Wait_Ability.AbilityName"
+msgid "Wait"
+msgstr "Ожидание"
+
+#. Key:	DA_unitAutoAttackAbility.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Default/DA_unitAutoAttackAbility.DA_unitAutoAttackAbility.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Default/DA_unitAutoAttackAbility.DA_unitAutoAttackAbility.AbilityName
+msgctxt "UnitAbilityDefinition,DA_unitAutoAttackAbility.AbilityName"
+msgid "Auto Attack"
+msgstr "Автоатака"
+
+#. Key:	DA_unitChangeLayerAbility.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Default/DA_unitChangeLayerAbility.DA_unitChangeLayerAbility.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Default/DA_unitChangeLayerAbility.DA_unitChangeLayerAbility.AbilityName
+msgctxt "UnitAbilityDefinition,DA_unitChangeLayerAbility.AbilityName"
+msgid "FlyLand"
+msgstr "Взлёт/посадка"
+
+#. Key:	DA_unitFleeAbility.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Default/DA_unitFleeAbility.DA_unitFleeAbility.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Default/DA_unitFleeAbility.DA_unitFleeAbility.AbilityName
+msgctxt "UnitAbilityDefinition,DA_unitFleeAbility.AbilityName"
+msgid "Flee"
+msgstr "Бегство"
+
+#. Key:	DA_ability_brace_for_impact.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Empire/DA_ability_brace_for_impact.DA_ability_brace_for_impact.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Empire/DA_ability_brace_for_impact.DA_ability_brace_for_impact.AbilityName
+msgctxt "UnitAbilityDefinition,DA_ability_brace_for_impact.AbilityName"
+msgid "Brace for Impact"
+msgstr "Приготовиться к удару"
+
+#. Key:	DA_ability_combined_warfare.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Empire/DA_ability_combined_warfare.DA_ability_combined_warfare.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Empire/DA_ability_combined_warfare.DA_ability_combined_warfare.AbilityName
+msgctxt "UnitAbilityDefinition,DA_ability_combined_warfare.AbilityName"
+msgid "Combined Warfare"
+msgstr "Совместный бой"
+
+#. Key:	DA_ability_fight_another_day.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Empire/DA_ability_fight_another_day.DA_ability_fight_another_day.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Empire/DA_ability_fight_another_day.DA_ability_fight_another_day.AbilityName
+msgctxt "UnitAbilityDefinition,DA_ability_fight_another_day.AbilityName"
+msgid "Fight Another Day"
+msgstr "Сразиться в другой раз"
+
+#. Key:	DA_ability_hit_and_run.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Empire/DA_ability_hit_and_run.DA_ability_hit_and_run.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Empire/DA_ability_hit_and_run.DA_ability_hit_and_run.AbilityName
+msgctxt "UnitAbilityDefinition,DA_ability_hit_and_run.AbilityName"
+msgid "Hit and Run"
+msgstr "Удар и отход"
+
+#. Key:	DA_ability_quick_strike.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Empire/DA_ability_quick_strike.DA_ability_quick_strike.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Empire/DA_ability_quick_strike.DA_ability_quick_strike.AbilityName
+msgctxt "UnitAbilityDefinition,DA_ability_quick_strike.AbilityName"
+msgid "Quick Strike"
+msgstr "Быстрый удар"
+
+#. Key:	DA_ability_raise_ward.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Empire/DA_ability_raise_ward.DA_ability_raise_ward.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Empire/DA_ability_raise_ward.DA_ability_raise_ward.AbilityName
+msgctxt "UnitAbilityDefinition,DA_ability_raise_ward.AbilityName"
+msgid "Raise Ward"
+msgstr "Поднять оберег"
+
+#. Key:	DA_passive_armour_penetration.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Empire/DA_passive_armour_penetration.DA_passive_armour_penetration.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Empire/DA_passive_armour_penetration.DA_passive_armour_penetration.AbilityName
+msgctxt "UnitAbilityDefinition,DA_passive_armour_penetration.AbilityName"
+msgid "Armour Penetration"
+msgstr "Бронебойность"
+
+#. Key:	DA_passive_defensive_infantry.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Empire/DA_passive_defensive_infantry.DA_passive_defensive_infantry.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Empire/DA_passive_defensive_infantry.DA_passive_defensive_infantry.AbilityName
+msgctxt "UnitAbilityDefinition,DA_passive_defensive_infantry.AbilityName"
+msgid "Defensive Infantry"
+msgstr "Оборонительная пехота"
+
+#. Key:	DA_passive_paveesa.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Empire/DA_passive_paveesa.DA_passive_paveesa.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Empire/DA_passive_paveesa.DA_passive_paveesa.AbilityName
+msgctxt "UnitAbilityDefinition,DA_passive_paveesa.AbilityName"
+msgid "Paveesa"
+msgstr "Павеза"
+
+#. Key:	DA_passive_serve_and_protect.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Empire/DA_passive_serve_and_protect.DA_passive_serve_and_protect.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Empire/DA_passive_serve_and_protect.DA_passive_serve_and_protect.AbilityName
+msgctxt "UnitAbilityDefinition,DA_passive_serve_and_protect.AbilityName"
+msgid "Serve and Protect"
+msgstr "Служить и защищать"
+
+#. Key:	DA_passive_apply_effect_paralysis.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Passives/DA_passive_apply_effect_paralysis.DA_passive_apply_effect_paralysis.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Passives/DA_passive_apply_effect_paralysis.DA_passive_apply_effect_paralysis.AbilityName
+msgctxt "UnitAbilityDefinition,DA_passive_apply_effect_paralysis.AbilityName"
+msgid "Paralysed"
+msgstr "Паралич"
+
+#. Key:	DA_shadow_veil_passive.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Passives/DA_shadow_veil_passive.DA_shadow_veil_passive.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Passives/DA_shadow_veil_passive.DA_shadow_veil_passive.AbilityName
+msgctxt "UnitAbilityDefinition,DA_shadow_veil_passive.AbilityName"
+msgid "Shadow Veil"
+msgstr "Теневая вуаль"
+
+#. Key:	DA_quemin_protect_everyone.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Quemin/DA_quemin_protect_everyone.DA_quemin_protect_everyone.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Quemin/DA_quemin_protect_everyone.DA_quemin_protect_everyone.AbilityName
+msgctxt "UnitAbilityDefinition,DA_quemin_protect_everyone.AbilityName"
+msgid "Protect Everyone"
+msgstr "Защитить всех"
+
+#. Key:	DA_antimagic_spell.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_antimagic_spell.DA_antimagic_spell.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_antimagic_spell.DA_antimagic_spell.AbilityName
+msgctxt "UnitAbilityDefinition,DA_antimagic_spell.AbilityName"
+msgid "Antimagic"
+msgstr "Антимагия"
+
+#. Key:	88F97AD54F576D3419FB659A2FD981EE
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_antimagic_spell.DA_antimagic_spell.EmbeddedDescriptor.Name
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_antimagic_spell.DA_antimagic_spell.EmbeddedDescriptor.Name
+msgctxt ",88F97AD54F576D3419FB659A2FD981EE"
+msgid "Antimagic"
+msgstr "Антимагия"
+
+#. Key:	DA_bladestorm_spell.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_bladestorm_spell.DA_bladestorm_spell.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_bladestorm_spell.DA_bladestorm_spell.AbilityName
+msgctxt "UnitAbilityDefinition,DA_bladestorm_spell.AbilityName"
+msgid "Bladestorm"
+msgstr "Буря клинков"
+
+#. Key:	6721B21B4CB647B85BB4CD9B581C5D4B
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_bladestorm_spell.DA_bladestorm_spell.EmbeddedDescriptor.Name
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_bladestorm_spell.DA_bladestorm_spell.EmbeddedDescriptor.Name
+msgctxt ",6721B21B4CB647B85BB4CD9B581C5D4B"
+msgid "Bladestorm"
+msgstr "Буря клинков"
+
+#. Key:	DA_fireball_spell.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_fireball_spell.DA_fireball_spell.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_fireball_spell.DA_fireball_spell.AbilityName
+msgctxt "UnitAbilityDefinition,DA_fireball_spell.AbilityName"
+msgid "Fireball"
+msgstr "Огненный шар"
+
+#. Key:	C3FC503C410FF49A3347DF9CC5CB23FA
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_fireball_spell.DA_fireball_spell.EmbeddedDescriptor.Name
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_fireball_spell.DA_fireball_spell.EmbeddedDescriptor.Name
+msgctxt ",C3FC503C410FF49A3347DF9CC5CB23FA"
+msgid "Fireball"
+msgstr "Огненный шар"
+
+#. Key:	DA_fireball_spell_mage.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_fireball_spell_mage.DA_fireball_spell_mage.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_fireball_spell_mage.DA_fireball_spell_mage.AbilityName
+msgctxt "UnitAbilityDefinition,DA_fireball_spell_mage.AbilityName"
+msgid "Fireball"
+msgstr "Огненный шар"
+
+#. Key:	48FCE9CD492F97BF71E776BF34CF9FF5
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_fireball_spell_mage.DA_fireball_spell_mage.EmbeddedDescriptor.Name
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_fireball_spell_mage.DA_fireball_spell_mage.EmbeddedDescriptor.Name
+msgctxt ",48FCE9CD492F97BF71E776BF34CF9FF5"
+msgid "Fireball"
+msgstr "Огненный шар"
+
+#. Key:	DA_haste_spell.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_haste_spell.DA_haste_spell.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_haste_spell.DA_haste_spell.AbilityName
+msgctxt "UnitAbilityDefinition,DA_haste_spell.AbilityName"
+msgid "Haste"
+msgstr "Ускорение"
+
+#. Key:	41BE7B80417C9EEFA1CA04B10EBE2E40
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_haste_spell.DA_haste_spell.EmbeddedDescriptor.Name
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_haste_spell.DA_haste_spell.EmbeddedDescriptor.Name
+msgctxt ",41BE7B80417C9EEFA1CA04B10EBE2E40"
+msgid "Haste"
+msgstr "Ускорение"
+
+#. Key:	DA_ice_storm_spell.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_ice_storm_spell.DA_ice_storm_spell.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_ice_storm_spell.DA_ice_storm_spell.AbilityName
+msgctxt "UnitAbilityDefinition,DA_ice_storm_spell.AbilityName"
+msgid "Ice Storm"
+msgstr "Ледяная буря"
+
+#. Key:	8EC8E56C4CEAE9DCAC55B2A626553262
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_ice_storm_spell.DA_ice_storm_spell.EmbeddedDescriptor.Name
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_ice_storm_spell.DA_ice_storm_spell.EmbeddedDescriptor.Name
+msgctxt ",8EC8E56C4CEAE9DCAC55B2A626553262"
+msgid "Ice Storm"
+msgstr "Ледяная буря"
+
+#. Key:	DA_ignite_blades_spell.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_ignite_blades_spell.DA_ignite_blades_spell.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_ignite_blades_spell.DA_ignite_blades_spell.AbilityName
+msgctxt "UnitAbilityDefinition,DA_ignite_blades_spell.AbilityName"
+msgid "Ignite Blades"
+msgstr "Пылающие клинки"
+
+#. Key:	4F86880441848FDAAF4FAB80BE0FC980
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_ignite_blades_spell.DA_ignite_blades_spell.EmbeddedDescriptor.Name
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_ignite_blades_spell.DA_ignite_blades_spell.EmbeddedDescriptor.Name
+msgctxt ",4F86880441848FDAAF4FAB80BE0FC980"
+msgid "Ignite Blades"
+msgstr "Пылающие клинки"
+
+#. Key:	DA_lightning_spell.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_lightning_spell.DA_lightning_spell.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_lightning_spell.DA_lightning_spell.AbilityName
+msgctxt "UnitAbilityDefinition,DA_lightning_spell.AbilityName"
+msgid "Lightning"
+msgstr "Молния"
+
+#. Key:	6CA3AE8C4BC649A6F235959796ABA337
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_lightning_spell.DA_lightning_spell.EmbeddedDescriptor.Name
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_lightning_spell.DA_lightning_spell.EmbeddedDescriptor.Name
+msgctxt ",6CA3AE8C4BC649A6F235959796ABA337"
+msgid "Lightning"
+msgstr "Молния"
+
+#. Key:	DA_mind_dominance_spell.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_mind_dominance_spell.DA_mind_dominance_spell.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_mind_dominance_spell.DA_mind_dominance_spell.AbilityName
+msgctxt "UnitAbilityDefinition,DA_mind_dominance_spell.AbilityName"
+msgid "Mind Dominance"
+msgstr "Подчинение разума"
+
+#. Key:	C3B65B8646231F3BC2A94AB6D2F69D0F
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_mind_dominance_spell.DA_mind_dominance_spell.EmbeddedDescriptor.Name
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_mind_dominance_spell.DA_mind_dominance_spell.EmbeddedDescriptor.Name
+msgctxt ",C3B65B8646231F3BC2A94AB6D2F69D0F"
+msgid "Mind Dominance"
+msgstr "Подчинение разума"
+
+#. Key:	DA_stone_skin_spell.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_stone_skin_spell.DA_stone_skin_spell.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_stone_skin_spell.DA_stone_skin_spell.AbilityName
+msgctxt "UnitAbilityDefinition,DA_stone_skin_spell.AbilityName"
+msgid "Stone Skin"
+msgstr "Каменная кожа"
+
+#. Key:	B89DC1374F395C1E4117B6A7C335B243
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_stone_skin_spell.DA_stone_skin_spell.EmbeddedDescriptor.Name
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_stone_skin_spell.DA_stone_skin_spell.EmbeddedDescriptor.Name
+msgctxt ",B89DC1374F395C1E4117B6A7C335B243"
+msgid "Stone Skin"
+msgstr "Каменная кожа"
+
+#. Key:	DA_summon_skeleton_spell.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_summon_skeleton_spell.DA_summon_skeleton_spell.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_summon_skeleton_spell.DA_summon_skeleton_spell.AbilityName
+msgctxt "UnitAbilityDefinition,DA_summon_skeleton_spell.AbilityName"
+msgid "Summon Skeleton"
+msgstr "Призыв скелета"
+
+#. Key:	DA_word_of_power_spell.AbilityName
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_word_of_power_spell.DA_word_of_power_spell.AbilityName
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_word_of_power_spell.DA_word_of_power_spell.AbilityName
+msgctxt "UnitAbilityDefinition,DA_word_of_power_spell.AbilityName"
+msgid "Word of Power"
+msgstr "Слово силы"
+
+#. Key:	74BBF57249B4622FC9C0CCBC9DB777A9
+#. SourceLocation:	/Game/_KBS/Data/Units/Abilities/Spells/DA_word_of_power_spell.DA_word_of_power_spell.EmbeddedDescriptor.Name
+#: /Game/_KBS/Data/Units/Abilities/Spells/DA_word_of_power_spell.DA_word_of_power_spell.EmbeddedDescriptor.Name
+msgctxt ",74BBF57249B4622FC9C0CCBC9DB777A9"
+msgid "Word of Power"
+msgstr "Слово силы"
+
+#. Key:	w_claws
+#. SourceLocation:	/Game/_KBS/Data/Units/Demons/DA_demon_infernii.DA_demon_infernii.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Demons/DA_demon_infernii.DA_demon_infernii.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt "KBS,w_claws"
+msgid "Claws"
+msgstr "Когти"
+
+#. Key:	DA_demon_infernii.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Demons/DA_demon_infernii.DA_demon_infernii.UnitName
+#: /Game/_KBS/Data/Units/Demons/DA_demon_infernii.DA_demon_infernii.UnitName
+msgctxt "UnitDefinition,DA_demon_infernii.UnitName"
+msgid "Infernii"
+msgstr "Инферний"
+
+#. Key:	gunpowder
+#. SourceLocation:	/Game/_KBS/Data/Units/Dwarves/DA_dwarven_militia.DA_dwarven_militia.ComponentEntries(0).ComponentEntries.Config.StructInstance.Entries(0).Entries.DisplayName
+#: /Game/_KBS/Data/Units/Dwarves/DA_dwarven_militia.DA_dwarven_militia.ComponentEntries(0).ComponentEntries.Config.StructInstance.Entries(0).Entries.DisplayName
+msgctxt "KBS,gunpowder"
+msgid "Gunpowder"
+msgstr "Порох"
+
+#. Key:	w_axe
+#. SourceLocation:	/Game/_KBS/Data/Units/Dwarves/DA_dwarven_militia.DA_dwarven_militia.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Dwarves/DA_dwarven_militia.DA_dwarven_militia.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt "KBS,w_axe"
+msgid "Axe"
+msgstr "Топор"
+
+#. Key:	w_pistol
+#. SourceLocation:	/Game/_KBS/Data/Units/Dwarves/DA_dwarven_militia.DA_dwarven_militia.DefaultWeapons(1).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Dwarves/DA_dwarven_militia.DA_dwarven_militia.DefaultWeapons(1).DefaultWeapons.Name
+msgctxt "KBS,w_pistol"
+msgid "Pistol"
+msgstr "Пистолет"
+
+#. Key:	DA_dwarven_militia.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Dwarves/DA_dwarven_militia.DA_dwarven_militia.UnitName
+#: /Game/_KBS/Data/Units/Dwarves/DA_dwarven_militia.DA_dwarven_militia.UnitName
+msgctxt "UnitDefinition,DA_dwarven_militia.UnitName"
+msgid "Dwarven militia"
+msgstr "Гномье ополчение"
+
+#. Key:	453660444B169E811541DD88464DDE96
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/DOT/DA_poison_dot.DA_poison_dot.Name
+#: /Game/_KBS/Data/Units/Effects/DOT/DA_poison_dot.DA_poison_dot.Name
+msgctxt ",453660444B169E811541DD88464DDE96"
+msgid "Poison"
+msgstr "Яд"
+
+#. Key:	AgileDefenceDesc
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/Quemin/DA_effect_agile_defence.DA_effect_agile_defence.Description
+#: /Game/_KBS/Data/Units/Effects/Quemin/DA_effect_agile_defence.DA_effect_agile_defence.Description
+msgctxt "KBS,AgileDefenceDesc"
+msgid "Attackers are less accurate against this unit."
+msgstr "Атакующие менее точны против этого отряда."
+
+#. Key:	AgileDefenceName
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/Quemin/DA_effect_agile_defence.DA_effect_agile_defence.Name
+#: /Game/_KBS/Data/Units/Effects/Quemin/DA_effect_agile_defence.DA_effect_agile_defence.Name
+msgctxt "KBS,AgileDefenceName"
+msgid "Agile Defence"
+msgstr "Ловкая защита"
+
+#. Key:	ProtectEveryoneDesc
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/Quemin/DA_effect_protect_everyone.DA_effect_protect_everyone.Description
+#: /Game/_KBS/Data/Units/Effects/Quemin/DA_effect_protect_everyone.DA_effect_protect_everyone.Description
+msgctxt "KBS,ProtectEveryoneDesc"
+msgid "Incoming damage is halved."
+msgstr "Входящий урон уменьшен вдвое."
+
+#. Key:	ProtectEveryoneName
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/Quemin/DA_effect_protect_everyone.DA_effect_protect_everyone.Name
+#: /Game/_KBS/Data/Units/Effects/Quemin/DA_effect_protect_everyone.DA_effect_protect_everyone.Name
+msgctxt "KBS,ProtectEveryoneName"
+msgid "Protected"
+msgstr "Под защитой"
+
+#. Key:	C120813C400066038C2316B208817F37
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/Stat/DA_effect_frozen.DA_effect_frozen.Description
+#: /Game/_KBS/Data/Units/Effects/Stat/DA_effect_frozen.DA_effect_frozen.Description
+msgctxt ",C120813C400066038C2316B208817F37"
+msgid "Initiative reduced by 10."
+msgstr "Инициатива снижена на 10."
+
+#. Key:	C98C4BDD464825175108A1B8D031EE35
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/Stat/DA_effect_frozen.DA_effect_frozen.Name
+#: /Game/_KBS/Data/Units/Effects/Stat/DA_effect_frozen.DA_effect_frozen.Name
+msgctxt ",C98C4BDD464825175108A1B8D031EE35"
+msgid "Frozen"
+msgstr "Заморожен"
+
+#. Key:	6F47F3424B5B13765BB7EF857EB488A9
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/Stat/DA_effect_haste.DA_effect_haste.Description
+#: /Game/_KBS/Data/Units/Effects/Stat/DA_effect_haste.DA_effect_haste.Description
+msgctxt ",6F47F3424B5B13765BB7EF857EB488A9"
+msgid "Initiative is set to 55."
+msgstr "Инициатива равна 55."
+
+#. Key:	8F8D1790421D7374560C96A6B96C64E8
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/Stat/DA_effect_haste.DA_effect_haste.Name
+#: /Game/_KBS/Data/Units/Effects/Stat/DA_effect_haste.DA_effect_haste.Name
+msgctxt ",8F8D1790421D7374560C96A6B96C64E8"
+msgid "Haste"
+msgstr "Ускорение"
+
+#. Key:	D6239F3C4FDF3C6607BB448E16D7DB79
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/Stat/DA_effect_ignite_blades.DA_effect_ignite_blades.Description
+#: /Game/_KBS/Data/Units/Effects/Stat/DA_effect_ignite_blades.DA_effect_ignite_blades.Description
+msgctxt ",D6239F3C4FDF3C6607BB448E16D7DB79"
+msgid "Physical weapons also deal Fire damage."
+msgstr "Физическое оружие также наносит урон огнём."
+
+#. Key:	B060783D4115429749B0F5A9F8A3A313
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/Stat/DA_effect_ignite_blades.DA_effect_ignite_blades.Name
+#: /Game/_KBS/Data/Units/Effects/Stat/DA_effect_ignite_blades.DA_effect_ignite_blades.Name
+msgctxt ",B060783D4115429749B0F5A9F8A3A313"
+msgid "Ignite Blades"
+msgstr "Пылающие клинки"
+
+#. Key:	36DB9E2540C93F1D6D185397CE1DC7DD
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/Stat/DA_effect_stone_skin.DA_effect_stone_skin.Description
+#: /Game/_KBS/Data/Units/Effects/Stat/DA_effect_stone_skin.DA_effect_stone_skin.Description
+msgctxt ",36DB9E2540C93F1D6D185397CE1DC7DD"
+msgid "Armour against Physical, Fire, Earth, Water, Air and Death is set to 40."
+msgstr "Броня против физического урона, огня, земли, воды, воздуха и смерти равна 40."
+
+#. Key:	42011D464E34C5114D230496A42219B1
+#. SourceLocation:	/Game/_KBS/Data/Units/Effects/Stat/DA_effect_stone_skin.DA_effect_stone_skin.Name
+#: /Game/_KBS/Data/Units/Effects/Stat/DA_effect_stone_skin.DA_effect_stone_skin.Name
+msgctxt ",42011D464E34C5114D230496A42219B1"
+msgid "Stone Skin"
+msgstr "Каменная кожа"
+
+#. Key:	AD8C3FD443E20A3FC9E3D180D6219E3E
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Archer/Archer.Archer.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Archer/Archer.Archer.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",AD8C3FD443E20A3FC9E3D180D6219E3E"
+msgid "Bow"
+msgstr "Лук"
+
+#. Key:	Archer.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Archer/Archer.Archer.UnitName
+#: /Game/_KBS/Data/Units/Empire/Archer/Archer.Archer.UnitName
+msgctxt "UnitDefinition,Archer.UnitName"
+msgid "Archer"
+msgstr "Лучник"
+
+#. Key:	87C05EE543C1AD649616A186A0E8C631
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Healer.Healer.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Healer.Healer.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",87C05EE543C1AD649616A186A0E8C631"
+msgid "Prayer"
+msgstr "Молитва"
+
+#. Key:	Healer.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Healer.Healer.UnitName
+#: /Game/_KBS/Data/Units/Empire/Healer.Healer.UnitName
+msgctxt "UnitDefinition,Healer.UnitName"
+msgid "Healer"
+msgstr "Целитель"
+
+#. Key:	5094F5584E548B819B58398F0C156178
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_guardsman.DA_empire_guardsman.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_guardsman.DA_empire_guardsman.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",5094F5584E548B819B58398F0C156178"
+msgid "Spear"
+msgstr "Копьё"
+
+#. Key:	DA_empire_guardsman.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_guardsman.DA_empire_guardsman.UnitName
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_guardsman.DA_empire_guardsman.UnitName
+msgctxt "UnitDefinition,DA_empire_guardsman.UnitName"
+msgid "Guardsman"
+msgstr "Стражник"
+
+#. Key:	DA_empire_man_at_arms.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_man_at_arms.DA_empire_man_at_arms.UnitName
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_man_at_arms.DA_empire_man_at_arms.UnitName
+msgctxt "UnitDefinition,DA_empire_man_at_arms.UnitName"
+msgid "Man-at-Arms"
+msgstr "Латник"
+
+#. Key:	DA_empire_militiaman.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_militiaman.DA_empire_militiaman.UnitName
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_militiaman.DA_empire_militiaman.UnitName
+msgctxt "UnitDefinition,DA_empire_militiaman.UnitName"
+msgid "Militiaman"
+msgstr "Ополченец"
+
+#. Key:	764BC7D047FF3A6048F772B5ED8E0925
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_pikeman.DA_empire_pikeman.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_pikeman.DA_empire_pikeman.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",764BC7D047FF3A6048F772B5ED8E0925"
+msgid "Pike"
+msgstr "Пика"
+
+#. Key:	DA_empire_pikeman.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_pikeman.DA_empire_pikeman.UnitName
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_pikeman.DA_empire_pikeman.UnitName
+msgctxt "UnitDefinition,DA_empire_pikeman.UnitName"
+msgid "Pikeman"
+msgstr "Пикинёр"
+
+#. Key:	DA_empire_sergeant.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_sergeant.DA_empire_sergeant.UnitName
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_sergeant.DA_empire_sergeant.UnitName
+msgctxt "UnitDefinition,DA_empire_sergeant.UnitName"
+msgid "Sergeant"
+msgstr "Сержант"
+
+#. Key:	4EC4145B4B6296A52EF27DA40D618030
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_shieldbearer.DA_empire_shieldbearer.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_shieldbearer.DA_empire_shieldbearer.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",4EC4145B4B6296A52EF27DA40D618030"
+msgid "Mace"
+msgstr "Булава"
+
+#. Key:	DA_empire_shieldbearer.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_shieldbearer.DA_empire_shieldbearer.UnitName
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_shieldbearer.DA_empire_shieldbearer.UnitName
+msgctxt "UnitDefinition,DA_empire_shieldbearer.UnitName"
+msgid "Shieldbearer"
+msgstr "Щитоносец"
+
+#. Key:	C486536A48F88FDB6A775EBECF849130
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_spearman.DA_empire_spearman.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_spearman.DA_empire_spearman.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",C486536A48F88FDB6A775EBECF849130"
+msgid "Spear"
+msgstr "Копьё"
+
+#. Key:	DA_empire_spearman.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_spearman.DA_empire_spearman.UnitName
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_spearman.DA_empire_spearman.UnitName
+msgctxt "UnitDefinition,DA_empire_spearman.UnitName"
+msgid "Spearman"
+msgstr "Копейщик"
+
+#. Key:	FEA0027541CA6E0DFD6E33886626DBAF
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/fearless/DA_empire_fearless.DA_empire_fearless.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Infantry/fearless/DA_empire_fearless.DA_empire_fearless.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",FEA0027541CA6E0DFD6E33886626DBAF"
+msgid "Axe"
+msgstr "Топор"
+
+#. Key:	DA_empire_fearless.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/fearless/DA_empire_fearless.DA_empire_fearless.UnitName
+#: /Game/_KBS/Data/Units/Empire/Infantry/fearless/DA_empire_fearless.DA_empire_fearless.UnitName
+msgctxt "UnitDefinition,DA_empire_fearless.UnitName"
+msgid "Fearless"
+msgstr "Бесстрашный"
+
+#. Key:	DA_empire_apprentice.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Magic/DA_empire_apprentice.DA_empire_apprentice.UnitName
+#: /Game/_KBS/Data/Units/Empire/Magic/DA_empire_apprentice.DA_empire_apprentice.UnitName
+msgctxt "UnitDefinition,DA_empire_apprentice.UnitName"
+msgid "Apprentice"
+msgstr "Ученик"
+
+#. Key:	0FD2D02E45A43E9E4A27878F20772347
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Magic/DA_empire_archmage.DA_empire_archmage.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Magic/DA_empire_archmage.DA_empire_archmage.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",0FD2D02E45A43E9E4A27878F20772347"
+msgid "Lightning Storm"
+msgstr "Грозовая буря"
+
+#. Key:	DA_empire_archmage.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Magic/DA_empire_archmage.DA_empire_archmage.UnitName
+#: /Game/_KBS/Data/Units/Empire/Magic/DA_empire_archmage.DA_empire_archmage.UnitName
+msgctxt "UnitDefinition,DA_empire_archmage.UnitName"
+msgid "Archmage"
+msgstr "Архимаг"
+
+#. Key:	DA_empire_army_mage.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Magic/DA_empire_army_mage.DA_empire_army_mage.UnitName
+#: /Game/_KBS/Data/Units/Empire/Magic/DA_empire_army_mage.DA_empire_army_mage.UnitName
+msgctxt "UnitDefinition,DA_empire_army_mage.UnitName"
+msgid "Army Mage"
+msgstr "Боевой маг"
+
+#. Key:	DA_empire_charlatan.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Magic/DA_empire_charlatan.DA_empire_charlatan.UnitName
+#: /Game/_KBS/Data/Units/Empire/Magic/DA_empire_charlatan.DA_empire_charlatan.UnitName
+msgctxt "UnitDefinition,DA_empire_charlatan.UnitName"
+msgid "Charlatan"
+msgstr "Шарлатан"
+
+#. Key:	96BFC1E64C639DB53C1A978B762E6AD4
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Magic/DA_empire_mage.DA_empire_mage.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Magic/DA_empire_mage.DA_empire_mage.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",96BFC1E64C639DB53C1A978B762E6AD4"
+msgid "Sparks"
+msgstr "Искры"
+
+#. Key:	DA_empire_mage.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Magic/DA_empire_mage.DA_empire_mage.UnitName
+#: /Game/_KBS/Data/Units/Empire/Magic/DA_empire_mage.DA_empire_mage.UnitName
+msgctxt "UnitDefinition,DA_empire_mage.UnitName"
+msgid "Mage"
+msgstr "Маг"
+
+#. Key:	5C981719411068FAA18EEF82FB4FBC5E
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Pikeman.Pikeman.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Pikeman.Pikeman.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",5C981719411068FAA18EEF82FB4FBC5E"
+msgid "Pike"
+msgstr "Пика"
+
+#. Key:	Pikeman.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Pikeman.Pikeman.UnitName
+#: /Game/_KBS/Data/Units/Empire/Pikeman.Pikeman.UnitName
+msgctxt "UnitDefinition,Pikeman.UnitName"
+msgid "Pikeman"
+msgstr "Пикинёр"
+
+#. Key:	DA_empire_archer.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Ranged/DA_empire_archer.DA_empire_archer.UnitName
+#: /Game/_KBS/Data/Units/Empire/Ranged/DA_empire_archer.DA_empire_archer.UnitName
+msgctxt "UnitDefinition,DA_empire_archer.UnitName"
+msgid "Archer"
+msgstr "Лучник"
+
+#. Key:	6AEBE6F54556B4B13B3E05B19839F7CD
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Ranged/DA_empire_crossbowman.DA_empire_crossbowman.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Ranged/DA_empire_crossbowman.DA_empire_crossbowman.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",6AEBE6F54556B4B13B3E05B19839F7CD"
+msgid "Crossbow"
+msgstr "Арбалет"
+
+#. Key:	DA_empire_crossbowman.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Ranged/DA_empire_crossbowman.DA_empire_crossbowman.UnitName
+#: /Game/_KBS/Data/Units/Empire/Ranged/DA_empire_crossbowman.DA_empire_crossbowman.UnitName
+msgctxt "UnitDefinition,DA_empire_crossbowman.UnitName"
+msgid "Crossbowman"
+msgstr "Арбалетчик"
+
+#. Key:	DA_empire_horse_archer.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Ranged/DA_empire_horse_archer.DA_empire_horse_archer.UnitName
+#: /Game/_KBS/Data/Units/Empire/Ranged/DA_empire_horse_archer.DA_empire_horse_archer.UnitName
+msgctxt "UnitDefinition,DA_empire_horse_archer.UnitName"
+msgid "Horse Archer"
+msgstr "Конный лучник"
+
+#. Key:	DA_empire_ratnik.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Ranged/DA_empire_ratnik.DA_empire_ratnik.UnitName
+#: /Game/_KBS/Data/Units/Empire/Ranged/DA_empire_ratnik.DA_empire_ratnik.UnitName
+msgctxt "UnitDefinition,DA_empire_ratnik.UnitName"
+msgid "Ratnik"
+msgstr "Ратник"
+
+#. Key:	DA_empire_skirmisher.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Ranged/DA_empire_skirmisher.DA_empire_skirmisher.UnitName
+#: /Game/_KBS/Data/Units/Empire/Ranged/DA_empire_skirmisher.DA_empire_skirmisher.UnitName
+msgctxt "UnitDefinition,DA_empire_skirmisher.UnitName"
+msgid "Skirmisher"
+msgstr "Застрельщик"
+
+#. Key:	54C8E81B47D788754427B198817B21CE
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Ranged/DA_empire_vityaz.DA_empire_vityaz.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Ranged/DA_empire_vityaz.DA_empire_vityaz.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",54C8E81B47D788754427B198817B21CE"
+msgid "Sabre"
+msgstr "Сабля"
+
+#. Key:	7F8F91FE44682F510DE528A9308FE549
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Ranged/DA_empire_vityaz.DA_empire_vityaz.DefaultWeapons(1).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Ranged/DA_empire_vityaz.DA_empire_vityaz.DefaultWeapons(1).DefaultWeapons.Name
+msgctxt ",7F8F91FE44682F510DE528A9308FE549"
+msgid "Bow"
+msgstr "Лук"
+
+#. Key:	DA_empire_vityaz.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Ranged/DA_empire_vityaz.DA_empire_vityaz.UnitName
+#: /Game/_KBS/Data/Units/Empire/Ranged/DA_empire_vityaz.DA_empire_vityaz.UnitName
+msgctxt "UnitDefinition,DA_empire_vityaz.UnitName"
+msgid "Vityaz"
+msgstr "Витязь"
+
+#. Key:	EE7385314414436E51754287D41D6E5C
+#. SourceLocation:	/Game/_KBS/Data/Units/League/DA_batov.DA_batov.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/League/DA_batov.DA_batov.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",EE7385314414436E51754287D41D6E5C"
+msgid "Death Breath"
+msgstr "Дыхание смерти"
+
+#. Key:	DA_batov.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/League/DA_batov.DA_batov.UnitName
+#: /Game/_KBS/Data/Units/League/DA_batov.DA_batov.UnitName
+msgctxt "UnitDefinition,DA_batov.UnitName"
+msgid "Batov"
+msgstr "Батов"
+
+#. Key:	A207D99B401C4EDA44340DB8216C8FE8
+#. SourceLocation:	/Game/_KBS/Data/Units/League/DA_league_warrior_of_the_past.DA_league_warrior_of_the_past.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/League/DA_league_warrior_of_the_past.DA_league_warrior_of_the_past.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",A207D99B401C4EDA44340DB8216C8FE8"
+msgid "Mace"
+msgstr "Булава"
+
+#. Key:	DA_league_warrior_of_the_past.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/League/DA_league_warrior_of_the_past.DA_league_warrior_of_the_past.UnitName
+#: /Game/_KBS/Data/Units/League/DA_league_warrior_of_the_past.DA_league_warrior_of_the_past.UnitName
+msgctxt "UnitDefinition,DA_league_warrior_of_the_past.UnitName"
+msgid "Warrior of the Past"
+msgstr "Воин прошлого"
+
+#. Key:	AB1729D8486C3DC666E103A3BA72F1B1
+#. SourceLocation:	/Game/_KBS/Data/Units/League/DA_skeleton.DA_skeleton.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/League/DA_skeleton.DA_skeleton.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",AB1729D8486C3DC666E103A3BA72F1B1"
+msgid "Mace"
+msgstr "Булава"
+
+#. Key:	DA_skeleton.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/League/DA_skeleton.DA_skeleton.UnitName
+#: /Game/_KBS/Data/Units/League/DA_skeleton.DA_skeleton.UnitName
+msgctxt "UnitDefinition,DA_skeleton.UnitName"
+msgid "Skeleton"
+msgstr "Скелет"
+
+#. Key:	DA_unit_punchbag.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Neutral/DA_unit_punchbag.DA_unit_punchbag.UnitName
+#: /Game/_KBS/Data/Units/Neutral/DA_unit_punchbag.DA_unit_punchbag.UnitName
+msgctxt "UnitDefinition,DA_unit_punchbag.UnitName"
+msgid "Punchbag"
+msgstr "Груша"
+
+#. Key:	9340BDE74E25B52153481CBABA39E528
+#. SourceLocation:	/Game/_KBS/Data/Units/Neutral/DA_unit_wolf.DA_unit_wolf.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Neutral/DA_unit_wolf.DA_unit_wolf.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",9340BDE74E25B52153481CBABA39E528"
+msgid "Claws"
+msgstr "Когти"
+
+#. Key:	DA_unit_wolf.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Neutral/DA_unit_wolf.DA_unit_wolf.UnitName
+#: /Game/_KBS/Data/Units/Neutral/DA_unit_wolf.DA_unit_wolf.UnitName
+msgctxt "UnitDefinition,DA_unit_wolf.UnitName"
+msgid "Wolf"
+msgstr "Волк"
+
+#. Key:	RecSequencereward
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Name
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Name
+msgctxt "KBS,RecSequencereward"
+msgid "Sequence reward"
+msgstr "Награда за серию"
+
+#. Key:	FE40FD99493EEF84ADB8F6A2C443177C
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",FE40FD99493EEF84ADB8F6A2C443177C"
+msgid "Spear"
+msgstr "Копьё"
+
+#. Key:	F3BA6EF54FBC2E2B6D9BB8A3CD08C0EA
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.DefaultWeapons(1).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.DefaultWeapons(1).DefaultWeapons.Name
+msgctxt ",F3BA6EF54FBC2E2B6D9BB8A3CD08C0EA"
+msgid "Bow"
+msgstr "Лук"
+
+#. Key:	DA_quemin_recruit.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.UnitName
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.UnitName
+msgctxt "UnitDefinition,DA_quemin_recruit.UnitName"
+msgid "Recruit"
+msgstr "Новобранец"
+
+#. Key:	AttackDesc
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.ComponentEntries(0).ComponentEntries.Config.StructInstance.ActionDescriptions(0 - Value).ActionDescriptions
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.ComponentEntries(0).ComponentEntries.Config.StructInstance.ActionDescriptions(0 - Value).ActionDescriptions
+msgctxt "KBS,AttackDesc"
+msgid "Changing to Attack grants a physical ward."
+msgstr "Смена на Атаку даёт физический оберег."
+
+#. Key:	DefendDesc
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.ComponentEntries(0).ComponentEntries.Config.StructInstance.ActionDescriptions(1 - Value).ActionDescriptions
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.ComponentEntries(0).ComponentEntries.Config.StructInstance.ActionDescriptions(1 - Value).ActionDescriptions
+msgctxt "KBS,DefendDesc"
+msgid "Changing to Defend grants Evasive Stance."
+msgstr "Смена на Защиту даёт Уклончивую стойку."
+
+#. Key:	WaitDesc
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.ComponentEntries(0).ComponentEntries.Config.StructInstance.ActionDescriptions(2 - Value).ActionDescriptions
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.ComponentEntries(0).ComponentEntries.Config.StructInstance.ActionDescriptions(2 - Value).ActionDescriptions
+msgctxt "KBS,WaitDesc"
+msgid "Changing to Wait heals 20% of max HP."
+msgstr "Смена на Ожидание лечит 20% макс. здоровья."
+
+#. Key:	ProtectEveryoneRewardDesc
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Description
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Description
+msgctxt "KBS,ProtectEveryoneRewardDesc"
+msgid "Complete the sequence: allies take 50% damage."
+msgstr "Завершите серию: союзники получают 50% урона."
+
+#. Key:	ProtectEveryone
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Name
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Name
+msgctxt "KBS,ProtectEveryone"
+msgid "Protect Everyone"
+msgstr "Защитить всех"
+
+#. Key:	E2455F3146BD2086C49E7E8B785FC5CD
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",E2455F3146BD2086C49E7E8B785FC5CD"
+msgid "Spear"
+msgstr "Копьё"
+
+#. Key:	DA_quemin_warrior.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.UnitName
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.UnitName
+msgctxt "UnitDefinition,DA_quemin_warrior.UnitName"
+msgid "Warrior"
+msgstr "Воин"
+
+#. Key:	7BA0655546F5DD0085E5E8B6ABEB8A9F
+#. SourceLocation:	/Game/_KBS/Data/Units/Weapons/DA_death_breath_weapon.DA_death_breath_weapon.NameOverride
+#: /Game/_KBS/Data/Units/Weapons/DA_death_breath_weapon.DA_death_breath_weapon.NameOverride
+msgctxt ",7BA0655546F5DD0085E5E8B6ABEB8A9F"
+msgid "Death Breath"
+msgstr "Дыхание смерти"
+
+#. Key:	B3AE3AE24D8140608FCD259278F0870C
+#. SourceLocation:	/Game/_KBS/Data/Units/Weapons/Healing/DA_healing_magic.DA_healing_magic.NameOverride
+#: /Game/_KBS/Data/Units/Weapons/Healing/DA_healing_magic.DA_healing_magic.NameOverride
+msgctxt ",B3AE3AE24D8140608FCD259278F0870C"
+msgid "Healing prayer"
+msgstr "Исцеляющая молитва"
+
+#. Key:	A9CDEECB4A54D778BD94AB9C199589A9
+#. SourceLocation:	/Game/_KBS/Data/Units/Weapons/Physical/DA_claws_weapon.DA_claws_weapon.NameOverride
+#: /Game/_KBS/Data/Units/Weapons/Physical/DA_claws_weapon.DA_claws_weapon.NameOverride
+msgctxt ",A9CDEECB4A54D778BD94AB9C199589A9"
+msgid "Claws"
+msgstr "Когти"
+
+#. Key:	EE2C01FD450DF4FDF82C3884BFF9DF89
+#. SourceLocation:	/Game/_KBS/Data/Units/Weapons/Physical/DA_mace_weapon.DA_mace_weapon.NameOverride
+#: /Game/_KBS/Data/Units/Weapons/Physical/DA_mace_weapon.DA_mace_weapon.NameOverride
+msgctxt ",EE2C01FD450DF4FDF82C3884BFF9DF89"
+msgid "Mace"
+msgstr "Булава"
+
+#. Key:	3EBFE5F049BE136132CEAD86C063591E
+#. SourceLocation:	/Game/_KBS/Data/Units/Weapons/Physical/DA_spear_weapon.DA_spear_weapon.NameOverride
+#: /Game/_KBS/Data/Units/Weapons/Physical/DA_spear_weapon.DA_spear_weapon.NameOverride
+msgctxt ",3EBFE5F049BE136132CEAD86C063591E"
+msgid "Spear"
+msgstr "Копьё"
+
+#. Key:	Attacker
+#. SourceLocation:	Source/KBS/Classes/GameplayTypes/TeamConstants.h(15)
+#: Source/KBS/Classes/GameplayTypes/TeamConstants.h(15)
+msgctxt "TeamSide,Attacker"
+msgid "Attacker"
+msgstr "Атакующий"
+
+#. Key:	Defender
+#. SourceLocation:	Source/KBS/Classes/GameplayTypes/TeamConstants.h(16)
+#: Source/KBS/Classes/GameplayTypes/TeamConstants.h(16)
+msgctxt "TeamSide,Defender"
+msgid "Defender"
+msgstr "Защитник"
+
+#. Key:	CombatLogCollapse
+#. SourceLocation:	Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(31)
+#: Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(31)
+msgctxt "KBS,CombatLogCollapse"
+msgid "Collapse ^"
+msgstr "Свернуть ^"
+
+#. Key:	CombatLogExpand
+#. SourceLocation:	Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(34)
+#: Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(34)
+msgctxt "KBS,CombatLogExpand"
+msgid "Combat log v"
+msgstr "Журнал боя v"
+
+#. Key:	TeamPanelAllies
+#. SourceLocation:	Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(54)
+#: Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(54)
+msgctxt "KBS,TeamPanelAllies"
+msgid "Allies"
+msgstr "Союзники"
+
+#. Key:	TeamPanelEnemies
+#. SourceLocation:	Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(57)
+#: Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(57)
+msgctxt "KBS,TeamPanelEnemies"
+msgid "Enemies"
+msgstr "Враги"
+
+#. Key:	TurnQueueTurnCaption
+#. SourceLocation:	Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(30)
+#: Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(30)
+msgctxt "KBS,TurnQueueTurnCaption"
+msgid "Turn"
+msgstr "Ход"
+
+#. Key:	TurnQueueCollapse
+#. SourceLocation:	Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(34)
+#: Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(34)
+msgctxt "KBS,TurnQueueCollapse"
+msgid "^"
+msgstr "^"
+
+#. Key:	TurnQueueExpand
+#. SourceLocation:	Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(37)
+#: Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(37)
+msgctxt "KBS,TurnQueueExpand"
+msgid "v"
+msgstr "v"
+
+#. Key:	DisplayDescription
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Abilities/UnitAbility.cpp(128)
+#: Source/KBS/Private/GameMechanics/Units/Abilities/UnitAbility.cpp(128)
+msgctxt "UnitAbility,DisplayDescription"
+msgid "{0} - {1}"
+msgstr "{0} - {1}"
+
+#. Key:	MissingPresentation
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Abilities/UnitAbilityDefinition.cpp(12)
+#: Source/KBS/Private/GameMechanics/Units/Abilities/UnitAbilityDefinition.cpp(12)
+msgctxt "AbilityValidation,MissingPresentation"
+msgid "Ability '{0}' has BattleEffects but no Presentation manifest assigned. Combat-step visuals (delivery, projectile) will be skipped."
+msgstr "Способность '{0}' имеет BattleEffects, но не назначен манифест Presentation. Визуальные эффекты шагов боя (доставка, снаряд) будут пропущены."
+
+#. Key:	ParalysisName
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/BattleEffects/StatusBattleEffectDataAsset.cpp(5)
+#: Source/KBS/Private/GameMechanics/Units/BattleEffects/StatusBattleEffectDataAsset.cpp(5)
+msgctxt "KBS,ParalysisName"
+msgid "Paralysis"
+msgstr "Паралич"
+
+#. Key:	ParalysisDescription
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/BattleEffects/StatusBattleEffectDataAsset.cpp(6)
+#: Source/KBS/Private/GameMechanics/Units/BattleEffects/StatusBattleEffectDataAsset.cpp(6)
+msgctxt "KBS,ParalysisDescription"
+msgid "The unit cannot act."
+msgstr "Отряд не может действовать."
+
+#. Key:	PortraitCropOutside
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(12)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(12)
+msgctxt "UnitVisualValidation,PortraitCropOutside"
+msgid "'{0}': portrait crop circle (center + radius) must lie inside the 0..1 texture space."
+msgstr "'{0}': круг обрезки портрета (центр + радиус) должен лежать внутри пространства текстуры 0..1."
+
+#. Key:	DamageSource_None
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(11)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(11)
+msgctxt "AbilityTypes,DamageSource_None"
+msgid "None"
+msgstr "Нет"
+
+#. Key:	DamageSource_Physical
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(12)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(12)
+msgctxt "AbilityTypes,DamageSource_Physical"
+msgid "Physical"
+msgstr "Физический"
+
+#. Key:	DamageSource_Fire
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(13)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(13)
+msgctxt "AbilityTypes,DamageSource_Fire"
+msgid "Fire"
+msgstr "Огонь"
+
+#. Key:	DamageSource_Earth
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(14)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(14)
+msgctxt "AbilityTypes,DamageSource_Earth"
+msgid "Earth"
+msgstr "Земля"
+
+#. Key:	DamageSource_Air
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(15)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(15)
+msgctxt "AbilityTypes,DamageSource_Air"
+msgid "Air"
+msgstr "Воздух"
+
+#. Key:	DamageSource_Water
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(16)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(16)
+msgctxt "AbilityTypes,DamageSource_Water"
+msgid "Water"
+msgstr "Вода"
+
+#. Key:	DamageSource_Life
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(17)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(17)
+msgctxt "AbilityTypes,DamageSource_Life"
+msgid "Life"
+msgstr "Жизнь"
+
+#. Key:	DamageSource_Death
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(18)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(18)
+msgctxt "AbilityTypes,DamageSource_Death"
+msgid "Death"
+msgstr "Смерть"
+
+#. Key:	DamageSource_Mind
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(19)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(19)
+msgctxt "AbilityTypes,DamageSource_Mind"
+msgid "Mind"
+msgstr "Разум"
+
+#. Key:	TargetReach_None
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(29)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(29)
+msgctxt "AbilityTypes,TargetReach_None"
+msgid "None"
+msgstr "Нет"
+
+#. Key:	TargetReach_Self
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(30)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(30)
+msgctxt "AbilityTypes,TargetReach_Self"
+msgid "Self"
+msgstr "На себя"
+
+#. Key:	TargetReach_ClosestEnemies
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(31)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(31)
+msgctxt "AbilityTypes,TargetReach_ClosestEnemies"
+msgid "Closest Enemies"
+msgstr "Ближайшие враги"
+
+#. Key:	TargetReach_AnyEnemy
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(32)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(32)
+msgctxt "AbilityTypes,TargetReach_AnyEnemy"
+msgid "Any Enemy"
+msgstr "Любой враг"
+
+#. Key:	TargetReach_AllEnemies
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(33)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(33)
+msgctxt "AbilityTypes,TargetReach_AllEnemies"
+msgid "All Enemies"
+msgstr "Все враги"
+
+#. Key:	TargetReach_Area
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(34)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(34)
+msgctxt "AbilityTypes,TargetReach_Area"
+msgid "Area"
+msgstr "Область"
+
+#. Key:	TargetReach_AreaFriendly
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(35)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(35)
+msgctxt "AbilityTypes,TargetReach_AreaFriendly"
+msgid "Area Friendly"
+msgstr "Область союзников"
+
+#. Key:	TargetReach_AreaEnemy
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(36)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(36)
+msgctxt "AbilityTypes,TargetReach_AreaEnemy"
+msgid "Area with enemies"
+msgstr "Область с врагами"
+
+#. Key:	TargetReach_AnyFriendly
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(37)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(37)
+msgctxt "AbilityTypes,TargetReach_AnyFriendly"
+msgid "Any Friendly"
+msgstr "Любой союзник"
+
+#. Key:	TargetReach_AllFriendlies
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(38)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(38)
+msgctxt "AbilityTypes,TargetReach_AllFriendlies"
+msgid "All Friendlies"
+msgstr "Все союзники"
+
+#. Key:	TargetReach_EmptyCell
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(39)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(39)
+msgctxt "AbilityTypes,TargetReach_EmptyCell"
+msgid "Empty Cell"
+msgstr "Пустая клетка"
+
+#. Key:	TargetReach_EmptyCellOrFriendly
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(40)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(40)
+msgctxt "AbilityTypes,TargetReach_EmptyCellOrFriendly"
+msgid "Empty Cell Or Friendly"
+msgstr "Пустая клетка или союзник"
+
+#. Key:	TargetReach_GroundMove
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(41)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(41)
+msgctxt "AbilityTypes,TargetReach_GroundMove"
+msgid "Ground Move"
+msgstr "Наземное движение"
+
+#. Key:	TargetReach_TeleportMovement
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(42)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(42)
+msgctxt "AbilityTypes,TargetReach_TeleportMovement"
+msgid "Teleport Movement"
+msgstr "Телепортация"
+
+#. Key:	TargetReach_Fly
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(43)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(43)
+msgctxt "AbilityTypes,TargetReach_Fly"
+msgid "Fly"
+msgstr "Полёт"
+
+#. Key:	TargetReach_FlyChangeLayer
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(44)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(44)
+msgctxt "AbilityTypes,TargetReach_FlyChangeLayer"
+msgid "Fly Change Layer"
+msgstr "Полёт со сменой яруса"
+
+#. Key:	TargetReach_RestrictedFly
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(45)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(45)
+msgctxt "AbilityTypes,TargetReach_RestrictedFly"
+msgid "Restricted Fly"
+msgstr "Ограниченный полёт"
+
+#. Key:	TargetReach_RestrictedFlyChangeLayer
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(46)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(46)
+msgctxt "AbilityTypes,TargetReach_RestrictedFlyChangeLayer"
+msgid "Restricted Fly Change Layer"
+msgstr "Ограниченный полёт со сменой яруса"
+
+#. Key:	TargetReach_AnyCorpse
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(47)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(47)
+msgctxt "AbilityTypes,TargetReach_AnyCorpse"
+msgid "Any Corpse"
+msgstr "Любой труп"
+
+#. Key:	TargetReach_FriendlyCorpse
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(48)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(48)
+msgctxt "AbilityTypes,TargetReach_FriendlyCorpse"
+msgid "Friendly Corpse"
+msgstr "Труп союзника"
+
+#. Key:	TargetReach_EnemyCorpse
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(49)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(49)
+msgctxt "AbilityTypes,TargetReach_EnemyCorpse"
+msgid "Enemy Corpse"
+msgstr "Труп врага"
+
+#. Key:	TargetReach_AnyNonBlockedCorpse
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(50)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(50)
+msgctxt "AbilityTypes,TargetReach_AnyNonBlockedCorpse"
+msgid "Any Non-Blocked Corpse"
+msgstr "Любой свободный труп"
+
+#. Key:	TargetReach_FriendlyNonBlockedCorpse
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(51)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(51)
+msgctxt "AbilityTypes,TargetReach_FriendlyNonBlockedCorpse"
+msgid "Friendly Non-Blocked Corpse"
+msgstr "Свободный труп союзника"
+
+#. Key:	TargetReach_EnemyNonBlockedCorpse
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(52)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(52)
+msgctxt "AbilityTypes,TargetReach_EnemyNonBlockedCorpse"
+msgid "Enemy Non-Blocked Corpse"
+msgstr "Свободный труп врага"
+
+#. Key:	TargetReach_AnyUnit
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(53)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(53)
+msgctxt "AbilityTypes,TargetReach_AnyUnit"
+msgid "Any Unit"
+msgstr "Любой отряд"
+
+#. Key:	TargetReach_AllUnits
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(54)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(54)
+msgctxt "AbilityTypes,TargetReach_AllUnits"
+msgid "All Units"
+msgstr "Все отряды"
+
+#. Key:	TargetReach_ClosestFriendly
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(55)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(55)
+msgctxt "AbilityTypes,TargetReach_ClosestFriendly"
+msgid "Closest Friendly"
+msgstr "Ближайший союзник"
+
+#. Key:	TargetReach_EmptyCellOrEnemy
+#. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(56)
+#: Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(56)
+msgctxt "AbilityTypes,TargetReach_EmptyCellOrEnemy"
+msgid "Empty Cell Or Enemy"
+msgstr "Пустая клетка или враг"
+
+#. Key:	Miss
+#. SourceLocation:	Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(123)
+#: Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(123)
+msgctxt "CombatStepConverter,Miss"
+msgid "Miss"
+msgstr "Промах"
+
+#. Key:	Immune
+#. SourceLocation:	Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(127)
+#: Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(127)
+msgctxt "CombatStepConverter,Immune"
+msgid "Immune"
+msgstr "Иммунитет"
+
+#. Key:	Warded
+#. SourceLocation:	Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(131)
+#: Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(131)
+msgctxt "CombatStepConverter,Warded"
+msgid "Warded"
+msgstr "Оберег"
+
+#. Key:	EffectEndedFormat
+#. SourceLocation:	Source/KBS/Private/Presentation/Tactical/Converters/EffectEndPayloadConverter.cpp(30)
+#: Source/KBS/Private/Presentation/Tactical/Converters/EffectEndPayloadConverter.cpp(30)
+msgctxt "EffectEndPayloadConverter,EffectEndedFormat"
+msgid "{EffectName} ended"
+msgstr "{EffectName}: закончилось"
+
+#. Key:	WardGranted
+#. SourceLocation:	Source/KBS/Private/Presentation/Tactical/Converters/InstantChangeStepConverter.cpp(30)
+#: Source/KBS/Private/Presentation/Tactical/Converters/InstantChangeStepConverter.cpp(30)
+msgctxt "Presentation,WardGranted"
+msgid "Ward: {0}"
+msgstr "Оберег: {0}"
+
+#. Key:	Spawned
+#. SourceLocation:	Source/KBS/Private/Presentation/Tactical/Converters/UnitSpawnPayloadConverter.cpp(16)
+#: Source/KBS/Private/Presentation/Tactical/Converters/UnitSpawnPayloadConverter.cpp(16)
+msgctxt "UnitSpawnPayloadConverter,Spawned"
+msgid "Spawned"
+msgstr "Появился"
+
+#. Key:	ArmourValue
+#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(59)
+#: Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(59)
+msgctxt "Armour,ArmourValue"
+msgid "armour {0}%"
+msgstr "броня {0}%"
+
+#. Key:	Ward
+#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(62)
+#: Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(62)
+msgctxt "Armour,Ward"
+msgid "ward"
+msgstr "оберег"
+
+#. Key:	Immunity
+#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(66)
+#: Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(66)
+msgctxt "Armour,Immunity"
+msgid "immunity"
+msgstr "иммунитет"
+
+#. Key:	Tooltip
+#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(68)
+#: Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(68)
+msgctxt "Armour,Tooltip"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#. Key:	Percent
+#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/StatlineWidget.cpp(11)
+#: Source/KBS/Private/UI/Common/Widgets/StatlineWidget.cpp(11)
+msgctxt "Statline,Percent"
+msgid "{0}%"
+msgstr "{0}%"
+
+#. Key:	Badge
+#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/WeaponBadgeWidget.cpp(50)
+#: Source/KBS/Private/UI/Common/Widgets/WeaponBadgeWidget.cpp(50)
+msgctxt "Weapon,Badge"
+msgid "[{0}] {1}"
+msgstr "[{0}] {1}"
+
+#. Key:	Editing
+#. SourceLocation:	Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(100)
+#: Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(100)
+msgctxt "PickerHUD,Editing"
+msgid "Editing: {0}"
+msgstr "Редактирование: {0}"
+
+#. Key:	AIPlays
+#. SourceLocation:	Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(105)
+#: Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(105)
+msgctxt "PickerHUD,AIPlays"
+msgid "AI plays: {0}"
+msgstr "ИИ играет за: {0}"
+
+#. Key:	BothTeamsNeeded
+#. SourceLocation:	Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(50)
+#: Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(50)
+msgctxt "PickerHUD,BothTeamsNeeded"
+msgid "Both teams need at least one unit"
+msgstr "Обеим командам нужен хотя бы один отряд"
+
+#. Key:	NoRoom
+#. SourceLocation:	Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(67)
+#: Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(67)
+msgctxt "PickerHUD,NoRoom"
+msgid "No room: large units need both cells of a lane"
+msgstr "Нет места: большим отрядам нужны обе клетки линии"
+
+#. Key:	InfoHealth
+#. SourceLocation:	Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(83)
+#: Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(83)
+msgctxt "PickerHUD,InfoHealth"
+msgid "Health {0}"
+msgstr "Здоровье {0}"
+
+#. Key:	InfoInitiative
+#. SourceLocation:	Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(84)
+#: Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(84)
+msgctxt "PickerHUD,InfoInitiative"
+msgid "Initiative {0}"
+msgstr "Инициатива {0}"
+
+#. Key:	InfoAccuracy
+#. SourceLocation:	Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(85)
+#: Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(85)
+msgctxt "PickerHUD,InfoAccuracy"
+msgid "Accuracy {0}"
+msgstr "Точность {0}"
+
+#. Key:	InfoSize
+#. SourceLocation:	Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(86)
+#: Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(86)
+msgctxt "PickerHUD,InfoSize"
+msgid "Size {0}"
+msgstr "Размер {0}"
+
+#. Key:	InfoWeapon
+#. SourceLocation:	Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(91)
+#: Source/KBS/Private/UI/Picker/HUD/PickerHUD.cpp(91)
+msgctxt "PickerHUD,InfoWeapon"
+msgid "Weapon: {0}"
+msgstr "Оружие: {0}"
+
+#. Key:	Extension
+#. SourceLocation:	Source/KBS/Private/UI/Picker/Slots/TeamUnitSlot.cpp(20)
+#: Source/KBS/Private/UI/Picker/Slots/TeamUnitSlot.cpp(20)
+msgctxt "TeamUnitSlot,Extension"
+msgid "({0})"
+msgstr "({0})"
+
+#. Key:	Large
+#. SourceLocation:	Source/KBS/Private/UI/Picker/Slots/UnitRosterSlot.cpp(12)
+#: Source/KBS/Private/UI/Picker/Slots/UnitRosterSlot.cpp(12)
+msgctxt "UnitRosterSlot,Large"
+msgid "{0}  [large]"
+msgstr "{0}  [большой]"
+
+#. Key:	Draw
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(19)
+#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(19)
+msgctxt "BattleResultPopup,Draw"
+msgid "Draw"
+msgstr "Ничья"
+
+#. Key:	AI
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(22)
+#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(22)
+msgctxt "BattleResultPopup,AI"
+msgid "AI"
+msgstr "ИИ"
+
+#. Key:	You
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(22)
+#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(22)
+msgctxt "BattleResultPopup,You"
+msgid "you"
+msgstr "вы"
+
+#. Key:	Winner
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(23)
+#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(23)
+msgctxt "BattleResultPopup,Winner"
+msgid "{0} wins ({1})"
+msgstr "Победа: {0} ({1})"
+
+#. Key:	Explanation
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(26)
+#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(26)
+msgctxt "BattleResultPopup,Explanation"
+msgid "The battle is over. Leave combat to return to team setup and build another fight."
+msgstr "Бой окончен. Покиньте бой, чтобы вернуться к расстановке и собрать новый бой."
+
+#. Key:	Tooltip
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Snapshots/ActiveAbilitySlotSnapshot.cpp(36)
+#: Source/KBS/Private/UI/Tactical/HUD/Snapshots/ActiveAbilitySlotSnapshot.cpp(36)
+msgctxt "ActiveAbilitySlotSnapshot,Tooltip"
+msgid "{0}\n{1}\n{2}"
+msgstr "{0}\n{1}\n{2}"
+
+#. Key:	MaxHealth
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Widgets/MedallionWidget.cpp(79)
+#: Source/KBS/Private/UI/Tactical/HUD/Widgets/MedallionWidget.cpp(79)
+msgctxt "Medallion,MaxHealth"
+msgid "/{0}"
+msgstr "/{0}"
+
+#. Key:	PassiveTooltip
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/ViewModels/UnitViewModel.cpp(264)
+#: Source/KBS/Private/UI/Tactical/ViewModels/UnitViewModel.cpp(264)
+msgctxt "UnitViewModel,PassiveTooltip"
+msgid "{0}\n{1}"
+msgstr "{0}\n{1}"
+
+#. Key:	DamageTypeSeparator
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/ViewModels/UnitViewModel.cpp(297)
+#: Source/KBS/Private/UI/Tactical/ViewModels/UnitViewModel.cpp(297)
+msgctxt "UnitViewModel,DamageTypeSeparator"
+msgid " + "
+msgstr " + "
+

@@ -129,7 +129,7 @@ FTargetingDescriptor UAutoAttackAbility::GetTargeting() const
 	if (Config->Targeting != ETargetReach::None)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("AutoAttack '%s': Config Targeting is ignored, targeting comes from weapons"),
-		       *Config->AbilityName);
+		       *Config->AbilityName.ToString());
 	}
 	if (const UCombatDescriptor* TargetingDescriptor = FindTargetingDescriptor())
 	{

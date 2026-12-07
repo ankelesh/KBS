@@ -33,7 +33,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability")
 	TSubclassOf<UUnitAbility> AbilityClass;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability")
-	FString AbilityName;
+	FText AbilityName;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability")
 	TObjectPtr<UTexture2D> Icon;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability")

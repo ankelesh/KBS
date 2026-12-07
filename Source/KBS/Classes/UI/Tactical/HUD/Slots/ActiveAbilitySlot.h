@@ -99,7 +99,7 @@ private:
 	void ApplyDisabledVisuals();
 	void ApplyHiddenVisuals();
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UAbilityViewModel> Ability = nullptr;
 
 	FViewModelBindings Bindings;

@@ -45,7 +45,7 @@ FAbilityExecutionResult USummonSpellAbility::Execute(FTacCoordinates TargetCell)
 	if (LogSubsystem)
 	{
 		FString TypeName = SummonConfig->SummonedUnitDefinition
-			? SummonConfig->SummonedUnitDefinition->UnitName : TEXT("Unit");
+			? SummonConfig->SummonedUnitDefinition->UnitName.ToString() : TEXT("Unit");
 		LogSubsystem->RegisterUnit(NewUnit->GetUnitID(), TypeName);
 		FGuid ParentId = LogSubsystem->FindClosestEvent(ETacLogEventType::Ability);
 		SpawnEventId = LogSubsystem->OpenEvent(ETacLogEventType::UnitSpawn,

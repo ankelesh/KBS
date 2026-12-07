@@ -37,7 +37,7 @@ UFloatingTextPresentationAction* TacticalLogConverters::ConvertAbilityUsePayload
 
 	UFloatingTextPresentationAction* Action = NewObject<UFloatingTextPresentationAction>();
 	Action->Context.Actor = *FoundUnit;
-	Action->Context.Text = FText::FromString(Definition->AbilityName);
+	Action->Context.Text = Definition->AbilityName;
 	Action->Context.Color = Context.Config ? Context.Config->AbilityUsedColor : FLinearColor::White;
 	return Action;
 }

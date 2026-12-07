@@ -32,5 +32,5 @@ protected:
 	class UTextBlock* ChargesText;
 
 private:
-	void Show(UTexture2D* Icon, bool bShowUses, int32 Remaining, int32 Maximum, const FString& Name, const FString& Description, const FString& Targeting);
+	void Show(UTexture2D* Icon, bool bShowUses, int32 Remaining, int32 Maximum, const FText& Name, const FText& Description, const FText& Targeting);
 };

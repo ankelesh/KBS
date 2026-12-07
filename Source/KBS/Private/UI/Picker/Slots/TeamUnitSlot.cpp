@@ -15,7 +15,7 @@ void UTeamUnitSlot::Setup(int32 InLane, int32 InRank, UTeamGridPanel* InParent)
 
 void UTeamUnitSlot::SetOccupied(const UUnitDefinition* Definition, bool bIsExtension)
 {
-	const FText Name = FText::FromString(Definition->UnitName);
+	const FText& Name = Definition->UnitName;
 	UnitNameLabel->SetText(bIsExtension
 		? FText::Format(NSLOCTEXT("TeamUnitSlot", "Extension", "({0})"), Name)
 		: Name);

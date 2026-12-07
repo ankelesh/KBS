@@ -3,6 +3,7 @@
 #include "TacticalGameController.generated.h"
 
 class UTacticalHUD;
+class UTacHudViewModelSubsystem;
 class UTacGridSubsystem;
 class AUnit;
 class UTacCursorPicker;
@@ -67,10 +68,13 @@ private:
 	void ApplyMouseCamera();
 	ATacticalCameraPawn* GetCameraPawn() const;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UTacticalHUD> TacticalHUD;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
+	TObjectPtr<UTacHudViewModelSubsystem> HudViewModels;
+
+	UPROPERTY(Transient)
 	TObjectPtr<AUnit> LastHoveredUnit;
 
 	bool bRotatingCamera = false;

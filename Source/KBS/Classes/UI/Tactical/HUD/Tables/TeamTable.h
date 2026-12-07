@@ -67,10 +67,10 @@ private:
 	void ApplyFrameSizes();
 	void HandleDetailsRequested(UUnitViewModel* Unit);
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<UUnitTeamSlot>> Slots;
 
 	// A grid row is one lane of the deployable area, a column is a rank

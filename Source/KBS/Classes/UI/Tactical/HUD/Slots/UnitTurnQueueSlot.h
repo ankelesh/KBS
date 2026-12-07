@@ -56,11 +56,11 @@ private:
 	void HandlePortraitChanged();
 	void HandleActStateChanged();
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
 	// Null while the slot is cleared
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UUnitViewModel> Unit = nullptr;
 
 	UPROPERTY(Transient)

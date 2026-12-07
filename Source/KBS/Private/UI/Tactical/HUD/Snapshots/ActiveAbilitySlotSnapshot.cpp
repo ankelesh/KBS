@@ -12,7 +12,7 @@ void UActiveAbilitySlotSnapshot::SetupFromViewModel(const UAbilityViewModel* Abi
 }
 
 void UActiveAbilitySlotSnapshot::Show(UTexture2D* Icon, const bool bShowUses, const int32 Remaining, const int32 Maximum,
-                                      const FString& Name, const FString& Description, const FString& Targeting)
+                                      const FText& Name, const FText& Description, const FText& Targeting)
 {
 	if (AbilityIcon && Icon)
 	{
@@ -33,8 +33,8 @@ void UActiveAbilitySlotSnapshot::Show(UTexture2D* Icon, const bool bShowUses, co
 		}
 	}
 
-	SetToolTipText(FText::Format(FText::FromString(TEXT("{0}\n{1}\n{2}")),
-		FText::FromString(Name), FText::FromString(Description), FText::FromString(Targeting)));
+	static const FTextFormat TooltipFormat(NSLOCTEXT("ActiveAbilitySlotSnapshot", "Tooltip", "{0}\n{1}\n{2}"));
+	SetToolTipText(FText::Format(TooltipFormat, Name, Description, Targeting));
 
 	SetVisibility(ESlateVisibility::Visible);
 }

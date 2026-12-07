@@ -60,6 +60,11 @@ void UUnitInfoPanel::Init(const FTacticalHudContext& Context)
 		Badge->SetStyle(HudVisual->Weapon, HudVisual->Armour.SourceColors);
 	}
 
+	const FName FieldName = GetShownUnitField().GetName();
+	ShownUnitProperty = CastField<FObjectProperty>(UBattleViewModel::StaticClass()->FindPropertyByName(FieldName));
+	checkf(ShownUnitProperty && ShownUnitProperty->PropertyClass->IsChildOf<UUnitViewModel>(),
+		TEXT("UUnitInfoPanel: Battle field %s is not a unit ViewModel property"), *FieldName.ToString());
+
 	BattleBindings.Reset();
 	BattleBindings.Bind(Battle, GetShownUnitField(), this, &ThisClass::HandleShownUnitChanged);
 }
@@ -67,7 +72,7 @@ void UUnitInfoPanel::Init(const FTacticalHudContext& Context)
 void UUnitInfoPanel::HandleShownUnitChanged()
 {
 	UnitBindings.Reset();
-	ShownUnit = GetShownUnit(*Battle);
+	ShownUnit = Cast<UUnitViewModel>(ShownUnitProperty->GetObjectPropertyValue_InContainer(Battle));
 	if (!ShownUnit)
 	{
 		SetVisibility(ESlateVisibility::Hidden);
@@ -95,7 +100,7 @@ void UUnitInfoPanel::OnDetailsClicked()
 
 void UUnitInfoPanel::RefreshName()
 {
-	UnitNameText->SetText(FText::FromString(ShownUnit->GetName()));
+	UnitNameText->SetText(ShownUnit->GetName());
 }
 
 void UUnitInfoPanel::RefreshMedallion()

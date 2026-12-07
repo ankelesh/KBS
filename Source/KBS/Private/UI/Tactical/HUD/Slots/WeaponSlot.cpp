@@ -10,8 +10,8 @@ void UWeaponSlot::ApplySetup(const FWeaponDetailsView& Weapon)
 
 	WeaponNameText->SetText(Weapon.Name);
 	DamageText->SetText(FText::AsNumber(Weapon.Damage));
-	DamageTypesText->SetText(FText::FromString(Weapon.DamageTypes));
-	TargetTypeText->SetText(FText::FromString(Weapon.TargetType));
+	DamageTypesText->SetText(Weapon.DamageTypes);
+	TargetTypeText->SetText(Weapon.TargetType);
 
 	EffectIconList->ClearChildren();
 	CreatedEffectSlots.Empty();

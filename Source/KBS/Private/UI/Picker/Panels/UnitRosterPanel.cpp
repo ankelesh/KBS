@@ -38,6 +38,6 @@ TArray<UUnitDefinition*> UUnitRosterPanel::LoadAllDefinitions()
 			Result.Add(Definition);
 		}
 	}
-	Result.Sort([](const UUnitDefinition& A, const UUnitDefinition& B) { return A.UnitName < B.UnitName; });
+	Result.Sort([](const UUnitDefinition& A, const UUnitDefinition& B) { return A.UnitName.CompareTo(B.UnitName) < 0; });
 	return Result;
 }

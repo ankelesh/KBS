@@ -25,7 +25,7 @@ void UHistoryActionPassive::Subscribe()
 	if (!History.IsTrackedAction(TriggerTag))
 	{
 		UE_LOG(LogKBSCombat, Error, TEXT("%s on %s: trigger tag '%s' is not a tracked action of the unit's history; passive will never fire"),
-		       *Config->AbilityName, *Owner->GetLogName(), *TriggerTag.ToString());
+		       *Config->AbilityName.ToString(), *Owner->GetLogName(), *TriggerTag.ToString());
 		return;
 	}
 	History.OnActionRecorded.AddDynamic(this, &UHistoryActionPassive::HandleActionRecorded);

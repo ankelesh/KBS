@@ -54,14 +54,14 @@ private:
 
 	FActionHistoryStyle Style;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UBattleViewModel> Battle = nullptr;
 
 	// The player's current unit; null while an enemy acts
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UUnitViewModel> ShownUnit = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<UActionHistorySlot>> SequenceSlots;
 
 	FViewModelBindings BattleBindings;

@@ -69,19 +69,19 @@ private:
 	void HandleQueueChanged();
 	void HandleDetailsRequested(UUnitViewModel* Unit);
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UTurnQueueViewModel> TurnQueue = nullptr;
 
 	bool bCollapsed = false;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UUnitTurnQueueSlot> CurrentUnitSlot = nullptr;
 
 	// Pre-allocated, one per shown upcoming unit
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<UUnitTurnQueueSlot>> QueueSlots;
 
 	FViewModelBindings Bindings;

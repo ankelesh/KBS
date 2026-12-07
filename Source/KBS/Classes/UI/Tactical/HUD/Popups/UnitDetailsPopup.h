@@ -144,16 +144,16 @@ private:
 	static void ClearSlots(const TArray<TObjectPtr<TSlot>>& Pool, int32& InUse);
 
 	// Widget pools (never shrink, only grow as needed)
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<UWeaponSlot>> WeaponSlotPool;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<UActiveAbilitySlotSnapshot>> ActiveAbilitySlotPool;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<UPassiveAbilitySlot>> PassiveAbilitySlotPool;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<UBattleEffectSlotSnapshot>> EffectSlotPool;
 
 	UPROPERTY(Transient)

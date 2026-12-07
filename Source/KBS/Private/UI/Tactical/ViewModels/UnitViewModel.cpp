@@ -17,6 +17,8 @@
 #include "GameMechanics/Units/Components/UnitActionHistoryComponent.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 
+#define LOCTEXT_NAMESPACE "UnitViewModel"
+
 namespace
 {
 	const TArray<EUnitStatus>& DisplayedStatuses()
@@ -177,11 +179,15 @@ void UUnitViewModel::HandleEffectsChanged()
 
 void UUnitViewModel::HandleActiveAbilityChanged(UUnitAbility* Ability)
 {
+	UAbilityViewModel* NewEquipped = Ability ? GetAbilityViewModel(Ability) : nullptr;
+	if (NewEquipped == EquippedAbility)
+	{
+		return;
+	}
 	if (EquippedAbility)
 	{
 		EquippedAbility->SetEquipped(false);
 	}
-	UAbilityViewModel* NewEquipped = Ability ? GetAbilityViewModel(Ability) : nullptr;
 	if (NewEquipped)
 	{
 		NewEquipped->SetEquipped(true);
@@ -255,13 +261,14 @@ void UUnitViewModel::RefreshStatline()
 
 void UUnitViewModel::RefreshPassives()
 {
+	static const FTextFormat TooltipFormat(LOCTEXT("PassiveTooltip", "{0}\n{1}"));
 	TArray<FAbilityBadgeSetup> NewPassives;
 	for (const UUnitAbility* Ability : Unit->GetAbilityInventory()->GetPassiveAbilities())
 	{
 		const FAbilityDisplayData DisplayData = Ability->GetAbilityDisplayData();
 		FAbilityBadgeSetup& Badge = NewPassives.AddDefaulted_GetRef();
 		Badge.Icon = DisplayData.Icon;
-		Badge.Tooltip = FText::FromString(FString::Printf(TEXT("%s\n%s"), *DisplayData.AbilityName, *DisplayData.Description));
+		Badge.Tooltip = FText::Format(TooltipFormat, DisplayData.AbilityName, DisplayData.Description);
 	}
 	UE_MVVM_SET_PROPERTY_VALUE(Passives, NewPassives);
 }
@@ -279,16 +286,16 @@ void UUnitViewModel::RefreshWeapons()
 		Badge.Damage = WeaponStats.BaseMagnitude.GetValue();
 		Badge.Reach = WeaponStats.TargetReach;
 
-		TArray<FString> DamageTypes;
+		TArray<FText> DamageTypes;
 		for (const EDamageSource Source : Badge.Sources)
 		{
-			DamageTypes.Add(UAbilityTypesLibrary::DamageSourceToString(Source));
+			DamageTypes.Add(UAbilityTypesLibrary::GetDamageSourceText(Source));
 		}
 		FWeaponDetailsView& Details = NewDetails.AddDefaulted_GetRef();
 		Details.Name = Weapon->GetDisplayName();
 		Details.Damage = Badge.Damage;
-		Details.DamageTypes = FString::Join(DamageTypes, TEXT(" + "));
-		Details.TargetType = UAbilityTypesLibrary::TargetReachToString(Badge.Reach);
+		Details.DamageTypes = FText::Join(LOCTEXT("DamageTypeSeparator", " + "), DamageTypes);
+		Details.TargetType = UAbilityTypesLibrary::GetTargetReachText(Badge.Reach);
 		for (const UBattleEffect* Effect : Descriptor->GetEffects())
 		{
 			Details.Effects.Add(EffectBadge::FromEffect(Effect));
@@ -341,3 +348,5 @@ UAbilityViewModel* UUnitViewModel::GetAbilityViewModel(UUnitAbility* Ability)
 	AbilityViewModels.Add(Ability, ViewModel);
 	return ViewModel;
 }
+
+#undef LOCTEXT_NAMESPACE

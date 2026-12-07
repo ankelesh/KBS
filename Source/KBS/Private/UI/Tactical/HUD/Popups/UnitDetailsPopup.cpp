@@ -137,7 +137,7 @@ void UUnitDetailsPopup::SetupFromUnit(const UUnitViewModel* Unit)
 	Clear();
 
 	PortraitImage->SetBrushFromTexture(Unit->GetPortrait().Portrait);
-	UnitNameText->SetText(FText::FromString(Unit->GetName()));
+	UnitNameText->SetText(Unit->GetName());
 	UnitDescription->SetText(Unit->GetDescription());
 	CurrentHealthText->SetText(FText::AsNumber(Unit->GetHealth().Current));
 	MaxHealthText->SetText(FText::AsNumber(Unit->GetHealth().Maximum));

@@ -16,6 +16,7 @@ void UAbilityViewModel::Bind(UUnitAbility* InAbility, const UAbilityInventoryCom
 	Icon = DisplayData.Icon;
 	Description = DisplayData.Description;
 	TargetingInfo = DisplayData.TargetingInfo;
+	MaxUses = DisplayData.MaxUses;
 
 	Ability->OnAbilityAvailabilityChange.AddDynamic(this, &UAbilityViewModel::HandleAvailabilityChanged);
 	Ability->OnAbilityUsed.AddDynamic(this, &UAbilityViewModel::HandleUsed);
@@ -26,7 +27,7 @@ void UAbilityViewModel::Refresh()
 {
 	FAbilityUsesView NewUses;
 	NewUses.Remaining = Ability->GetRemainingUses();
-	NewUses.Maximum = Ability->GetAbilityDisplayData().MaxUses;
+	NewUses.Maximum = MaxUses;
 	NewUses.bShown = Ability->HasExplicitUses();
 	UE_MVVM_SET_PROPERTY_VALUE(Uses, NewUses);
 	UE_MVVM_SET_PROPERTY_VALUE(bAvailable, Inventory->IsAbilityAvailable(Ability));

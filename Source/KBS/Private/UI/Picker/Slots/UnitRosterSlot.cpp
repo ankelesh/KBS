@@ -7,7 +7,7 @@ void UUnitRosterSlot::SetDefinition(UUnitDefinition* InDefinition)
 {
 	checkf(InDefinition, TEXT("UUnitRosterSlot: null definition"));
 	Definition = InDefinition;
-	const FText Name = FText::FromString(Definition->UnitName);
+	const FText& Name = Definition->UnitName;
 	UnitNameLabel->SetText(Definition->UnitSize > 1
 		? FText::Format(NSLOCTEXT("UnitRosterSlot", "Large", "{0}  [large]"), Name)
 		: Name);

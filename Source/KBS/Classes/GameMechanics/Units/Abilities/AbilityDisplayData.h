@@ -6,7 +6,7 @@ struct KBS_API FAbilityDisplayData
 {
 	GENERATED_BODY()
 	UPROPERTY(BlueprintReadWrite, Category = "Ability Display")
-	FString AbilityName;
+	FText AbilityName;
 	UPROPERTY(BlueprintReadWrite, Category = "Ability Display")
 	TObjectPtr<UTexture2D> Icon = nullptr;
 	UPROPERTY(BlueprintReadWrite, Category = "Ability Display")
@@ -16,9 +16,9 @@ struct KBS_API FAbilityDisplayData
 	UPROPERTY(BlueprintReadWrite, Category = "Ability Display")
 	bool bCanExecuteThisTurn = false;
 	UPROPERTY(BlueprintReadWrite, Category = "Ability Display")
-	FString Description;
+	FText Description;
 	UPROPERTY(BlueprintReadWrite, Category = "Ability Display")
-	FString TargetingInfo;
+	FText TargetingInfo;
 	UPROPERTY(BlueprintReadWrite, Category = "Ability Display")
 	bool bIsEmpty = true;
 };

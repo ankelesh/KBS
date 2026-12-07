@@ -12,11 +12,9 @@ class KBS_API UAbilityTypesLibrary : public UBlueprintFunctionLibrary
 {
 	GENERATED_BODY()
 public:
-	UFUNCTION(BlueprintPure, Category = "Ability|Types")
-	static FString TargetReachToString(ETargetReach Reach);
-
-	UFUNCTION(BlueprintPure, Category = "Ability|Types")
-	static FString DamageSourceToString(EDamageSource Source);
+	// Localized display names; UMETA DisplayName exists only in editor builds
+	static FText GetDamageSourceText(EDamageSource Value);
+	static FText GetTargetReachText(ETargetReach Value);
 
 	UFUNCTION(BlueprintPure, Category = "Ability|Types")
 	static EHighlightType TargetReachToHighlightType(ETargetReach Reach);

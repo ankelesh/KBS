@@ -14,23 +14,18 @@ namespace
 	}
 }
 
-TArray<FArmourShieldSetup> ArmourSetup::FromDefense(const FUnitDefenseStats& Defense, const FArmourStyle& Style)
-{
-	TArray<FArmourShieldSetup> Shields;
-	Shields.Reserve(Style.SlotOrder.Num());
-	for (const EDamageSource Source : Style.SlotOrder)
-	{
-		Shields.Add(MakeShield(Defense, Source));
-	}
-	return Shields;
-}
-
 TArray<FArmourShieldSetup> ArmourSetup::AllSources(const FUnitDefenseStats& Defense)
 {
+	const UEnum* Sources = StaticEnum<EDamageSource>();
 	TArray<FArmourShieldSetup> Shields;
-	for (uint8 Value = static_cast<uint8>(EDamageSource::Physical); Value <= static_cast<uint8>(EDamageSource::Mind); ++Value)
+	// NumEnums includes the generated _MAX entry
+	for (int32 Index = 0; Index < Sources->NumEnums() - 1; ++Index)
 	{
-		Shields.Add(MakeShield(Defense, static_cast<EDamageSource>(Value)));
+		const EDamageSource Source = static_cast<EDamageSource>(Sources->GetValueByIndex(Index));
+		if (Source != EDamageSource::None)
+		{
+			Shields.Add(MakeShield(Defense, Source));
+		}
 	}
 	return Shields;
 }

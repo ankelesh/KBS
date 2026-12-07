@@ -46,10 +46,10 @@ private:
 	void SetCollapsed(bool bInCollapsed);
 	void ScrollToEndNextTick();
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UCombatLogViewModel> CombatLog = nullptr;
 
 	FViewModelBindings Bindings;

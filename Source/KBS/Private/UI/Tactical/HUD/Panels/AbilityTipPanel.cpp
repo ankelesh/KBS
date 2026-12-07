@@ -22,9 +22,9 @@ void UAbilityTipPanel::ShowAbility(const UAbilityViewModel* Ability)
 {
 	checkf(Ability, TEXT("UAbilityTipPanel::ShowAbility - Ability is null"));
 
-	AbilityNameText->SetText(FText::FromString(Ability->GetName()));
-	DescriptionText->SetText(FText::FromString(Ability->GetDescription()));
-	TargetingText->SetText(FText::FromString(Ability->GetTargetingInfo()));
+	AbilityNameText->SetText(Ability->GetName());
+	DescriptionText->SetText(Ability->GetDescription());
+	TargetingText->SetText(Ability->GetTargetingInfo());
 	TargetingText->SetVisibility(Ability->GetTargetingInfo().IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 }

@@ -103,7 +103,7 @@ private:
 	void OnAbilitySlotHovered(UAbilityViewModel* Ability);
 
 	// Grows as needed while constructed; emptied in NativeDestruct
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<UActiveAbilitySlot>> AbilitySlotPool;
 
 	int32 AbilitySlotsInUse = 0;

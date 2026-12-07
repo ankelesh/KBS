@@ -107,7 +107,7 @@ FString UUnitAbility::GetDebugString() const
 	if (!Config)
 		return TEXT("<no config> [?/?] explicit:no");
 	return FString::Printf(TEXT("%s [%d/%d] explicit:%s"),
-		*Config->AbilityName, RemainingUses, Config->MaxUses,
+		*Config->AbilityName.ToString(), RemainingUses, Config->MaxUses,
 		HasExplicitUses() ? TEXT("yes") : TEXT("no"));
 }
 
@@ -124,8 +124,9 @@ FAbilityDisplayData UUnitAbility::GetAbilityDisplayData() const
 	DisplayData.MaxUses = Config->MaxUses;
 	DisplayData.bIsEmpty = false;
 	DisplayData.bCanExecuteThisTurn = CanExecute();
-	DisplayData.TargetingInfo = UAbilityTypesLibrary::TargetReachToString(Config->Targeting);
-	DisplayData.Description = FString::Printf(TEXT("%s - %s"), *Config->AbilityName, *DisplayData.TargetingInfo);
+	DisplayData.TargetingInfo = UAbilityTypesLibrary::GetTargetReachText(Config->Targeting);
+	static const FTextFormat DescriptionFormat(NSLOCTEXT("UnitAbility", "DisplayDescription", "{0} - {1}"));
+	DisplayData.Description = FText::Format(DescriptionFormat, Config->AbilityName, DisplayData.TargetingInfo);
 	return DisplayData;
 }
 
@@ -230,7 +231,7 @@ void UUnitAbility::ApplyConfiguredEffects(AUnit* Target, const TArray<FDescripto
 	for (const FDescriptorEffectConfig& EffectConfig : Effects)
 	{
 		checkf(EffectConfig.EffectClass && EffectConfig.EffectConfig,
-		       TEXT("%s: effect entry needs both class and config"), *Config->AbilityName);
+		       TEXT("%s: effect entry needs both class and config"), *Config->AbilityName.ToString());
 		UBattleEffect* Effect = NewObject<UBattleEffect>(Target, EffectConfig.EffectClass);
 		Effect->Initialize(EffectConfig.EffectConfig);
 		Effect->PrepareForApply(Owner, Target);

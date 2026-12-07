@@ -68,7 +68,7 @@ FReply UUnitTeamSlot::NativeOnMouseButtonDown(const FGeometry& InGeometry, const
 
 void UUnitTeamSlot::HandleNameChanged()
 {
-	Name->SetText(FText::FromString(Unit->GetName()));
+	Name->SetText(Unit->GetName());
 }
 
 void UUnitTeamSlot::HandlePortraitChanged()

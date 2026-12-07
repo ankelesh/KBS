@@ -27,6 +27,9 @@ void ATacticalGameController::BeginPlay()
 	bShowMouseCursor = true;
 	SetInputMode(FInputModeGameAndUI());
 
+	HudViewModels = GetWorld()->GetSubsystem<UTacHudViewModelSubsystem>();
+	checkf(HudViewModels, TEXT("ATacticalGameController: no UTacHudViewModelSubsystem"));
+
 	UTacSubsystemControl* Control = GetWorld()->GetSubsystem<UTacSubsystemControl>();
 	if (Control->IsReadyForStart())
 	{
@@ -84,7 +87,7 @@ void ATacticalGameController::Tick(float DeltaTime)
 	if (NewHovered && NewHovered != LastHoveredUnit)
 	{
 		LastHoveredUnit = NewHovered;
-		GetWorld()->GetSubsystem<UTacHudViewModelSubsystem>()->SetHoveredUnit(NewHovered);
+		HudViewModels->SetHoveredUnit(NewHovered);
 	}
 }
 

@@ -45,7 +45,7 @@ public:
 	// In team order, dead units included
 	const TArray<TObjectPtr<UUnitViewModel>>& GetTeam(ETeamSide Side) const;
 
-	// Input from the controller; null clears
+	// Input from the controller; the hovered unit stays shown until another one is hovered
 	void SetHoveredUnit(const AUnit* Unit);
 
 	// Turns an ability chosen in the HUD into the ability the turn subsystem acts on

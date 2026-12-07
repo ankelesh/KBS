@@ -74,7 +74,7 @@ const TArray<TObjectPtr<UUnitViewModel>>& UTacHudViewModelSubsystem::GetTeam(con
 
 void UTacHudViewModelSubsystem::SetHoveredUnit(const AUnit* Unit)
 {
-	Battle->SetHoveredUnit(Unit ? GetUnit(Unit) : nullptr);
+	Battle->SetHoveredUnit(GetUnit(Unit));
 }
 
 UUnitAbility* UTacHudViewModelSubsystem::ResolveAbility(const UAbilityViewModel* ViewModel) const

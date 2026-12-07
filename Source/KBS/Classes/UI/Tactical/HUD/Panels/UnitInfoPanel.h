@@ -38,11 +38,9 @@ protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
 
-	// Battle VM field holding the shown unit
+	// Battle VM field holding the shown unit; the panel reads the unit through the property of the same name
 	virtual UE::FieldNotification::FFieldId GetShownUnitField() const
 		PURE_VIRTUAL(UUnitInfoPanel::GetShownUnitField, return UE::FieldNotification::FFieldId(););
-	virtual UUnitViewModel* GetShownUnit(const UBattleViewModel& InBattle) const
-		PURE_VIRTUAL(UUnitInfoPanel::GetShownUnit, return nullptr;);
 
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	TObjectPtr<UButton> DetailsButton;
@@ -104,6 +102,9 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UBattleViewModel> Battle = nullptr;
+
+	// Battle VM property behind GetShownUnitField
+	const FObjectProperty* ShownUnitProperty = nullptr;
 
 	// Null hides the panel
 	UPROPERTY(Transient)

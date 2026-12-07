@@ -104,15 +104,15 @@ private:
 	void BindSlot(UActiveAbilitySlot* AbilitySlot);
 	TArray<UActiveAbilitySlot*> GetDefaultSlots() const;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UBattleViewModel> Battle = nullptr;
 
 	// The player's current unit; null while an enemy acts
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UUnitViewModel> ShownUnit = nullptr;
 
 	// Optional ability slots (max 5, created in Init)
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<UActiveAbilitySlot>> ActiveAbilitySlots;
 
 	FViewModelBindings BattleBindings;

@@ -171,7 +171,7 @@ void UActiveAbilitySlot::UpdateNameDisplay()
 
 	if (Ability)
 	{
-		AbilityNameText->SetText(FText::FromString(Ability->GetName()));
+		AbilityNameText->SetText(Ability->GetName());
 		AbilityNameText->SetVisibility(ESlateVisibility::Visible);
 	}
 	else

@@ -36,17 +36,18 @@ public:
 	void Refresh();
 
 	// Fixed by the ability definition
-	const FString& GetName() const { return Name; }
+	const FText& GetName() const { return Name; }
 	UTexture2D* GetIcon() const { return Icon; }
-	const FString& GetDescription() const { return Description; }
-	const FString& GetTargetingInfo() const { return TargetingInfo; }
+	const FText& GetDescription() const { return Description; }
+	const FText& GetTargetingInfo() const { return TargetingInfo; }
 
 	const FAbilityUsesView& GetUses() const { return Uses; }
 	bool IsAvailable() const { return bAvailable; }
 	bool IsEquipped() const { return bEquipped; }
-	void SetEquipped(const bool bInEquipped) { UE_MVVM_SET_PROPERTY_VALUE(bEquipped, bInEquipped); }
 
 private:
+	void SetEquipped(const bool bInEquipped) { UE_MVVM_SET_PROPERTY_VALUE(bEquipped, bInEquipped); }
+
 	UFUNCTION()
 	void HandleAvailabilityChanged(const UUnitAbility* InAbility, bool bInAvailable);
 	UFUNCTION()
@@ -54,6 +55,8 @@ private:
 
 	// For UTacHudViewModelSubsystem::ResolveAbility only
 	friend class UTacHudViewModelSubsystem;
+	// Marks the equipped ability
+	friend class UUnitViewModel;
 
 	UPROPERTY()
 	TObjectPtr<UUnitAbility> Ability;
@@ -61,11 +64,12 @@ private:
 	UPROPERTY()
 	TObjectPtr<const UAbilityInventoryComponent> Inventory;
 
-	FString Name;
+	FText Name;
 	UPROPERTY()
 	TObjectPtr<UTexture2D> Icon;
-	FString Description;
-	FString TargetingInfo;
+	FText Description;
+	FText TargetingInfo;
+	int32 MaxUses = 0;
 
 	UPROPERTY(FieldNotify, Getter)
 	FAbilityUsesView Uses;

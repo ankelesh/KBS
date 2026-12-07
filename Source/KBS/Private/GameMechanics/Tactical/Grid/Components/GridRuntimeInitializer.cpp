@@ -47,12 +47,12 @@ void UGridRuntimeInitializer::SpawnTeamUnits(const TArray<FBattleUnitPlacement>&
 		if (!NewUnit)
 		{
 			UE_LOG(LogTemp, Error, TEXT("GridRuntimeInitializer: Failed to spawn %s at [%d,%d]"),
-				*Placement.Definition->UnitName, Coords.Row, Coords.Col);
+				*Placement.Definition->UnitName.ToString(), Coords.Row, Coords.Col);
 			continue;
 		}
 
 		// Unit is spawned and placed atomically by SpawnUnit, so the event opens and closes here
-		LogSubsystem->RegisterUnit(NewUnit->GetUnitID(), Placement.Definition->UnitName);
+		LogSubsystem->RegisterUnit(NewUnit->GetUnitID(), Placement.Definition->UnitName.ToString());
 		const FGuid SpawnEventId = LogSubsystem->OpenEvent(ETacLogEventType::UnitSpawn,
 			ETacLogEventOrigin::Initiated, NewUnit->GetUnitID(), FGuid());
 

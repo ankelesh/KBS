@@ -50,7 +50,7 @@ void FActionsProcessingState::AbilityClicked(UUnitAbility* Ability)
 	checkf(Ability->GetOwner() == CurrentUnit,
 	       TEXT("FActionsProcessingState::AbilityClicked - ability does not belong to the acting unit"));
 
-	UE_LOG(LogKBSTurn, Log, TEXT("[Input] AbilitySwitch -> %s"), *Ability->GetAbilityDisplayData().AbilityName);
+	UE_LOG(LogKBSTurn, Log, TEXT("[Input] AbilitySwitch -> %s"), *Ability->GetAbilityDisplayData().AbilityName.ToString());
 	CurrentUnit->GetAbilityInventory()->EquipAbility(Ability);
 	CheckAbilitiesAndSetupTurn();
 
@@ -69,7 +69,7 @@ void FActionsProcessingState::ExecuteAbilityOnTarget(FTacCoordinates TargetCell)
 	UUnitAbility* Ability = CurrentUnit->GetAbilityInventory()->GetCurrentActiveAbility();
 
 	UE_LOG(LogKBSTurn, Log, TEXT("[Input] Ability '%s' -> cell [%d,%d]"),
-	       *Ability->GetConfig()->AbilityName, TargetCell.Row, TargetCell.Col);
+	       *Ability->GetConfig()->AbilityName.ToString(), TargetCell.Row, TargetCell.Col);
 
 	const FAbilityResult Result = GetExecutorService()->CheckAndExecute(Ability, TargetCell);
 
@@ -166,7 +166,7 @@ void FActionsProcessingState::CheckAbilitiesAndSetupTurn()
 	UUnitAbility* CurrentAbility = Inventory->GetCurrentActiveAbility();
 
 	UE_LOG(LogKBSTurn, Log, TEXT("Awaiting player input: %s | ability: %s"),
-	       *CurrentUnit->GetLogName(), *CurrentAbility->GetAbilityDisplayData().AbilityName);
+	       *CurrentUnit->GetLogName(), *CurrentAbility->GetAbilityDisplayData().AbilityName.ToString());
 
 	UTacGridTargetingService* TargetingService = GridSubsystem->GetGridTargetingService();
 	const FTargetingDescriptor AbilityTargeting = CurrentAbility->GetTargeting();

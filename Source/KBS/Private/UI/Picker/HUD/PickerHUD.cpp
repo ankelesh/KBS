@@ -79,7 +79,7 @@ void UPickerHUD::ShowUnitInfo(UUnitDefinition* Definition)
 {
 	const FUnitCoreStats& Stats = Definition->BaseStatsTemplate;
 	TArray<FText> Lines;
-	Lines.Add(FText::FromString(Definition->UnitName));
+	Lines.Add(Definition->UnitName);
 	Lines.Add(FText::Format(LOCTEXT("InfoHealth", "Health {0}"), Stats.Health.GetMaximum()));
 	Lines.Add(FText::Format(LOCTEXT("InfoInitiative", "Initiative {0}"), Stats.Initiative.GetBase()));
 	Lines.Add(FText::Format(LOCTEXT("InfoAccuracy", "Accuracy {0}"), Stats.Accuracy.GetBase()));

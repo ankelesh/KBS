@@ -108,9 +108,9 @@ struct FWeaponDetailsView
 	UPROPERTY()
 	int32 Damage = 0;
 	UPROPERTY()
-	FString DamageTypes;
+	FText DamageTypes;
 	UPROPERTY()
-	FString TargetType;
+	FText TargetType;
 	UPROPERTY()
 	TArray<FEffectBadgeSetup> Effects;
 	UPROPERTY()
@@ -118,8 +118,8 @@ struct FWeaponDetailsView
 
 	bool operator==(const FWeaponDetailsView& Other) const
 	{
-		return Name.EqualTo(Other.Name) && Damage == Other.Damage && DamageTypes == Other.DamageTypes
-			&& TargetType == Other.TargetType && Effects == Other.Effects && Tooltip.EqualTo(Other.Tooltip);
+		return Name.EqualTo(Other.Name) && Damage == Other.Damage && DamageTypes.EqualTo(Other.DamageTypes)
+			&& TargetType.EqualTo(Other.TargetType) && Effects == Other.Effects && Tooltip.EqualTo(Other.Tooltip);
 	}
 };
 
@@ -158,7 +158,7 @@ public:
 	ETeamSide GetSide() const { return Side; }
 	bool IsAlly() const { return bAlly; }
 
-	const FString& GetName() const { return Name; }
+	const FText& GetName() const { return Name; }
 	const FText& GetDescription() const { return Description; }
 	const FUnitPortraitData& GetPortrait() const { return Portrait; }
 	const FUnitHealthView& GetHealth() const { return Health; }
@@ -229,7 +229,7 @@ private:
 	EUnitTurnState TurnState = EUnitTurnState::Queued;
 
 	UPROPERTY(FieldNotify, Getter)
-	FString Name;
+	FText Name;
 
 	UPROPERTY(FieldNotify, Getter)
 	FUnitPortraitData Portrait;
@@ -287,7 +287,7 @@ private:
 	UPROPERTY(FieldNotify, Getter)
 	TArray<TObjectPtr<UAbilityViewModel>> Spellbook;
 
-	UPROPERTY(FieldNotify)
+	UPROPERTY(FieldNotify, Getter)
 	TObjectPtr<UAbilityViewModel> EquippedAbility = nullptr;
 
 	// Null for units without a history component

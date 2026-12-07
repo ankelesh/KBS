@@ -43,7 +43,7 @@ public:
 	UUnitViewModel* GetCurrentUnit() const { return CurrentUnit; }
 	void SetCurrentUnit(UUnitViewModel* InCurrentUnit) { UE_MVVM_SET_PROPERTY_VALUE(CurrentUnit, InCurrentUnit); }
 
-	// Last unit under the cursor; null until one is hovered
+	// Last unit under the cursor; null until one is hovered, then never cleared
 	UUnitViewModel* GetHoveredUnit() const { return HoveredUnit; }
 	void SetHoveredUnit(UUnitViewModel* InHoveredUnit) { UE_MVVM_SET_PROPERTY_VALUE(HoveredUnit, InHoveredUnit); }
 
@@ -57,10 +57,10 @@ private:
 	UPROPERTY(FieldNotify, Getter, Setter)
 	int32 Round = 0;
 
-	UPROPERTY(FieldNotify)
+	UPROPERTY(FieldNotify, Getter, Setter)
 	TObjectPtr<UUnitViewModel> CurrentUnit = nullptr;
 
-	UPROPERTY(FieldNotify)
+	UPROPERTY(FieldNotify, Getter, Setter)
 	TObjectPtr<UUnitViewModel> HoveredUnit = nullptr;
 
 	UPROPERTY(FieldNotify, Getter, Setter)

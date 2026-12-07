@@ -40,13 +40,13 @@ private:
 	void HandleCurrentUnitChanged();
 	void HandleChargesChanged();
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UBattleViewModel> Battle = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UUnitViewModel> ShownUnit = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<UUnitChargeSlot>> Slots;
 
 	// Tags of Slots, in slot order

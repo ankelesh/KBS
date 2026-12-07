@@ -46,6 +46,6 @@ protected:
 
 private:
 	// Store created effect slots for cleanup
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<class UBattleEffectSlotSnapshot>> CreatedEffectSlots;
 };

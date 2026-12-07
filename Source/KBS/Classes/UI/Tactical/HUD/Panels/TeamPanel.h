@@ -79,19 +79,19 @@ private:
 	void ShowTeam(ETeamSide Side);
 	UTeamTable* CreateTable(ETeamSide Side);
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UTacHudViewModelSubsystem> ViewModels = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UBattleViewModel> Battle = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UTeamTable> AttackerTable = nullptr;
 
-	UPROPERTY()
+	UPROPERTY(Transient)
 	TObjectPtr<UTeamTable> DefenderTable = nullptr;
 
 	FViewModelBindings Bindings;

@@ -33,7 +33,25 @@
   - OnUnitStatusChanged is declared but never broadcast (statuses reach the VM via effects/turn boundaries).
   - EffectBadge: static FTextFormat. LoadSynchronous kept: TSoftObjectPtr returns the loaded object without I/O after first load.
   - AutoAttack: FindAttackDescriptor (select + resolve) shared by CanExecute and GetTargeting.
-- NEXT: C6.
+- C6 done (build OK, BPs compile, PIE in en and ru by the user; see git log "MVVM C6"):
+  - Text is FText from the source data on (user's choice): UnitDefinition::UnitName, UnitAbilityDefinition::AbilityName,
+    FAbilityDisplayData Name/Description/TargetingInfo, VM texts, FWeaponDetailsView; logs use ToString().
+    TacLogSubsystem names stay FString (combat log not localized yet).
+  - Enum texts: UAbilityTypesLibrary::GetDamageSourceText / GetTargetReachText (LOCTEXT switch); not UEnum display names
+    (UMETA DisplayName is editor-only). To*String helpers removed.
+  - SetEquipped private (friend UUnitViewModel), equip early-out; MaxUses cached in Bind; Battle/Unit VM fields all have Getter.
+  - Widget runtime state: every bare UPROPERTY() in Tactical/HUD + controller is Transient.
+  - UnitInfoPanel: only GetShownUnitField; the unit is read through the Battle VM property of that name (checkf in Init).
+  - ArmourSetup::FromDefense deleted; AllSources iterates StaticEnum<EDamageSource>.
+  - Hover: SetHoveredUnit requires a unit (HoveredUnit never cleared); controller caches the subsystem in BeginPlay.
+- Localization (user request, with C6): target "Game" in Config/Localization/Game.ini (gather Source/KBS + Content/_KBS,
+  en native, ru); output Content/Localization/Game; CulturesToStage en/ru. ru: all 262 entries translated.
+  Workflow and pitfalls: memory "localization-pipeline". English is the source culture in every asset and widget.
+  - Asset texts keyed: definition names NSLOCTEXT("<Class>", "<Asset>.<Field>"), DA_HudVisual TargetLabels HudVisual/TargetLabel_<Reach>;
+    key conflict fixed (KBS/ProtectEveryoneRewardDesc). WBP placeholders overwritten by C++ and glyphs are INVTEXT.
+  - Open: combat log text is FString (not localizable); 7 FText::FromString literals in UI C++;
+    WBP_UnitDetailsPopup ExpValue/LevelValue are never set by C++ (show "0").
+- NEXT: C7.
 
 # Architecture facts the fixes rely on
 - UTacHudViewModelSubsystem builds unit VMs on Control->TurnReadyForStart (grid ready -> turn ready -> ReadyForStart builds HUD);
@@ -91,7 +109,7 @@ Each phase: fix, build, WBP check if BP API changed, PIE (user), commit.
 - Shared ModalBlocker: hiding either popup collapses it while the other may still be open (ref-count or check both popups).
 - No ShouldCreateSubsystem: the VM subsystem (like the other tactical subsystems) exists in every world; plan said tactical only.
 
-## C6. API design
+## C6. API design - DONE
 - UAbilityViewModel::SetEquipped is public -> widgets can write VM state; make it private + friend UUnitViewModel.
   HandleActiveAbilityChanged re-equipping the same ability fires false->true; early-out when unchanged.
 - UAbilityViewModel::Refresh calls GetAbilityDisplayData() only for MaxUses; cache MaxUses in Bind.
