@@ -4,17 +4,23 @@
 #include "MVVMViewModelBase.h"
 #include "CombatLogViewModel.generated.h"
 
-// Display text of every sealed tactical log event, oldest first. Lines are only appended.
+// Display text of the latest sealed tactical log events, oldest first; past MaxLines the oldest line is dropped
 UCLASS()
 class KBS_API UCombatLogViewModel : public UMVVMViewModelBase
 {
 	GENERATED_BODY()
 
 public:
+	static constexpr int32 MaxLines = 200;
+
 	const TArray<FString>& GetLines() const { return Lines; }
 
 	void AddLine(const FString& Line)
 	{
+		if (Lines.Num() == MaxLines)
+		{
+			Lines.RemoveAt(0, EAllowShrinking::No);
+		}
 		Lines.Add(Line);
 		UE_MVVM_BROADCAST_FIELD_VALUE_CHANGED(Lines);
 	}

@@ -67,7 +67,7 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UButton> SpellbookButton;
 
-	// Shows the last spell equipped from the spellbook; collapsed until one is
+	// Shows the unit's last spell equipped from the spellbook; collapsed until one is
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UActiveAbilitySlotSnapshot> SpellbookSpellSlot;
 
@@ -93,6 +93,7 @@ private:
 	void HandleOptionalAbilitiesChanged();
 	void HandleSpellbookChanged();
 	void HandleEquippedAbilityChanged();
+	void HandleLastSpellChanged();
 
 	void ForwardRequest(UAbilityViewModel* Ability);
 	// Hovered ability previews in the tip; nullptr (hover left) restores the equipped ability

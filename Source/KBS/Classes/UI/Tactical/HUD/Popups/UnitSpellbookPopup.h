@@ -6,8 +6,6 @@
 #include "UI/Tactical/HUD/HudRequests.h"
 #include "UnitSpellbookPopup.generated.h"
 
-DECLARE_LOG_CATEGORY_EXTERN(LogKBSUI, Log, All);
-
 class UAbilityViewModel;
 class UActiveAbilitySlot;
 class UAbilityTipPanel;
@@ -28,7 +26,6 @@ class KBS_API UUnitSpellbookPopup : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	// Event fired when popup should close (quit button or ability selected)
 	UPROPERTY(BlueprintAssignable, Category = "Events")
 	FSpellbookPopupOnCloseRequired OnCloseRequired;
 
@@ -38,7 +35,7 @@ public:
 	// Regenerates the slots from the unit's current spellbook
 	void SetupFromUnit(const UUnitViewModel* Unit);
 
-	// Clear popup and reset to empty state (hides slots, doesn't destroy them)
+	// Hides the slots and releases their ability bindings
 	UFUNCTION(BlueprintCallable, Category = "Spellbook Popup")
 	void Clear();
 
@@ -47,7 +44,6 @@ protected:
 	virtual void NativeDestruct() override;
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 
-	// UI Components
 	// Slots are placed row-major, Columns per row
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UUniformGridPanel> AbilityGrid;
@@ -57,16 +53,15 @@ protected:
 	TObjectPtr<UAbilityTipPanel> TipPanel;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UTextBlock* TitleText;
+	TObjectPtr<UTextBlock> TitleText;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	UButton* CloseButton;
+	TObjectPtr<UButton> CloseButton;
 
-	// Widget Classes
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Widget Classes")
 	TSubclassOf<UActiveAbilitySlot> AbilitySlotClass;
 
-	// Pool Settings (reserves 10 slots, expands if needed)
+	// Slots created up front; the pool grows past it on demand
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Pool Settings")
 	int32 InitialAbilitySlots = 10;
 
@@ -81,7 +76,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI Settings")
 	FMargin AbilitySlotPadding = FMargin(6.f);
 
-	// Default title text
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI Settings")
 	FText DefaultTitleText = FText::FromString(TEXT("Spellbook"));
 
@@ -100,7 +94,4 @@ private:
 	// Built in NativeConstruct, released in NativeDestruct; slot N sits in grid cell N
 	UPROPERTY(Transient)
 	FWidgetSlotPool AbilitySlots;
-
-	// Multiclick protection
-	bool bIsProcessingClick = false;
 };

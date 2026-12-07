@@ -18,7 +18,8 @@ class UTextBlock;
 struct FTacticalHudContext;
 
 // Shows one team at a time. Two mutually exclusive toggle buttons pick the enemy or the ally team;
-// their captions come from the HUD visual definition. A new turn shows the team opposing the current unit.
+// their captions come from the HUD visual definition. When the acting side changes, the panel shows the team opposing it;
+// within a side's turns the player's toggle holds.
 UCLASS(Blueprintable)
 class KBS_API UTeamPanel : public UUserWidget
 {
@@ -93,6 +94,9 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTeamTable> DefenderTable = nullptr;
+
+	// Side of the last current unit; unset until the first turn
+	TOptional<ETeamSide> ActingSide;
 
 	FViewModelBindings Bindings;
 	FDelegateHandle UnitAddedHandle;

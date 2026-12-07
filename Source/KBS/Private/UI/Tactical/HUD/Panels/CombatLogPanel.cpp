@@ -8,6 +8,12 @@
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "TimerManager.h"
 
+namespace
+{
+	// Pixels from the end that still count as "at the end" (layout rounding)
+	constexpr float FollowEndTolerance = 1.f;
+}
+
 void UCombatLogPanel::Init(const FTacticalHudContext& Context)
 {
 	HudVisual = Context.Visual;
@@ -21,9 +27,6 @@ void UCombatLogPanel::Init(const FTacticalHudContext& Context)
 
 	SetCollapsed(HudVisual->CombatLog.bCollapsedByDefault);
 
-	// Init reruns when the HUD is re-constructed
-	Accumulated.Reset();
-	ShownLines = 0;
 	CombatLog = Context.ViewModels->GetCombatLog();
 	Bindings.Reset();
 	Bindings.Bind(CombatLog, UCombatLogViewModel::FFieldNotificationClassDescriptor::Lines, this, &ThisClass::HandleLinesChanged);
@@ -49,13 +52,13 @@ void UCombatLogPanel::HandleToggleClicked()
 
 void UCombatLogPanel::HandleLinesChanged()
 {
-	const TArray<FString>& Lines = CombatLog->GetLines();
-	for (; ShownLines < Lines.Num(); ++ShownLines)
+	// A player reading older lines keeps the position
+	const bool bFollowEnd = LogScroll->GetScrollOffset() >= LogScroll->GetScrollOffsetOfEnd() - FollowEndTolerance;
+	LogText->SetText(FText::FromString(FString::Join(CombatLog->GetLines(), TEXT("\n"))));
+	if (bFollowEnd)
 	{
-		Accumulated += Lines[ShownLines] + TEXT("\n");
+		ScrollToEndNextTick();
 	}
-	LogText->SetText(FText::FromString(Accumulated));
-	ScrollToEndNextTick();
 }
 
 // The scroll extent is only updated by the next layout pass

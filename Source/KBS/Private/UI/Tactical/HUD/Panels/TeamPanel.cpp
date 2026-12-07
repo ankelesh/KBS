@@ -56,6 +56,7 @@ void UTeamPanel::Init(const FTacticalHudContext& Context)
 	ViewModels->OnUnitAdded.Remove(UnitAddedHandle);
 	UnitAddedHandle = ViewModels->OnUnitAdded.AddUObject(this, &UTeamPanel::HandleUnitAdded);
 
+	ActingSide.Reset();
 	Bindings.Reset();
 	Bindings.Bind(Battle, UBattleViewModel::FFieldNotificationClassDescriptor::CurrentUnit, this, &ThisClass::HandleCurrentUnitChanged);
 }
@@ -114,7 +115,21 @@ void UTeamPanel::OnAllyToggled(bool bChecked)
 void UTeamPanel::HandleCurrentUnitChanged()
 {
 	const UUnitViewModel* CurrentUnit = Battle->GetCurrentUnit();
-	ShowTeam(CurrentUnit ? OpposingSide(CurrentUnit->GetSide()) : Battle->GetPlayerSide());
+	if (!CurrentUnit)
+	{
+		if (!ActingSide.IsSet())
+		{
+			ShowPlayerTeam();
+		}
+		return;
+	}
+	const ETeamSide Side = CurrentUnit->GetSide();
+	if (ActingSide.IsSet() && *ActingSide == Side)
+	{
+		return;
+	}
+	ActingSide = Side;
+	ShowTeam(OpposingSide(Side));
 }
 
 void UTeamPanel::HandleUnitAdded(UUnitViewModel* Unit)

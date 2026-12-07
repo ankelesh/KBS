@@ -183,6 +183,8 @@ public:
 	// Empty while the spellbook is unavailable
 	const TArray<TObjectPtr<UAbilityViewModel>>& GetSpellbook() const { return Spellbook; }
 	UAbilityViewModel* GetEquippedAbility() const { return EquippedAbility; }
+	// Last ability equipped from the spellbook; kept across turns
+	UAbilityViewModel* GetLastSpell() const { return LastSpell; }
 	const FActionHistoryView& GetActionHistory() const { return ActionHistory; }
 	// Sorted by tag name; empty for units without a charge component
 	const TArray<FUnitChargeView>& GetCharges() const { return Charges; }
@@ -289,6 +291,9 @@ private:
 
 	UPROPERTY(FieldNotify, Getter)
 	TObjectPtr<UAbilityViewModel> EquippedAbility = nullptr;
+
+	UPROPERTY(FieldNotify, Getter)
+	TObjectPtr<UAbilityViewModel> LastSpell = nullptr;
 
 	// Null for units without a history component
 	UPROPERTY()

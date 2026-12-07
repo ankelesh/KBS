@@ -61,7 +61,15 @@
     the icon when there is none. PassiveAbilitySlot::Clear / WeaponSlot::Clear deleted (pool-only).
   - UnitInfoPanel medallion: 5 fields -> MarkMedallionDirty, NativeTick redraws once; unit switch draws immediately.
   - Not pooled: WeaponSlot effect icons (recreated per ApplySetup).
-- NEXT: C8.
+- C8 done (build OK, BPs compile, PIE by the user):
+  - CombatLog: VM caps Lines at MaxLines (200, constexpr), panel joins all lines per change (bounded), scrolls to end only
+    if it was at the end. Single LogText kept (user's choice).
+  - Spellbook popup: TObjectPtr widgets, no null checks, LogKBSUI deleted (unused), bIsProcessingClick removed (synchronous,
+    guarded nothing). Close not deferred: pooled slots are only hidden now, the clicked slot is not removed.
+  - UUnitViewModel::LastSpell (FieldNotify, set on equip of a spellbook ability, kept across turns); AbilityPanel binds it.
+  - TeamPanel auto-switches only when the acting side changes (ActingSide), the player's toggle holds otherwise.
+  - Details popup portrait: full art by design (comment).
+- NEXT: C9.
 
 # Architecture facts the fixes rely on
 - UTacHudViewModelSubsystem builds unit VMs on Control->TurnReadyForStart (grid ready -> turn ready -> ReadyForStart builds HUD);
@@ -139,7 +147,7 @@ Each phase: fix, build, WBP check if BP API changed, PIE (user), commit.
 - UnitInfoPanel::RefreshMedallion is bound to 5 fields: 5 redraws on unit switch, several per full refresh.
   Give the VM one medallion field or coalesce (dirty flag, apply once).
 
-## C8. Smaller widget issues
+## C8. Smaller widget issues - DONE
 - CombatLogPanel: whole accumulated text re-set per line (quadratic over a battle); UCombatLogViewModel::Lines unbounded;
   ScrollToEndNextTick always jumps to the end even while the player reads older lines.
 - UnitSpellbookPopup: null checks on BindWidget members (CloseButton, TitleText), raw UTextBlock*/UButton* instead of TObjectPtr,

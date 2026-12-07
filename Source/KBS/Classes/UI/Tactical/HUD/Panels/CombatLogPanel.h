@@ -53,7 +53,5 @@ private:
 	TObjectPtr<UCombatLogViewModel> CombatLog = nullptr;
 
 	FViewModelBindings Bindings;
-	FString Accumulated;
-	int32 ShownLines = 0;
 	bool bCollapsed = false;
 };

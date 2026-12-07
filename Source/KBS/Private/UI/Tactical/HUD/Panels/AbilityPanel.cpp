@@ -92,7 +92,6 @@ void UAbilityPanel::BindSlot(UActiveAbilitySlot* AbilitySlot)
 void UAbilityPanel::HandleCurrentUnitChanged()
 {
 	UnitBindings.Reset();
-	SpellbookSpellSlot->Clear();
 
 	UUnitViewModel* CurrentUnit = Battle->GetCurrentUnit();
 	ShownUnit = CurrentUnit && CurrentUnit->IsAlly() ? CurrentUnit : nullptr;
@@ -111,6 +110,7 @@ void UAbilityPanel::HandleCurrentUnitChanged()
 	UnitBindings.Bind(ShownUnit, UUnitViewModel::FFieldNotificationClassDescriptor::OptionalAbilities, this, &ThisClass::HandleOptionalAbilitiesChanged);
 	UnitBindings.Bind(ShownUnit, UUnitViewModel::FFieldNotificationClassDescriptor::Spellbook, this, &ThisClass::HandleSpellbookChanged);
 	UnitBindings.Bind(ShownUnit, UUnitViewModel::FFieldNotificationClassDescriptor::EquippedAbility, this, &ThisClass::HandleEquippedAbilityChanged);
+	UnitBindings.Bind(ShownUnit, UUnitViewModel::FFieldNotificationClassDescriptor::LastSpell, this, &ThisClass::HandleLastSpellChanged);
 }
 
 void UAbilityPanel::ShowNoUnit()
@@ -125,6 +125,7 @@ void UAbilityPanel::ShowNoUnit()
 	}
 	SpellbookContainer->SetVisibility(ESlateVisibility::Collapsed);
 	OptionalAbilitiesContainer->SetVisibility(ESlateVisibility::Collapsed);
+	SpellbookSpellSlot->Clear();
 	TipPanel->Clear();
 }
 
@@ -153,13 +154,17 @@ void UAbilityPanel::HandleSpellbookChanged()
 
 void UAbilityPanel::HandleEquippedAbilityChanged()
 {
-	// The spell slot keeps showing the last spell equipped from the spellbook
-	UAbilityViewModel* Equipped = ShownUnit->GetEquippedAbility();
-	if (Equipped && ShownUnit->GetSpellbook().Contains(Equipped))
-	{
-		SpellbookSpellSlot->SetupFromViewModel(Equipped);
-	}
 	ShowEquippedInTip();
+}
+
+void UAbilityPanel::HandleLastSpellChanged()
+{
+	if (const UAbilityViewModel* LastSpell = ShownUnit->GetLastSpell())
+	{
+		SpellbookSpellSlot->SetupFromViewModel(LastSpell);
+		return;
+	}
+	SpellbookSpellSlot->Clear();
 }
 
 TArray<UActiveAbilitySlot*> UAbilityPanel::GetDefaultSlots() const

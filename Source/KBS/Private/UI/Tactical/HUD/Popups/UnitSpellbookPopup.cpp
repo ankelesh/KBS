@@ -8,8 +8,6 @@
 #include "Components/UniformGridPanel.h"
 #include "Components/UniformGridSlot.h"
 
-DEFINE_LOG_CATEGORY(LogKBSUI);
-
 void UUnitSpellbookPopup::NativeConstruct()
 {
 	Super::NativeConstruct();
@@ -28,22 +26,15 @@ void UUnitSpellbookPopup::NativeConstruct()
 	});
 	AbilitySlots.Prefill(InitialAbilitySlots);
 
-	// Bind close button
-	if (CloseButton)
-	{
-		CloseButton->OnClicked.AddDynamic(this, &UUnitSpellbookPopup::OnCloseButtonClicked);
-	}
+	CloseButton->OnClicked.AddDynamic(this, &UUnitSpellbookPopup::OnCloseButtonClicked);
 
-	// Make widget focusable for modal behavior
+	// Modal: takes keyboard focus when shown
 	SetIsFocusable(true);
 }
 
 void UUnitSpellbookPopup::NativeDestruct()
 {
-	if (CloseButton)
-	{
-		CloseButton->OnClicked.RemoveDynamic(this, &UUnitSpellbookPopup::OnCloseButtonClicked);
-	}
+	CloseButton->OnClicked.RemoveDynamic(this, &UUnitSpellbookPopup::OnCloseButtonClicked);
 	Clear();
 	AbilitySlots.Release();
 	Super::NativeDestruct();
@@ -51,15 +42,9 @@ void UUnitSpellbookPopup::NativeDestruct()
 
 FReply UUnitSpellbookPopup::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
 {
-	// Right-click anywhere closes the popup
 	if (InMouseEvent.GetEffectingButton() == EKeys::RightMouseButton)
 	{
-		if (!bIsProcessingClick)
-		{
-			bIsProcessingClick = true;
-			OnCloseRequired.Broadcast();
-			bIsProcessingClick = false;
-		}
+		OnCloseRequired.Broadcast();
 		return FReply::Handled();
 	}
 
@@ -69,32 +54,15 @@ FReply UUnitSpellbookPopup::NativeOnMouseButtonDown(const FGeometry& InGeometry,
 void UUnitSpellbookPopup::SetupFromUnit(const UUnitViewModel* Unit)
 {
 	checkf(Unit, TEXT("UnitSpellbookPopup::SetupFromUnit - Unit is null"));
-
-	// Clear existing data first
 	Clear();
-
-	// Re-read inventory and regenerate slots
 	PopulateAbilities(Unit);
-
-	// Reset multiclick protection
-	bIsProcessingClick = false;
 }
 
 void UUnitSpellbookPopup::Clear()
 {
-	// Clear title
-	if (TitleText)
-	{
-		TitleText->SetText(DefaultTitleText);
-	}
-
+	TitleText->SetText(DefaultTitleText);
 	TipPanel->Clear();
-
-	// Reset dynamic widgets (hides them, doesn't destroy)
 	ResetAbilitySlots();
-
-	// Reset multiclick protection
-	bIsProcessingClick = false;
 }
 
 void UUnitSpellbookPopup::ResetAbilitySlots()
@@ -114,28 +82,13 @@ void UUnitSpellbookPopup::PopulateAbilities(const UUnitViewModel* Unit)
 
 void UUnitSpellbookPopup::OnCloseButtonClicked()
 {
-	// Multiclick protection
-	if (bIsProcessingClick) return;
-
-	bIsProcessingClick = true;
 	OnCloseRequired.Broadcast();
-	bIsProcessingClick = false;
 }
 
 void UUnitSpellbookPopup::OnAbilitySlotClicked(UAbilityViewModel* Ability)
 {
-	// Multiclick protection
-	if (bIsProcessingClick) return;
-
-	bIsProcessingClick = true;
-
-	// Emit ability selection
 	OnAbilityRequested.Broadcast(Ability);
-
-	// Close popup (quits on ability click)
 	OnCloseRequired.Broadcast();
-
-	bIsProcessingClick = false;
 }
 
 void UUnitSpellbookPopup::OnAbilitySlotHovered(UAbilityViewModel* Ability)

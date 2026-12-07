@@ -85,6 +85,7 @@ void UUnitDetailsPopup::SetupFromUnit(const UUnitViewModel* Unit)
 	checkf(Unit, TEXT("UUnitDetailsPopup::SetupFromUnit - Unit is null"));
 	Clear();
 
+	// Full art by design: the Center/Radius crop and mirroring are for medallions and small slots
 	PortraitImage->SetBrushFromTexture(Unit->GetPortrait().Portrait);
 	UnitNameText->SetText(Unit->GetName());
 	UnitDescription->SetText(Unit->GetDescription());

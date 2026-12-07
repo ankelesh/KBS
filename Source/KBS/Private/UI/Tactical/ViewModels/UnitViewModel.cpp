@@ -193,6 +193,10 @@ void UUnitViewModel::HandleActiveAbilityChanged(UUnitAbility* Ability)
 		NewEquipped->SetEquipped(true);
 	}
 	UE_MVVM_SET_PROPERTY_VALUE(EquippedAbility, NewEquipped);
+	if (NewEquipped && Spellbook.Contains(NewEquipped))
+	{
+		UE_MVVM_SET_PROPERTY_VALUE(LastSpell, NewEquipped);
+	}
 }
 
 void UUnitViewModel::RefreshAll()
