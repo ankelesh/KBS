@@ -9,7 +9,7 @@
 - Known, not this branch: FTurnChangePayload enums NewTurnTeam/ChangeKind uninitialized (TacLogPayloads.h:123) -> editor LogClass error.
 - Inherited from the HUD rework (fix while migrating the affected widget, not separately):
   - HUD-level widgets bind delegates / create children in NativeConstruct without symmetric cleanup in NativeDestruct
-    (UnitDetailsPopup left; CombatLogPanel fixed in B6; TacticalHUD/AbilityPanel fixed in B5); only breaks on HUD re-construct.
+    (UnitDetailsPopup fixed in B7; CombatLogPanel fixed in B6; TacticalHUD/AbilityPanel fixed in B5); only breaks on HUD re-construct.
   - Widgets that get re-parented (e.g. spellbook slots) rerun NativeConstruct: every NativeConstruct bind needs a NativeDestruct unbind.
 - B1 done: plugin ModelViewViewModel (Beta) enabled; FViewModelBindings (UI/Common/ViewModels); TurnCounterLabel bound to Battle VM.
 - B2 done:
@@ -68,9 +68,19 @@
   (tag -> FActionTypeDisplay, shared by all units); unit config keeps ActionDescriptions (tag -> unit-specific text, optional)
   + SequenceReward. VM exposes FActionHistoryEntry{tag, description}; panel ResolveAction() merges both (checkf on missing type).
   Quemin warrior/recruit migrated. New tracked tags need an entry in DA_HudVisual.
-- NEXT: B7 (popups: UnitDetailsPopup binds to the unit VM; remove ResolveUnit; WeaponSlot/Snapshot SetupFromEffect,
-  Snapshot SetupFromAbility). Start with a survey of UnitDetailsPopup gameplay access (its NativeConstruct binds have no
-  NativeDestruct cleanup); ask design questions before coding.
+- B7 done (PIE-verified):
+  - Popup is a snapshot read from the unit VM on open (user's choice: no live binding): SetupFromUnit(const UUnitViewModel*).
+    HUD::ShowUnitDetailsPopup(UUnitViewModel*) is the details-request handler; ResolveUnit + UUnitViewModel friend removed.
+  - Unit VM: plain Description (from UnitDefinition at Bind); FieldNotify WeaponDetails (FWeaponDetailsView: name, damage,
+    damage/target text via ConvertWeapon, weapon effect badges, GetEffectsTooltips tooltip), same order as Weapons.
+  - Level/Exp were always 0: ProgressionContainer (BindWidget) collapsed until progression exists; LevelValue/ExpValue unbound.
+  - Popup uses WBP_PassiveAbilitySlot (UPassiveAbilitySlot); UPassiveAbilitySlotSnapshot + its WBP deleted.
+  - Pools via AcquireSlot/PrefillPool templates; NativeDestruct releases pools + unbinds CloseButton (HUD re-construct safe);
+    HUD unbinds OnCloseRequired.
+  - Removed BP-facing: popup SetupFromUnit/Clear UFUNCTION, HUD ShowUnitDetailsPopup(AUnit*), WeaponSlot SetupFromWeapon/Clear
+    UFUNCTION, snapshot SetupFromAbility / SetupFromEffect.
+  - Spellbook popup was migrated in B5.
+- NEXT: B8 cleanup (GetDisplayData now only feeds UnitViewModel Name; ConvertWeapon used by the VM).
 - Uncommitted, not part of B: UnitDefenseStats.cpp (pre-existing) - user's call.
 - Debug tip: if VM->widget data is in doubt, add temporary UE_LOG and read via Rider ue_get_logs (pattern filter);
   if a color is wrong while C++ sets it right, check the WBP brush tint (multiplies ColorAndOpacity).
