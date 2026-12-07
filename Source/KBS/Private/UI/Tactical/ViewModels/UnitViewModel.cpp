@@ -11,6 +11,7 @@
 #include "GameMechanics/Units/Unit.h"
 #include "GameMechanics/Units/BattleEffects/BattleEffect.h"
 #include "GameMechanics/Units/BattleEffects/BattleEffectComponent.h"
+#include "GameMechanics/Units/Components/UnitActionHistoryComponent.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 
 namespace
@@ -49,7 +50,33 @@ void UUnitViewModel::Bind(AUnit* InUnit, const bool bInAlly)
 	Inventory->OnActiveAbilityChanged.AddDynamic(this, &UUnitViewModel::HandleActiveAbilityChanged);
 	HandleActiveAbilityChanged(Inventory->GetCurrentActiveAbility());
 
+	History = Unit->FindComponentByClass<UUnitActionHistoryComponent>();
+	if (History)
+	{
+		History->OnHistoryChanged.AddDynamic(this, &UUnitViewModel::HandleActionHistoryChanged);
+		HandleActionHistoryChanged();
+	}
+
 	RefreshFromUnit();
+}
+
+void UUnitViewModel::HandleActionHistoryChanged()
+{
+	FActionHistoryView NewHistory;
+	NewHistory.bTracked = true;
+	for (const FGameplayTag& Action : History->GetSequence())
+	{
+		NewHistory.Sequence.Add(History->GetActionDisplay(Action));
+	}
+	NewHistory.Step = History->GetSequenceStep();
+	NewHistory.bComplete = History->IsSequenceComplete();
+	NewHistory.Reward = History->GetSequenceReward();
+	NewHistory.bHasPrevious = History->GetPreviousAction().IsValid();
+	if (NewHistory.bHasPrevious)
+	{
+		NewHistory.Previous = History->GetActionDisplay(History->GetPreviousAction());
+	}
+	UE_MVVM_SET_PROPERTY_VALUE(ActionHistory, NewHistory);
 }
 
 UAbilityViewModel* UUnitViewModel::GetDefaultAbility(const EDefaultAbilitySlot Slot) const

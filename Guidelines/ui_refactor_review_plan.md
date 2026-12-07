@@ -9,7 +9,7 @@
 - Known, not this branch: FTurnChangePayload enums NewTurnTeam/ChangeKind uninitialized (TacLogPayloads.h:123) -> editor LogClass error.
 - Inherited from the HUD rework (fix while migrating the affected widget, not separately):
   - HUD-level widgets bind delegates / create children in NativeConstruct without symmetric cleanup in NativeDestruct
-    (UnitDetailsPopup, CombatLogPanel.Accumulated left; TacticalHUD/AbilityPanel fixed in B5); only breaks on HUD re-construct.
+    (UnitDetailsPopup left; CombatLogPanel fixed in B6; TacticalHUD/AbilityPanel fixed in B5); only breaks on HUD re-construct.
   - Widgets that get re-parented (e.g. spellbook slots) rerun NativeConstruct: every NativeConstruct bind needs a NativeDestruct unbind.
 - B1 done: plugin ModelViewViewModel (Beta) enabled; FViewModelBindings (UI/Common/ViewModels); TurnCounterLabel bound to Battle VM.
 - B2 done:
@@ -54,8 +54,16 @@
   - Spellbook popup takes the unit VM (opened via FOnSpellbookRequested). Details popup keeps Snapshot::SetupFromAbility until B7.
   - Removed BP-facing: AbilityPanel OnAbilitySelected/Clear/SelectAbility, slot OnAbilitySelected/BoundAbility,
     HUD OnSpellbookAbilitySelected/ShowSpellbookPopup/GetSpellbookPopup, popup OnAbilitySelected/SetupFromUnit UFUNCTION.
-- NEXT: B6 (effects badges, action history VM, combat log VM). Start with a survey of BattleEffectSlot(+Snapshot),
-  ActionHistoryPanel/Slot, CombatLogPanel gameplay access; ask design questions (VM owner, list shape) before coding.
+- B6 done (PIE-verified). Survey + decisions:
+  - Effects: unit-effect badges already on the unit VM (B4). UBattleEffectSlot (live) is dead (no C++/asset user) -> delete
+    class + WBP_BattleEffectSlot. Snapshot::SetupFromEffect stays for UnitDetailsPopup + WeaponSlot (both B7).
+  - Action history: FieldNotify FActionHistoryView field on UUnitViewModel (bTracked, sequence displays, step, previous, reward);
+    panel gets Init(Context) (new BindWidget ActionHistoryPanel on TacticalHUD), binds Battle.CurrentUnit then the field; ally only.
+  - Combat log: UCombatLogViewModel on the subsystem, FieldNotify TArray<FString> Lines (append + broadcast);
+    panel appends lines past its shown count; Init(Context) replaces SetStyle and resets text (fixes duplicate on HUD re-construct).
+  - ActionHistoryPanel lost BP Clear(); CombatLogPanel Accumulated issue fixed.
+- NEXT: B7 (popups: UnitDetailsPopup + spellbook bind to unit VM; remove ResolveUnit; WeaponSlot/Snapshot SetupFromEffect).
+  Start with a survey of UnitDetailsPopup gameplay access (also its NativeConstruct binds without NativeDestruct cleanup).
 - Uncommitted, not part of B: UnitDefenseStats.cpp (pre-existing), DA_HudVisual.uasset (editor re-save?) - ask the user.
 - Debug tip: if VM->widget data is in doubt, add temporary UE_LOG and read via Rider ue_get_logs (pattern filter);
   if a color is wrong while C++ sets it right, check the WBP brush tint (multiplies ColorAndOpacity).

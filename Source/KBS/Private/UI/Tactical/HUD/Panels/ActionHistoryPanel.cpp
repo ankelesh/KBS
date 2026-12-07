@@ -1,12 +1,9 @@
 #include "UI/Tactical/HUD/Panels/ActionHistoryPanel.h"
 #include "UI/Tactical/HUD/Slots/ActionHistorySlot.h"
-#include "GameMechanics/Units/Unit.h"
-#include "GameMechanics/Units/Components/UnitActionHistoryComponent.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
-#include "GameMechanics/Tactical/Grid/BattleTeam.h"
-#include "UI/Tactical/Controller/TacticalGameController.h"
-#include "UI/Tactical/HUD/TacticalHUD.h"
+#include "UI/Tactical/HUD/TacticalHudContext.h"
+#include "UI/Tactical/ViewModels/BattleViewModel.h"
+#include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
+#include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
 #include "Components/PanelWidget.h"
 
@@ -14,110 +11,82 @@ void UActionHistoryPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
 	checkf(SequenceSlotClass, TEXT("SequenceSlotClass not set in ActionHistoryPanel"));
-
-	ATacticalGameController* Controller = Cast<ATacticalGameController>(GetOwningPlayer());
-	checkf(Controller, TEXT("TacticalGameController not found in ActionHistoryPanel"));
-	Style = Controller->GetTacticalHUD()->GetHudVisual()->ActionHistory;
-
-	TurnSubsystem = GetWorld()->GetSubsystem<UTacTurnSubsystem>();
-	checkf(TurnSubsystem, TEXT("TacTurnSubsystem not found in ActionHistoryPanel"));
-	GridSubsystem = GetWorld()->GetSubsystem<UTacGridSubsystem>();
-	checkf(GridSubsystem, TEXT("TacGridSubsystem not found in ActionHistoryPanel"));
-
-	Clear();
-	TurnSubsystem->OnTurnStart.AddDynamic(this, &UActionHistoryPanel::OnTurnStarted);
-	if (AUnit* Unit = TurnSubsystem->GetCurrentUnit())
-	{
-		SetupForUnit(Unit);
-	}
 }
 
 void UActionHistoryPanel::NativeDestruct()
 {
-	UnbindFromHistory();
-	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UActionHistoryPanel::OnTurnStarted);
+	BattleBindings.Reset();
+	UnitBindings.Reset();
 	Super::NativeDestruct();
 }
 
-void UActionHistoryPanel::OnTurnStarted(AUnit* Unit)
+void UActionHistoryPanel::Init(const FTacticalHudContext& Context)
 {
-	SetupForUnit(Unit);
+	Style = Context.Visual->ActionHistory;
+	Battle = Context.ViewModels->GetBattle();
+	BattleBindings.Reset();
+	BattleBindings.Bind(Battle, UBattleViewModel::FFieldNotificationClassDescriptor::CurrentUnit, this, &ThisClass::HandleCurrentUnitChanged);
 }
 
-void UActionHistoryPanel::SetupForUnit(AUnit* Unit)
+void UActionHistoryPanel::HandleCurrentUnitChanged()
 {
-	Clear();
-	if (!Unit || Unit->GetTeamSide() != GridSubsystem->GetPlayerTeam()->GetTeamSide())
+	UnitBindings.Reset();
+
+	UUnitViewModel* CurrentUnit = Battle->GetCurrentUnit();
+	ShownUnit = CurrentUnit && CurrentUnit->IsAlly() ? CurrentUnit : nullptr;
+	if (!ShownUnit)
+	{
+		SetVisibility(ESlateVisibility::Collapsed);
 		return;
+	}
+	UnitBindings.Bind(ShownUnit, UUnitViewModel::FFieldNotificationClassDescriptor::ActionHistory, this, &ThisClass::HandleHistoryChanged);
+}
 
-	History = Unit->FindComponentByClass<UUnitActionHistoryComponent>();
-	if (!History)
+void UActionHistoryPanel::HandleHistoryChanged()
+{
+	const FActionHistoryView& History = ShownUnit->GetActionHistory();
+	if (!History.bTracked)
+	{
+		SetVisibility(ESlateVisibility::Collapsed);
 		return;
+	}
 
-	History->OnHistoryChanged.AddDynamic(this, &UActionHistoryPanel::Refresh);
+	RewardSlot->SetupSlot(History.Reward, Style.RewardColor, false);
 
-	const FActionHistoryDisplay& Reward = History->GetSequenceReward();
-	RewardSlot->SetupSlot(Reward, Style.RewardColor, false);
-
-	for (int32 i = SequenceSlots.Num(); i < History->GetSequence().Num(); ++i)
+	for (int32 i = SequenceSlots.Num(); i < History.Sequence.Num(); ++i)
 	{
 		UActionHistorySlot* StepSlot = CreateWidget<UActionHistorySlot>(this, SequenceSlotClass);
-		checkf(StepSlot, TEXT("Failed to create sequence slot %d"), i);
 		SequenceRow->AddChild(StepSlot);
 		SequenceSlots.Add(StepSlot);
 	}
-
-	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-	Refresh();
-}
-
-void UActionHistoryPanel::Clear()
-{
-	UnbindFromHistory();
-	History = nullptr;
-	for (UActionHistorySlot* StepSlot : SequenceSlots)
+	for (int32 i = 0; i < SequenceSlots.Num(); ++i)
 	{
-		StepSlot->SetVisibility(ESlateVisibility::Collapsed);
-	}
-	SetVisibility(ESlateVisibility::Collapsed);
-}
-
-void UActionHistoryPanel::UnbindFromHistory()
-{
-	if (History)
-	{
-		History->OnHistoryChanged.RemoveDynamic(this, &UActionHistoryPanel::Refresh);
-	}
-}
-
-void UActionHistoryPanel::Refresh()
-{
-	const TArray<FGameplayTag>& Sequence = History->GetSequence();
-	const int32 Step = History->GetSequenceStep();
-	const bool bComplete = History->IsSequenceComplete();
-
-	for (int32 i = 0; i < Sequence.Num(); ++i)
-	{
-		const FLinearColor& Color = i < Step ? Style.DoneColor : (i == Step ? Style.ExpectedColor : Style.PendingColor);
-		SequenceSlots[i]->SetupSlot(History->GetActionDisplay(Sequence[i]), Color, false);
+		if (!History.Sequence.IsValidIndex(i))
+		{
+			SequenceSlots[i]->SetVisibility(ESlateVisibility::Collapsed);
+			continue;
+		}
+		const FLinearColor& Color = i < History.Step ? Style.DoneColor : (i == History.Step ? Style.ExpectedColor : Style.PendingColor);
+		SequenceSlots[i]->SetupSlot(History.Sequence[i], Color, false);
 	}
 
-	if (bComplete || Sequence.IsEmpty())
+	if (History.bComplete || History.Sequence.IsEmpty())
 	{
 		NextActionSlot->SetVisibility(ESlateVisibility::Collapsed);
 	}
 	else
 	{
-		NextActionSlot->SetupSlot(History->GetActionDisplay(Sequence[Step]), Style.ExpectedColor, false);
+		NextActionSlot->SetupSlot(History.Sequence[History.Step], Style.ExpectedColor, false);
 	}
 
-	const FGameplayTag& Previous = History->GetPreviousAction();
-	if (Previous.IsValid())
+	if (History.bHasPrevious)
 	{
-		ForbiddenActionSlot->SetupSlot(History->GetActionDisplay(Previous), Style.ForbiddenColor, true);
+		ForbiddenActionSlot->SetupSlot(History.Previous, Style.ForbiddenColor, true);
 	}
 	else
 	{
 		ForbiddenActionSlot->SetVisibility(ESlateVisibility::Collapsed);
 	}
+
+	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 }

@@ -19,4 +19,9 @@ struct KBS_API FActionHistoryDisplay
 	// Tooltip body under the name; may be empty
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FText Description;
+
+	bool operator==(const FActionHistoryDisplay& Other) const
+	{
+		return Icon == Other.Icon && Name.EqualTo(Other.Name) && Description.EqualTo(Other.Description);
+	}
 };

@@ -2,13 +2,15 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/Common/ViewModels/ViewModelBindings.h"
 #include "CombatLogPanel.generated.h"
 
 class UButton;
 class UTextBlock;
 class UScrollBox;
-class UTacLogSubsystem;
+class UCombatLogViewModel;
 class UHudVisualDefinition;
+struct FTacticalHudContext;
 
 // Collapsible, scrollable text feed of the tactical log
 UCLASS()
@@ -17,8 +19,7 @@ class KBS_API UCombatLogPanel : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	// Must be called once before the panel is shown
-	void SetStyle(const UHudVisualDefinition* InHudVisual);
+	void Init(const FTacticalHudContext& Context);
 
 protected:
 	virtual void NativeConstruct() override;
@@ -41,9 +42,7 @@ private:
 	UFUNCTION()
 	void HandleToggleClicked();
 
-	UFUNCTION()
-	void HandleEventClosed(const FString& EventText);
-
+	void HandleLinesChanged();
 	void SetCollapsed(bool bInCollapsed);
 	void ScrollToEndNextTick();
 
@@ -51,8 +50,10 @@ private:
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
 	UPROPERTY()
-	TObjectPtr<UTacLogSubsystem> LogSubsystem = nullptr;
+	TObjectPtr<UCombatLogViewModel> CombatLog = nullptr;
 
+	FViewModelBindings Bindings;
 	FString Accumulated;
+	int32 ShownLines = 0;
 	bool bCollapsed = false;
 };

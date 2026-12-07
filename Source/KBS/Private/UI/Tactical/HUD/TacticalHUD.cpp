@@ -7,6 +7,7 @@
 #include "UI/Tactical/HUD/Panels/TurnQueuePanel.h"
 #include "UI/Tactical/HUD/Panels/AbilityPanel.h"
 #include "UI/Tactical/HUD/Panels/CombatLogPanel.h"
+#include "UI/Tactical/HUD/Panels/ActionHistoryPanel.h"
 #include "UI/Tactical/HUD/Panels/CurrentUnitPanel.h"
 #include "UI/Tactical/HUD/Panels/HoveredUnitPanel.h"
 #include "UI/Tactical/HUD/Panels/TeamPanel.h"
@@ -45,7 +46,8 @@ void UTacticalHUD::NativeConstruct()
 
 	AbilityPanel->OnAbilityRequested.AddUObject(this, &UTacticalHUD::HandleAbilityRequested);
 	AbilityPanel->OnSpellbookRequested.AddUObject(this, &UTacticalHUD::ShowSpellbookPopup);
-	CombatLogPanel->SetStyle(GetHudVisual());
+	CombatLogPanel->Init(Context);
+	ActionHistoryPanel->Init(Context);
 
 	UnitDetailsPopup->SetStyle(GetHudVisual());
 	UnitDetailsPopup->OnCloseRequired.AddDynamic(this, &UTacticalHUD::OnUnitDetailsPopupCloseRequested);

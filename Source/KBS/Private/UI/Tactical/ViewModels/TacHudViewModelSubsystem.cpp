@@ -1,11 +1,13 @@
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "UI/Tactical/ViewModels/AbilityViewModel.h"
 #include "UI/Tactical/ViewModels/BattleViewModel.h"
+#include "UI/Tactical/ViewModels/CombatLogViewModel.h"
 #include "UI/Tactical/ViewModels/TurnQueueViewModel.h"
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "GameMechanics/Units/Unit.h"
 #include "GameMechanics/Tactical/Grid/BattleTeam.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
+#include "GameMechanics/Tactical/Grid/Subsystems/TacLogSubsystem.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacSubsystemControl.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 
@@ -15,11 +17,23 @@ void UTacHudViewModelSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 	Control = Collection.InitializeDependency<UTacSubsystemControl>();
 	TurnSubsystem = Collection.InitializeDependency<UTacTurnSubsystem>();
-	checkf(Control && TurnSubsystem, TEXT("UTacHudViewModelSubsystem: tactical subsystems not found"));
+	LogSubsystem = Collection.InitializeDependency<UTacLogSubsystem>();
+	checkf(Control && TurnSubsystem && LogSubsystem, TEXT("UTacHudViewModelSubsystem: tactical subsystems not found"));
 
 	Battle = NewObject<UBattleViewModel>(this);
 	Battle->SetRound(TurnSubsystem->GetCurrentRound());
 	TurnQueue = NewObject<UTurnQueueViewModel>(this);
+
+	CombatLog = NewObject<UCombatLogViewModel>(this);
+	for (const FGuid& Id : LogSubsystem->GetSpine())
+	{
+		const FTacLogEvent* Event = LogSubsystem->GetEvent(Id);
+		if (Event->State == ETacLogEventState::Closed)
+		{
+			CombatLog->AddLine(LogSubsystem->FormatEventText(*Event));
+		}
+	}
+	LogSubsystem->OnEventClosed.AddDynamic(this, &UTacHudViewModelSubsystem::HandleLogEventClosed);
 
 	Control->TurnReadyForStart.AddDynamic(this, &UTacHudViewModelSubsystem::HandleTurnReady);
 	TurnSubsystem->OnRoundStart.AddDynamic(this, &UTacHudViewModelSubsystem::HandleRoundStart);
@@ -33,6 +47,7 @@ void UTacHudViewModelSubsystem::Deinitialize()
 	TurnSubsystem->OnRoundStart.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleRoundStart);
 	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleTurnStart);
 	TurnSubsystem->OnTurnEnd.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleTurnEnd);
+	LogSubsystem->OnEventClosed.RemoveDynamic(this, &UTacHudViewModelSubsystem::HandleLogEventClosed);
 	Super::Deinitialize();
 }
 
@@ -115,6 +130,11 @@ void UTacHudViewModelSubsystem::HandleTurnStart(AUnit* Unit)
 void UTacHudViewModelSubsystem::HandleTurnEnd(AUnit* Unit)
 {
 	RefreshTurnStates();
+}
+
+void UTacHudViewModelSubsystem::HandleLogEventClosed(const FString& EventText)
+{
+	CombatLog->AddLine(EventText);
 }
 
 void UTacHudViewModelSubsystem::RefreshTurnStates()

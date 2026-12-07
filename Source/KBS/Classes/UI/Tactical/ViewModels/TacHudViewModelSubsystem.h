@@ -10,6 +10,8 @@ class UAbilityViewModel;
 class UUnitAbility;
 class UBattleTeam;
 class UBattleViewModel;
+class UCombatLogViewModel;
+class UTacLogSubsystem;
 class UTurnQueueViewModel;
 class UUnitViewModel;
 class UTacSubsystemControl;
@@ -35,6 +37,7 @@ public:
 
 	UBattleViewModel* GetBattle() const { return Battle; }
 	UTurnQueueViewModel* GetTurnQueue() const { return TurnQueue; }
+	UCombatLogViewModel* GetCombatLog() const { return CombatLog; }
 	UUnitViewModel* GetUnit(const AUnit* Unit) const;
 	// In team order, dead units included
 	const TArray<TObjectPtr<UUnitViewModel>>& GetTeam(ETeamSide Side) const;
@@ -56,6 +59,8 @@ private:
 	void HandleTurnStart(AUnit* Unit);
 	UFUNCTION()
 	void HandleTurnEnd(AUnit* Unit);
+	UFUNCTION()
+	void HandleLogEventClosed(const FString& EventText);
 
 	void HandleTeamUnitAdded(AUnit* Unit);
 	void BindTeam(UBattleTeam* Team);
@@ -70,10 +75,16 @@ private:
 	TObjectPtr<UTacTurnSubsystem> TurnSubsystem;
 
 	UPROPERTY()
+	TObjectPtr<UTacLogSubsystem> LogSubsystem;
+
+	UPROPERTY()
 	TObjectPtr<UBattleViewModel> Battle;
 
 	UPROPERTY()
 	TObjectPtr<UTurnQueueViewModel> TurnQueue;
+
+	UPROPERTY()
+	TObjectPtr<UCombatLogViewModel> CombatLog;
 
 	UPROPERTY()
 	TMap<FGuid, TObjectPtr<UUnitViewModel>> Units;

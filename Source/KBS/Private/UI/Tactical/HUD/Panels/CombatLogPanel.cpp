@@ -3,13 +3,14 @@
 #include "Components/TextBlock.h"
 #include "Components/ScrollBox.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Tactical/HUD/TacticalHudContext.h"
+#include "UI/Tactical/ViewModels/CombatLogViewModel.h"
+#include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "TimerManager.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacLogSubsystem.h"
 
-void UCombatLogPanel::SetStyle(const UHudVisualDefinition* InHudVisual)
+void UCombatLogPanel::Init(const FTacticalHudContext& Context)
 {
-	checkf(InHudVisual, TEXT("UCombatLogPanel: HUD visual definition is null"));
-	HudVisual = InHudVisual;
+	HudVisual = Context.Visual;
 
 	FSlateFontInfo Font = LogText->GetFont();
 	Font.Size = HudVisual->CombatLog.FontSize;
@@ -19,35 +20,24 @@ void UCombatLogPanel::SetStyle(const UHudVisualDefinition* InHudVisual)
 	ToggleCaption->SetFont(CaptionFont);
 
 	SetCollapsed(HudVisual->CombatLog.bCollapsedByDefault);
+
+	// Init reruns when the HUD is re-constructed
+	Accumulated.Reset();
+	ShownLines = 0;
+	CombatLog = Context.ViewModels->GetCombatLog();
+	Bindings.Reset();
+	Bindings.Bind(CombatLog, UCombatLogViewModel::FFieldNotificationClassDescriptor::Lines, this, &ThisClass::HandleLinesChanged);
 }
 
 void UCombatLogPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
-
-	LogSubsystem = GetWorld()->GetSubsystem<UTacLogSubsystem>();
-	checkf(LogSubsystem, TEXT("UCombatLogPanel::NativeConstruct - TacLogSubsystem not found"));
-
 	ToggleButton->OnClicked.AddDynamic(this, &UCombatLogPanel::HandleToggleClicked);
-
-	// Events sealed before the HUD appeared
-	for (const FGuid& Id : LogSubsystem->GetSpine())
-	{
-		const FTacLogEvent* Event = LogSubsystem->GetEvent(Id);
-		if (Event->State == ETacLogEventState::Closed)
-		{
-			Accumulated += LogSubsystem->FormatEventText(*Event) + TEXT("\n");
-		}
-	}
-	LogText->SetText(FText::FromString(Accumulated));
-	ScrollToEndNextTick();
-
-	LogSubsystem->OnEventClosed.AddDynamic(this, &UCombatLogPanel::HandleEventClosed);
 }
 
 void UCombatLogPanel::NativeDestruct()
 {
-	LogSubsystem->OnEventClosed.RemoveDynamic(this, &UCombatLogPanel::HandleEventClosed);
+	Bindings.Reset();
 	ToggleButton->OnClicked.RemoveDynamic(this, &UCombatLogPanel::HandleToggleClicked);
 	Super::NativeDestruct();
 }
@@ -57,9 +47,13 @@ void UCombatLogPanel::HandleToggleClicked()
 	SetCollapsed(!bCollapsed);
 }
 
-void UCombatLogPanel::HandleEventClosed(const FString& EventText)
+void UCombatLogPanel::HandleLinesChanged()
 {
-	Accumulated += EventText + TEXT("\n");
+	const TArray<FString>& Lines = CombatLog->GetLines();
+	for (; ShownLines < Lines.Num(); ++ShownLines)
+	{
+		Accumulated += Lines[ShownLines] + TEXT("\n");
+	}
 	LogText->SetText(FText::FromString(Accumulated));
 	ScrollToEndNextTick();
 }
@@ -72,7 +66,6 @@ void UCombatLogPanel::ScrollToEndNextTick()
 
 void UCombatLogPanel::SetCollapsed(const bool bInCollapsed)
 {
-	checkf(HudVisual, TEXT("UCombatLogPanel: SetStyle must precede SetCollapsed"));
 	bCollapsed = bInCollapsed;
 	LogScroll->SetVisibility(bCollapsed ? ESlateVisibility::Collapsed : ESlateVisibility::Visible);
 	ToggleCaption->SetText(bCollapsed ? HudVisual->CombatLog.ExpandCaption : HudVisual->CombatLog.CollapseCaption);

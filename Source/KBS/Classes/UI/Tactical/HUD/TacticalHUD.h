@@ -10,6 +10,7 @@ class UCurrentUnitPanel;
 class UHoveredUnitPanel;
 class UAbilityPanel;
 class UCombatLogPanel;
+class UActionHistoryPanel;
 class UWidget;
 class AUnit;
 class UAbilityViewModel;
@@ -88,6 +89,9 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UCombatLogPanel> CombatLogPanel;
+
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UActionHistoryPanel> ActionHistoryPanel;
 
 private:
 	UFUNCTION()

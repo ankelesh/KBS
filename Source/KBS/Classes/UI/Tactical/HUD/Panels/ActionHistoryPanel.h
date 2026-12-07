@@ -3,27 +3,25 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "UI/Common/Widgets/ActionHistoryTypes.h"
+#include "UI/Common/ViewModels/ViewModelBindings.h"
 #include "ActionHistoryPanel.generated.h"
 
-class AUnit;
 class UActionHistorySlot;
+class UBattleViewModel;
 class UPanelWidget;
-class UTacTurnSubsystem;
-class UTacGridSubsystem;
-class UUnitActionHistoryComponent;
+class UUnitViewModel;
+struct FTacticalHudContext;
 
 // Explains the unit's action history: sequence progress on top, below it the reward, the next action to
 // collect and the last action that must not be repeated. Collapsed for units without a history component.
-// Shown on player-team turns only. Informative only: follows the current unit on turn start and refreshes when the history changes.
-// Placed freely in the HUD blueprint, like the charge panel.
+// Shown on player-team turns only. Informative only: follows the current unit.
 UCLASS(Blueprintable)
 class KBS_API UActionHistoryPanel : public UUserWidget
 {
 	GENERATED_BODY()
 
 public:
-	UFUNCTION(BlueprintCallable, Category = "Action History Panel")
-	void Clear();
+	void Init(const FTacticalHudContext& Context);
 
 protected:
 	virtual void NativeConstruct() override;
@@ -48,26 +46,21 @@ protected:
 	TSubclassOf<UActionHistorySlot> SequenceSlotClass;
 
 private:
-	UFUNCTION()
-	void OnTurnStarted(AUnit* Unit);
-
-	UFUNCTION()
-	void Refresh();
-
-	void SetupForUnit(AUnit* Unit);
-	void UnbindFromHistory();
+	void HandleCurrentUnitChanged();
+	void HandleHistoryChanged();
 
 	FActionHistoryStyle Style;
 
 	UPROPERTY()
-	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;
+	TObjectPtr<UBattleViewModel> Battle = nullptr;
 
+	// The player's current unit; null while an enemy acts
 	UPROPERTY()
-	TObjectPtr<UTacGridSubsystem> GridSubsystem = nullptr;
-
-	UPROPERTY()
-	TObjectPtr<UUnitActionHistoryComponent> History = nullptr;
+	TObjectPtr<UUnitViewModel> ShownUnit = nullptr;
 
 	UPROPERTY()
 	TArray<TObjectPtr<UActionHistorySlot>> SequenceSlots;
+
+	FViewModelBindings BattleBindings;
+	FViewModelBindings UnitBindings;
 };

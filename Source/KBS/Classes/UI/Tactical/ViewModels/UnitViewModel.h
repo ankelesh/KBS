@@ -11,9 +11,11 @@
 #include "UI/Common/Widgets/EffectBadgeSetup.h"
 #include "UI/Common/Widgets/StatlineTypes.h"
 #include "UI/Common/Widgets/WeaponBadgeTypes.h"
+#include "GameMechanics/Units/Components/Config/ActionHistoryDisplay.h"
 #include "UnitViewModel.generated.h"
 
 class AUnit;
+class UUnitActionHistoryComponent;
 class UAbilityViewModel;
 class UTacTurnSubsystem;
 class UUnitAbility;
@@ -48,6 +50,32 @@ struct FUnitEffectSummary
 	bool bNegative = false;
 
 	bool operator==(const FUnitEffectSummary&) const = default;
+};
+
+// Action history of a unit; bTracked is false for units without a history component
+USTRUCT()
+struct FActionHistoryView
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	bool bTracked = false;
+	UPROPERTY()
+	TArray<FActionHistoryDisplay> Sequence;
+	// Index of the next step to collect
+	UPROPERTY()
+	int32 Step = 0;
+	UPROPERTY()
+	bool bComplete = false;
+	UPROPERTY()
+	FActionHistoryDisplay Reward;
+	// False before the unit's first tracked action
+	UPROPERTY()
+	bool bHasPrevious = false;
+	UPROPERTY()
+	FActionHistoryDisplay Previous;
+
+	bool operator==(const FActionHistoryView&) const = default;
 };
 
 // HUD state of one unit; follows its own unit, turn-order state is refreshed by UTacHudViewModelSubsystem
@@ -86,6 +114,7 @@ public:
 	// Empty while the spellbook is unavailable
 	const TArray<TObjectPtr<UAbilityViewModel>>& GetSpellbook() const { return Spellbook; }
 	UAbilityViewModel* GetEquippedAbility() const { return EquippedAbility; }
+	const FActionHistoryView& GetActionHistory() const { return ActionHistory; }
 
 private:
 	UFUNCTION()
@@ -100,6 +129,8 @@ private:
 	void HandleEffectsChanged();
 	UFUNCTION()
 	void HandleActiveAbilityChanged(UUnitAbility* Ability);
+	UFUNCTION()
+	void HandleActionHistoryChanged();
 
 	void RefreshFromUnit();
 	void RefreshPassives();
@@ -177,4 +208,11 @@ private:
 
 	UPROPERTY(FieldNotify)
 	TObjectPtr<UAbilityViewModel> EquippedAbility = nullptr;
+
+	// Null for units without a history component
+	UPROPERTY()
+	TObjectPtr<UUnitActionHistoryComponent> History = nullptr;
+
+	UPROPERTY(FieldNotify, Getter)
+	FActionHistoryView ActionHistory;
 };
