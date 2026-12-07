@@ -2,11 +2,14 @@
 - Branch mvvm-ui-migration (from tactical-hud-rework @ 83ef658; Part A review of the HUD rework is done and committed there).
 - Builds: Rider MCP build_solution_start; real result is "Result:" in %LOCALAPPDATA%\UnrealBuildTool\Log.txt
   (Rider may report "failed without diagnostics" on success). No builds while the editor runs.
+  In auto mode the classifier may deny build_solution_start: then the user builds from Rider; just read the log.
+- WBP check after a build (editor running): compile every WidgetBlueprint whose generated class derives from a touched C++ class
+  (BlueprintEditorLibrary.generated_class + MathLibrary.class_is_child_of, compile_blueprint, read status) - catches removed BP API.
 - Visual checks: PIE by the user; avoid capture_image (editor crashed after a failed capture).
 - Known, not this branch: FTurnChangePayload enums NewTurnTeam/ChangeKind uninitialized (TacLogPayloads.h:123) -> editor LogClass error.
 - Inherited from the HUD rework (fix while migrating the affected widget, not separately):
   - HUD-level widgets bind delegates / create children in NativeConstruct without symmetric cleanup in NativeDestruct
-    (TacticalHUD, AbilityPanel, UnitDetailsPopup, CombatLogPanel.Accumulated); only breaks on HUD re-construct.
+    (UnitDetailsPopup, CombatLogPanel.Accumulated left; TacticalHUD/AbilityPanel fixed in B5); only breaks on HUD re-construct.
   - Widgets that get re-parented (e.g. spellbook slots) rerun NativeConstruct: every NativeConstruct bind needs a NativeDestruct unbind.
 - B1 done: plugin ModelViewViewModel (Beta) enabled; FViewModelBindings (UI/Common/ViewModels); TurnCounterLabel bound to Battle VM.
 - B2 done:
@@ -41,7 +44,7 @@
   - EffectBadge::FromEffect replaces UBattleEffectSlotSnapshot::MakeBadge (UI/Common/HUD).
   - UPassiveAbilitySlot is data-only (ApplySetup/Clear); the trigger flash hook BP_OnAbilityTriggered was unimplemented in all WBPs -> dropped.
   - Dropped unused UnitInfoPanel BP_OnUnitChanged / Clear and bBindPassiveEvents.
-- B5 done (PIE-verified):
+- B5 done (5cdfda9, PIE-verified):
   - UAbilityViewModel per active ability, owned by its UUnitViewModel (created on first use, keyed by UUnitAbility):
     plain Name/Icon/Description/Targeting; FieldNotify Uses, bAvailable (= CanExecute), bEquipped.
   - Unit VM: GetDefaultAbility(slot), OptionalAbilities, Spellbook (empty = unavailable), EquippedAbility (inventory OnActiveAbilityChanged).
@@ -51,7 +54,9 @@
   - Spellbook popup takes the unit VM (opened via FOnSpellbookRequested). Details popup keeps Snapshot::SetupFromAbility until B7.
   - Removed BP-facing: AbilityPanel OnAbilitySelected/Clear/SelectAbility, slot OnAbilitySelected/BoundAbility,
     HUD OnSpellbookAbilitySelected/ShowSpellbookPopup/GetSpellbookPopup, popup OnAbilitySelected/SetupFromUnit UFUNCTION.
-- NEXT: B6 (effects badges, action history VM, combat log VM).
+- NEXT: B6 (effects badges, action history VM, combat log VM). Start with a survey of BattleEffectSlot(+Snapshot),
+  ActionHistoryPanel/Slot, CombatLogPanel gameplay access; ask design questions (VM owner, list shape) before coding.
+- Uncommitted, not part of B: UnitDefenseStats.cpp (pre-existing), DA_HudVisual.uasset (editor re-save?) - ask the user.
 - Debug tip: if VM->widget data is in doubt, add temporary UE_LOG and read via Rider ue_get_logs (pattern filter);
   if a color is wrong while C++ sets it right, check the WBP brush tint (multiplies ColorAndOpacity).
 
