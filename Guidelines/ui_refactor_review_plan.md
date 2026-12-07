@@ -11,7 +11,8 @@
 - Pre-existing, not this branch: FTurnChangePayload enums NewTurnTeam/ChangeKind uninitialized (TacLogPayloads.h:123) -> editor LogClass error.
 - A1 committed. PIE ran clean; HUD visual check of A1 left to the user (capture_image failed, editor crashed after).
   UnitInfoPanel/UnitDetailsPopup.cpp (staged, A4) already use ArmourSetup::FromDefense and the new WeaponBadge::SetStyle.
-- NEXT: A2 (unit portraits and unit data).
+- A2 committed (no changes; recruit/warrior Quemin data is intentional test wiring, warrior's None ability entries left).
+- NEXT: A3 (ability content).
 
 # PART A - finish review of staged work (new order)
 Principle: MVVM (Part B) rewrites panel/slot data gathering + notifications. Only code that survives MVVM gets a full review;
@@ -33,7 +34,7 @@ per-slot source checkf; ArmourSetup::FromDefense (Common/HUD) replaces duplicate
 Statline pools status images, StatusIconSize -> FStatlineStyle, one percent formatter; WeaponBadge static param FNames,
 SetStyle takes source colour map instead of FArmourStyle; armour quarter thresholds -> FArmourStyle::QuarterThresholds.
 
-## [ ] A2. Unit portraits and unit data - FULL review (content)
+## [x] A2. Unit portraits and unit data - FULL review (content)
 Content/Characters/Units/*/*/Textures (19 new units), senior_huntress portrait
 Content/_KBS/Data/Units/{Demons/infernii, Empire/Infantry/fearless, League/warrior_of_the_past, Quemin/*}
 
