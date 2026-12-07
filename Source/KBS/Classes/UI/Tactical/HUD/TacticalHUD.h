@@ -17,6 +17,8 @@ class UTacTurnSubsystem;
 class UBattleResultPopup;
 class UBattleTeam;
 class UHudVisualDefinition;
+class UTacHudViewModelSubsystem;
+class UUnitViewModel;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSpellbookAbilitySelected, UUnitAbility*, Ability);
 
@@ -123,6 +125,11 @@ private:
 	UFUNCTION()
 	void HandleAbilityPanelAbilitySelected(UUnitAbility* Ability);
 
+	void HandleUnitDetailsRequested(UUnitViewModel* Unit);
+
 	UPROPERTY()
 	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;
+
+	UPROPERTY()
+	TObjectPtr<UTacHudViewModelSubsystem> ViewModels = nullptr;
 };

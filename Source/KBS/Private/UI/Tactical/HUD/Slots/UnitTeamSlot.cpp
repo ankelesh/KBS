@@ -1,17 +1,7 @@
 #include "UI/Tactical/HUD/Slots/UnitTeamSlot.h"
-#include "UI/Tactical/HUD/TacticalHUD.h"
-#include "UI/Tactical/Controller/TacticalGameController.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
-#include "UI/Common/HUD/UnitActState.h"
 #include "UI/Common/HUD/UnitPortrait.h"
-#include "GameMechanics/Units/Unit.h"
-#include "GameMechanics/Units/Components/Config/UnitVisualDefinition.h"
-#include "GameMechanics/Tactical/Grid/BattleTeam.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
-#include "Materials/MaterialInstanceDynamic.h"
-#include "GameMechanics/Units/BattleEffects/BattleEffect.h"
-#include "GameMechanics/Units/BattleEffects/BattleEffectComponent.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
+#include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 
@@ -23,7 +13,7 @@ void UUnitTeamSlot::NativeConstruct()
 
 void UUnitTeamSlot::NativeDestruct()
 {
-	Clear();
+	Bindings.Reset();
 	Super::NativeDestruct();
 }
 
@@ -42,138 +32,66 @@ void UUnitTeamSlot::SetStyle(const UHudVisualDefinition* InHudVisual)
 	DefendingIcon->SetColorAndOpacity(Status.IconColor);
 	WaitingIcon->SetBrushFromTexture(Status.WaitingIcon);
 	WaitingIcon->SetColorAndOpacity(Status.IconColor);
+	WardDot->SetColorAndOpacity(Status.WardColor);
 	FlankDelayText->SetColorAndOpacity(FSlateColor(Status.FlankDelayColor));
 }
 
-void UUnitTeamSlot::SetupUnit(AUnit* InUnit)
+void UUnitTeamSlot::SetViewModel(UUnitViewModel* InUnit)
 {
-	check(InUnit);
-	checkf(HudVisual, TEXT("UUnitTeamSlot: SetStyle must precede SetupUnit"));
+	checkf(InUnit, TEXT("UUnitTeamSlot: unit ViewModel is null"));
+	checkf(HudVisual, TEXT("UUnitTeamSlot: SetStyle must precede SetViewModel"));
 
-	Unbind();
+	Bindings.Reset();
+	Unit = InUnit;
 
-	BoundUnit = InUnit;
-	TurnSubsystem = GetWorld()->GetSubsystem<UTacTurnSubsystem>();
-	GridSubsystem = GetWorld()->GetSubsystem<UTacGridSubsystem>();
-	checkf(TurnSubsystem && GridSubsystem, TEXT("UUnitTeamSlot: tactical subsystems not found"));
-
-	InUnit->OnHealthChanged.AddDynamic(this, &UUnitTeamSlot::OnUnitHealthChange);
-	InUnit->OnUnitDied.AddDynamic(this, &UUnitTeamSlot::OnUnitDied);
-	InUnit->OnUnitStatusChanged.AddDynamic(this, &UUnitTeamSlot::OnUnitStatusChanged);
-	InUnit->OnUnitStatsModified.AddDynamic(this, &UUnitTeamSlot::OnUnitStatsModified);
-	InUnit->EffectManager->OnActiveEffectsChanged.AddDynamic(this, &UUnitTeamSlot::OnEffectsChanged);
-	TurnSubsystem->OnTurnStart.AddDynamic(this, &UUnitTeamSlot::OnTurnEvent);
-	TurnSubsystem->OnTurnEnd.AddDynamic(this, &UUnitTeamSlot::OnTurnEvent);
-
-	Refresh();
-	SetVisibility(ESlateVisibility::Visible);
-}
-
-void UUnitTeamSlot::Unbind()
-{
-	AUnit* Unit = BoundUnit.Get();
-	if (!Unit)
-	{
-		return;
-	}
-	Unit->OnHealthChanged.RemoveDynamic(this, &UUnitTeamSlot::OnUnitHealthChange);
-	Unit->OnUnitDied.RemoveDynamic(this, &UUnitTeamSlot::OnUnitDied);
-	Unit->OnUnitStatusChanged.RemoveDynamic(this, &UUnitTeamSlot::OnUnitStatusChanged);
-	Unit->OnUnitStatsModified.RemoveDynamic(this, &UUnitTeamSlot::OnUnitStatsModified);
-	Unit->EffectManager->OnActiveEffectsChanged.RemoveDynamic(this, &UUnitTeamSlot::OnEffectsChanged);
-	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UUnitTeamSlot::OnTurnEvent);
-	TurnSubsystem->OnTurnEnd.RemoveDynamic(this, &UUnitTeamSlot::OnTurnEvent);
-}
-
-void UUnitTeamSlot::Clear()
-{
-	Unbind();
-	BoundUnit = nullptr;
-	SetVisibility(ESlateVisibility::Collapsed);
+	using FFields = UUnitViewModel::FFieldNotificationClassDescriptor;
+	Bindings.Bind(Unit, FFields::Name, this, &ThisClass::HandleNameChanged);
+	Bindings.Bind(Unit, FFields::Portrait, this, &ThisClass::HandlePortraitChanged);
+	Bindings.Bind(Unit, FFields::ActState, this, &ThisClass::HandleActStateChanged);
+	Bindings.Bind(Unit, FFields::Health, this, &ThisClass::HandleHealthChanged);
+	Bindings.Bind(Unit, FFields::Effects, this, &ThisClass::HandleEffectsChanged);
+	Bindings.Bind(Unit, FFields::bDefending, this, &ThisClass::HandleDefendingChanged);
+	Bindings.Bind(Unit, FFields::bWaited, this, &ThisClass::HandleWaitedChanged);
+	Bindings.Bind(Unit, FFields::bHasWards, this, &ThisClass::HandleWardsChanged);
+	Bindings.Bind(Unit, FFields::FlankTurns, this, &ThisClass::HandleFlankChanged);
 }
 
 FReply UUnitTeamSlot::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
 {
 	if (InMouseEvent.IsMouseButtonDown(EKeys::RightMouseButton))
 	{
-		if (AUnit* Unit = BoundUnit.Get())
-		{
-			UTacticalHUD* TacticalHUD = GetTacticalHUD();
-			check(TacticalHUD);
-			TacticalHUD->ShowUnitDetailsPopup(Unit);
-			return FReply::Handled();
-		}
+		OnDetailsRequested.Broadcast(Unit);
+		return FReply::Handled();
 	}
-
 	return Super::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
 }
 
-void UUnitTeamSlot::OnUnitHealthChange(AUnit* Owner, int32 NewHealth)
+void UUnitTeamSlot::HandleNameChanged()
 {
-	Refresh();
-	BP_OnUnitDamaged();
+	Name->SetText(FText::FromString(Unit->GetName()));
 }
 
-void UUnitTeamSlot::OnUnitDied(AUnit* Unit)
+void UUnitTeamSlot::HandlePortraitChanged()
 {
-	Refresh();
-	BP_OnUnitDied();
+	UnitPortrait::Apply(Portrait, PortraitMaterial, Unit->GetPortrait());
 }
 
-void UUnitTeamSlot::OnUnitStatusChanged(AUnit* Unit, EUnitStatus Status) { Refresh(); }
-void UUnitTeamSlot::OnUnitStatsModified(AUnit* Unit, FUnitCoreStats& Stats) { Refresh(); }
-void UUnitTeamSlot::OnEffectsChanged() { Refresh(); }
-void UUnitTeamSlot::OnTurnEvent(AUnit* Unit) { Refresh(); }
-
-void UUnitTeamSlot::Refresh()
+void UUnitTeamSlot::HandleActStateChanged()
 {
-	const AUnit* Unit = BoundUnit.Get();
-	checkf(Unit, TEXT("UUnitTeamSlot: refresh without a bound unit"));
-
-	Name->SetText(FText::FromString(Unit->GetDisplayData().UnitName));
-
-	RefreshPortrait();
-	RefreshFrame();
-	RefreshHealth();
-	RefreshEffects();
-	RefreshStatusIcons();
-	RefreshWardsAndFlank();
+	Frame->SetColorAndOpacity(HudVisual->Medallion.ActColor(Unit->GetActState()));
 }
 
-void UUnitTeamSlot::RefreshPortrait()
+void UUnitTeamSlot::HandleHealthChanged()
 {
-	// Enemy portraits are mirrored to look towards the player's side
-	const AUnit* Unit = BoundUnit.Get();
-	const bool bEnemy = Unit->GetTeamSide() != GridSubsystem->GetPlayerTeam()->GetTeamSide();
-	UnitPortrait::Apply(Portrait, PortraitMaterial, UnitPortrait::FromUnit(Unit, bEnemy));
-}
-
-void UUnitTeamSlot::RefreshFrame()
-{
-	const FMedallionStyle& Medallion = HudVisual->Medallion;
-	FLinearColor FrameColor;
-	switch (UnitActState::Resolve(BoundUnit.Get(), TurnSubsystem->GetTurnState(BoundUnit.Get())))
-	{
-	case EMedallionActState::CannotAct: FrameColor = Medallion.CannotActColor; break;
-	case EMedallionActState::Acted:     FrameColor = Medallion.ActedColor; break;
-	case EMedallionActState::CanAct:    FrameColor = Medallion.CanActColor; break;
-	default: checkNoEntry(); return;
-	}
-	Frame->SetColorAndOpacity(FrameColor);
-}
-
-void UUnitTeamSlot::RefreshHealth()
-{
-	const AUnit* Unit = BoundUnit.Get();
+	const FUnitHealthView& Health = Unit->GetHealth();
 	const FHealthOverlayStyle& Style = HudVisual->HealthOverlay;
 
 	// Lost health grows the overlay from the bottom up
 	float OverlayFill = 1.0f;
 	FLinearColor OverlayColor = Style.DeadColor;
-	if (!Unit->IsDead())
+	if (!Health.bDead)
 	{
-		const FUnitHealth& Health = Unit->GetStats().Health;
-		const float HealthRatio = static_cast<float>(Health.GetCurrent()) / FMath::Max(1, Health.GetMaximum());
+		const float HealthRatio = static_cast<float>(Health.Current) / FMath::Max(1, Health.Maximum);
 		OverlayFill = 1.0f - FMath::Clamp(HealthRatio, 0.0f, 1.0f);
 		OverlayColor = Style.AliveColor;
 	}
@@ -185,17 +103,10 @@ void UUnitTeamSlot::RefreshHealth()
 	HPOverlay->SetColorAndOpacity(OverlayColor);
 }
 
-void UUnitTeamSlot::RefreshEffects()
+void UUnitTeamSlot::HandleEffectsChanged()
 {
-	bool bPositive = false;
-	bool bNegative = false;
-	for (const UBattleEffect* Effect : BoundUnit->EffectManager->GetActiveEffects())
-	{
-		bPositive |= Effect->GetPolarity() == EEffectPolarity::Positive;
-		bNegative |= Effect->GetPolarity() == EEffectPolarity::Negative;
-	}
-
-	const TOptional<FLinearColor> Color = HudVisual->EffectSemaphore.ColorFor(bPositive, bNegative);
+	const FUnitEffectSummary& Effects = Unit->GetEffects();
+	const TOptional<FLinearColor> Color = HudVisual->EffectSemaphore.ColorFor(Effects.bPositive, Effects.bNegative);
 	if (Color)
 	{
 		EffectSemaphore->SetColorAndOpacity(*Color);
@@ -203,22 +114,24 @@ void UUnitTeamSlot::RefreshEffects()
 	ShowIcon(EffectSemaphore, Color.IsSet());
 }
 
-void UUnitTeamSlot::RefreshStatusIcons()
+void UUnitTeamSlot::HandleDefendingChanged()
 {
-	ShowIcon(DefendingIcon, BoundUnit->GetStats().Status.IsDefending());
-	ShowIcon(WaitingIcon, TurnSubsystem->HasWaited(BoundUnit.Get()));
+	ShowIcon(DefendingIcon, Unit->IsDefending());
 }
 
-void UUnitTeamSlot::RefreshWardsAndFlank()
+void UUnitTeamSlot::HandleWaitedChanged()
 {
-	const FUnitCoreStats& Stats = BoundUnit->GetStats();
-	const FStatusIndicatorStyle& Style = HudVisual->StatusIndicators;
+	ShowIcon(WaitingIcon, Unit->HasWaited());
+}
 
-	const bool bHasWards = Stats.Defense.Wards.GetWards().Num() > 0;
-	WardDot->SetColorAndOpacity(Style.WardColor);
-	ShowIcon(WardDot, bHasWards);
+void UUnitTeamSlot::HandleWardsChanged()
+{
+	ShowIcon(WardDot, Unit->HasWards());
+}
 
-	const int32 FlankTurns = Stats.Status.FlankTurnsLeft();
+void UUnitTeamSlot::HandleFlankChanged()
+{
+	const int32 FlankTurns = Unit->GetFlankTurns();
 	FlankDelayText->SetText(FText::AsNumber(FlankTurns));
 	FlankDelayText->SetVisibility(FlankTurns > 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 }
@@ -226,11 +139,4 @@ void UUnitTeamSlot::RefreshWardsAndFlank()
 void UUnitTeamSlot::ShowIcon(UImage* Icon, const bool bVisible)
 {
 	Icon->SetVisibility(bVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
-}
-
-UTacticalHUD* UUnitTeamSlot::GetTacticalHUD() const
-{
-	const ATacticalGameController* TacticalController = Cast<ATacticalGameController>(GetOwningPlayer());
-	checkf(TacticalController, TEXT("UUnitTeamSlot: owner is not a TacticalGameController"));
-	return TacticalController->GetTacticalHUD();
 }

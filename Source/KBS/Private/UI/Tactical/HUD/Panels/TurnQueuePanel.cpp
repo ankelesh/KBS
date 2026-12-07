@@ -1,98 +1,65 @@
 #include "UI/Tactical/HUD/Panels/TurnQueuePanel.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
-#include "GameMechanics/Units/Unit.h"
 #include "UI/Tactical/HUD/Slots/UnitTurnQueueSlot.h"
-#include "UI/Tactical/HUD/TacticalHUD.h"
 #include "Components/VerticalBox.h"
 #include "Components/TextBlock.h"
 #include "UI/Tactical/HUD/Labels/TurnCounterLabel.h"
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
+#include "UI/Tactical/ViewModels/TurnQueueViewModel.h"
 #include "UI/Tactical/HUD/TacticalHudContext.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
-#include "UI/Tactical/Controller/TacticalGameController.h"
 
 void UTurnQueuePanel::NativeConstruct()
 {
 	Super::NativeConstruct();
-
-	// Get turn subsystem
-	if (UWorld* World = GetWorld())
-	{
-		TurnSubsystem = World->GetSubsystem<UTacTurnSubsystem>();
-		checkf(TurnSubsystem, TEXT("UTurnQueuePanel::NativeConstruct - TurnSubsystem not found"));
-	}
-
-	// Get owning HUD
-	ATacticalGameController* TacticalController = Cast<ATacticalGameController>(GetOwningPlayer());
-	checkf(TacticalController, TEXT("USpellbookSlot::OnSpellbookButtonClicked - TacticalGameController is null"));
-
-	OwningHUD = TacticalController->GetTacticalHUD();
-	checkf(OwningHUD, TEXT("USpellbookSlot::OnSpellbookButtonClicked - TacticalHUD is null"));
-
 	checkf(UnitTurnQueueSlotClass, TEXT("UnitTurnQueueSlotClass not set in TurnQueuePanel"));
-	HudVisual = OwningHUD->GetHudVisual();
-
-	TurnCounter->SetStyle(HudVisual);
 	TurnCounter->OnToggleClicked.AddDynamic(this, &UTurnQueuePanel::OnToggleClicked);
-	SetCollapsed(HudVisual->TurnQueue.bCollapsedByDefault);
-
-	// Pre-allocate current unit slot
-	CurrentUnitSlot = CreateWidget<UUnitTurnQueueSlot>(this, UnitTurnQueueSlotClass);
-	CurrentUnitSlot->SetStyle(HudVisual);
-	CurrentUnitContainer->AddChild(CurrentUnitSlot);
-	CurrentUnitSlot->OnDetailsRequested.AddDynamic(this, &UTurnQueuePanel::OnUnitDetailsRequested);
-	CurrentUnitSlot->SetVisibility(ESlateVisibility::Collapsed);
-
-	// Pre-allocate all 10 queue slots
-	QueueSlots.Reserve(MAX_QUEUE_SLOTS);
-	for (int32 i = 0; i < MAX_QUEUE_SLOTS; ++i)
-	{
-		UUnitTurnQueueSlot* UtqSlot = CreateWidget<UUnitTurnQueueSlot>(this, UnitTurnQueueSlotClass);
-		UtqSlot->SetStyle(HudVisual);
-		QueueContainer->AddChild(UtqSlot);
-		UtqSlot->OnDetailsRequested.AddDynamic(this, &UTurnQueuePanel::OnUnitDetailsRequested);
-		UtqSlot->SetVisibility(ESlateVisibility::Collapsed);
-		QueueSlots.Add(UtqSlot);
-	}
-
-	// Bind to turn start event and sync initial state after slots are ready
-	TurnSubsystem->OnTurnStart.AddDynamic(this, &UTurnQueuePanel::OnTurnStart);
-	if (TurnSubsystem->GetCurrentUnit())
-	{
-		UpdatePanel();
-	}
 }
 
 void UTurnQueuePanel::NativeDestruct()
 {
-	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UTurnQueuePanel::OnTurnStart);
+	Bindings.Reset();
 	TurnCounter->OnToggleClicked.RemoveDynamic(this, &UTurnQueuePanel::OnToggleClicked);
-
-	CurrentUnitSlot->OnDetailsRequested.RemoveDynamic(this, &UTurnQueuePanel::OnUnitDetailsRequested);
-
-	for (UUnitTurnQueueSlot* UtqSlot : QueueSlots)
-	{
-		UtqSlot->OnDetailsRequested.RemoveDynamic(this, &UTurnQueuePanel::OnUnitDetailsRequested);
-	}
-
-	Clear();
-
 	Super::NativeDestruct();
 }
 
 void UTurnQueuePanel::Init(const FTacticalHudContext& Context)
 {
+	HudVisual = Context.Visual;
+	TurnQueue = Context.ViewModels->GetTurnQueue();
+
+	TurnCounter->SetStyle(HudVisual);
 	TurnCounter->SetViewModel(Context.ViewModels->GetBattle());
+	SetCollapsed(HudVisual->TurnQueue.bCollapsedByDefault);
+
+	CurrentUnitContainer->ClearChildren();
+	CurrentUnitSlot = CreateSlot(CurrentUnitContainer);
+
+	QueueContainer->ClearChildren();
+	QueueSlots.Reset(MAX_QUEUE_SLOTS);
+	for (int32 i = 0; i < MAX_QUEUE_SLOTS; ++i)
+	{
+		QueueSlots.Add(CreateSlot(QueueContainer));
+	}
+
+	using FFields = UTurnQueueViewModel::FFieldNotificationClassDescriptor;
+	Bindings.Reset();
+	Bindings.Bind(TurnQueue, FFields::Current, this, &ThisClass::HandleCurrentChanged);
+	Bindings.Bind(TurnQueue, FFields::Upcoming, this, &ThisClass::HandleUpcomingChanged);
 }
 
-void UTurnQueuePanel::OnTurnStart(AUnit* Unit)
+UUnitTurnQueueSlot* UTurnQueuePanel::CreateSlot(UPanelWidget* Container)
 {
-	UpdatePanel();
+	UUnitTurnQueueSlot* QueueSlot = CreateWidget<UUnitTurnQueueSlot>(this, UnitTurnQueueSlotClass);
+	QueueSlot->SetStyle(HudVisual);
+	Container->AddChild(QueueSlot);
+	QueueSlot->OnDetailsRequested.AddUObject(this, &UTurnQueuePanel::HandleDetailsRequested);
+	QueueSlot->Clear();
+	return QueueSlot;
 }
 
-void UTurnQueuePanel::OnUnitDetailsRequested(AUnit* Unit)
+void UTurnQueuePanel::HandleDetailsRequested(UUnitViewModel* Unit)
 {
-	OwningHUD->ShowUnitDetailsPopup(Unit);
+	OnUnitDetailsRequested.Broadcast(Unit);
 }
 
 void UTurnQueuePanel::OnToggleClicked()
@@ -107,55 +74,27 @@ void UTurnQueuePanel::SetCollapsed(const bool bInCollapsed)
 	TurnCounter->SetCollapsed(bCollapsed);
 }
 
-void UTurnQueuePanel::UpdatePanel()
+void UTurnQueuePanel::HandleCurrentChanged()
 {
-	AUnit* CurrentUnit = TurnSubsystem->GetCurrentUnit();
-	UpdateCurrentUnitSlot(CurrentUnit);
-
-	const TArray<AUnit*> RemainingUnits = TurnSubsystem->GetRemainingUnits();
-	UpdateQueueSlots(RemainingUnits);
-
-	const int32 Hidden = RemainingUnits.Num() - MAX_QUEUE_SLOTS;
-	OverflowText->SetText(FText::FromString(FString::Printf(TEXT("+%d"), Hidden)));
-	OverflowText->SetVisibility(Hidden > 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	CurrentUnitSlot->SetEntry(TurnQueue->GetCurrent(), true);
 }
 
-void UTurnQueuePanel::UpdateCurrentUnitSlot(AUnit* CurrentUnit)
+void UTurnQueuePanel::HandleUpcomingChanged()
 {
-	if (CurrentUnit)
-	{
-		int32 Initiative = TurnSubsystem->GetUnitInitiative(CurrentUnit);
-		CurrentUnitSlot->SetupSlot(CurrentUnit, Initiative, true);
-	}
-	else
-	{
-		CurrentUnitSlot->Clear();
-	}
-}
-
-void UTurnQueuePanel::UpdateQueueSlots(const TArray<AUnit*>& RemainingUnits)
-{
+	const TArray<FTurnQueueEntry>& Upcoming = TurnQueue->GetUpcoming();
 	for (int32 i = 0; i < MAX_QUEUE_SLOTS; ++i)
 	{
-		if (i < RemainingUnits.Num() && RemainingUnits[i])
+		if (Upcoming.IsValidIndex(i))
 		{
-			AUnit* Unit = RemainingUnits[i];
-			int32 Initiative = TurnSubsystem->GetUnitInitiative(Unit);
-			QueueSlots[i]->SetupSlot(Unit, Initiative, false);
+			QueueSlots[i]->SetEntry(Upcoming[i], false);
 		}
 		else
 		{
 			QueueSlots[i]->Clear();
 		}
 	}
-}
 
-void UTurnQueuePanel::Clear()
-{
-	CurrentUnitSlot->Clear();
-
-	for (UUnitTurnQueueSlot* UtqSlot : QueueSlots)
-	{
-		UtqSlot->Clear();
-	}
+	const int32 Hidden = Upcoming.Num() - MAX_QUEUE_SLOTS;
+	OverflowText->SetText(FText::FromString(FString::Printf(TEXT("+%d"), Hidden)));
+	OverflowText->SetVisibility(Hidden > 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 }

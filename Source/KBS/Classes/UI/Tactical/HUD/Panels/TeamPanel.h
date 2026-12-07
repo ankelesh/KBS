@@ -2,29 +2,32 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "GameMechanics/Tactical/Grid/BattleTeam.h"
+#include "GameplayTypes/TeamConstants.h"
+#include "UI/Common/ViewModels/ViewModelBindings.h"
+#include "UI/Tactical/HUD/HudRequests.h"
 #include "TeamPanel.generated.h"
 
 class UTeamTable;
-class UBattleTeam;
-class AUnit;
-class UTacGridSubsystem;
-class UTacTurnSubsystem;
+class UBattleViewModel;
+class UTacHudViewModelSubsystem;
+class UUnitViewModel;
 class UHudVisualDefinition;
 class UWidgetSwitcher;
 class UCheckBox;
 class UTextBlock;
+struct FTacticalHudContext;
 
 // Shows one team at a time. Two mutually exclusive toggle buttons pick the enemy or the ally team;
-// their captions come from the HUD visual definition.
+// their captions come from the HUD visual definition. A new turn shows the team opposing the current unit.
 UCLASS(Blueprintable)
 class KBS_API UTeamPanel : public UUserWidget
 {
 	GENERATED_BODY()
 
 public:
-	UFUNCTION(BlueprintCallable, Category = "Team Panel")
-	void Clear();
+	FOnUnitDetailsRequested OnUnitDetailsRequested;
+
+	void Init(const FTacticalHudContext& Context);
 
 	UFUNCTION(BlueprintCallable, Category = "Team Panel")
 	void ShowPlayerTeam();
@@ -70,26 +73,20 @@ private:
 	UFUNCTION()
 	void OnAllyToggled(bool bChecked);
 
-	UFUNCTION()
-	void OnTurnStarted(AUnit* Unit);
-
+	void HandleCurrentUnitChanged();
+	void HandleUnitAdded(UUnitViewModel* Unit);
+	void HandleDetailsRequested(UUnitViewModel* Unit);
 	void ShowTeam(ETeamSide Side);
-	UBattleTeam* GetAITeam() const;
+	UTeamTable* CreateTable(ETeamSide Side);
 
 	UPROPERTY()
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
 	UPROPERTY()
-	TObjectPtr<UTacGridSubsystem> GridSubsystem = nullptr;
+	TObjectPtr<UTacHudViewModelSubsystem> ViewModels = nullptr;
 
 	UPROPERTY()
-	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;
-
-	UPROPERTY()
-	TObjectPtr<UBattleTeam> AttackerTeam = nullptr;
-
-	UPROPERTY()
-	TObjectPtr<UBattleTeam> DefenderTeam = nullptr;
+	TObjectPtr<UBattleViewModel> Battle = nullptr;
 
 	UPROPERTY()
 	TObjectPtr<UTeamTable> AttackerTable = nullptr;
@@ -97,5 +94,6 @@ private:
 	UPROPERTY()
 	TObjectPtr<UTeamTable> DefenderTable = nullptr;
 
-	ETeamSide DisplayedTeamSide = ETeamSide::Attacker;
+	FViewModelBindings Bindings;
+	FDelegateHandle UnitAddedHandle;
 };

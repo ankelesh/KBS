@@ -31,10 +31,13 @@ void UTacticalHUD::NativeConstruct()
 	checkf(TurnSubsystem, TEXT("UTacticalHUD::NativeConstruct - TacTurnSubsystem not found"));
 
 	// Child panels are constructed before the HUD, so they receive the context here
-	UTacHudViewModelSubsystem* ViewModels = GetWorld()->GetSubsystem<UTacHudViewModelSubsystem>();
+	ViewModels = GetWorld()->GetSubsystem<UTacHudViewModelSubsystem>();
 	checkf(ViewModels->IsReady(), TEXT("UTacticalHUD: built before the HUD ViewModels are ready"));
 	const FTacticalHudContext Context{GetHudVisual(), ViewModels};
 	TurnQueuePanel->Init(Context);
+	TeamPanel->Init(Context);
+	TurnQueuePanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
+	TeamPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
 
 	AbilityPanel->OnAbilitySelected.AddDynamic(this, &UTacticalHUD::HandleAbilityPanelAbilitySelected);
 	CombatLogPanel->SetStyle(GetHudVisual());
@@ -59,6 +62,8 @@ void UTacticalHUD::NativeConstruct()
 void UTacticalHUD::NativeDestruct()
 {
 	TurnSubsystem->OnBattleEnd.RemoveDynamic(this, &UTacticalHUD::HandleBattleEnd);
+	TurnQueuePanel->OnUnitDetailsRequested.RemoveAll(this);
+	TeamPanel->OnUnitDetailsRequested.RemoveAll(this);
 	Super::NativeDestruct();
 }
 
@@ -98,6 +103,11 @@ void UTacticalHUD::ShowUnitDetailsPopup(AUnit* Unit)
 	checkf(Unit, TEXT("UTacticalHUD::ShowUnitDetailsPopup - Unit is null"));
 	UnitDetailsPopup->SetupFromUnit(Unit);
 	ShowPopup(UnitDetailsPopup);
+}
+
+void UTacticalHUD::HandleUnitDetailsRequested(UUnitViewModel* Unit)
+{
+	ShowUnitDetailsPopup(ViewModels->ResolveUnit(Unit));
 }
 
 void UTacticalHUD::HideUnitDetailsPopup()

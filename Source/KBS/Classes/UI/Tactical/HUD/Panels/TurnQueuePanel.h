@@ -4,20 +4,22 @@
 #include "Blueprint/UserWidget.h"
 #include "Components/HorizontalBox.h"
 #include "Components/Widget.h"
+#include "UI/Common/ViewModels/ViewModelBindings.h"
+#include "UI/Tactical/HUD/HudRequests.h"
 #include "TurnQueuePanel.generated.h"
 
-class AUnit;
 class UUnitTurnQueueSlot;
+class UPanelWidget;
 class UVerticalBox;
 class UTextBlock;
 class UTurnCounterLabel;
+class UTurnQueueViewModel;
+class UUnitViewModel;
 struct FTacticalHudContext;
 class UHudVisualDefinition;
-class UTacticalHUD;
-class UTacTurnSubsystem;
 
 // Panel displaying turn queue: turn counter (also the collapse button), current unit slot, upcoming units
-// and a "+N" for those that do not fit. Updates on TurnSubsystem OnTurnStart event.
+// and a "+N" for those that do not fit. Follows the TurnQueue ViewModel.
 // Collapsing hides everything but the turn counter.
 UCLASS(Blueprintable)
 class KBS_API UTurnQueuePanel : public UUserWidget
@@ -25,11 +27,9 @@ class KBS_API UTurnQueuePanel : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	void Init(const FTacticalHudContext& Context);
+	FOnUnitDetailsRequested OnUnitDetailsRequested;
 
-	// Clean widget and clear all slots
-	UFUNCTION(BlueprintCallable, Category = "Turn Queue Panel")
-	void Clear();
+	void Init(const FTacticalHudContext& Context);
 
 protected:
 	virtual void NativeConstruct() override;
@@ -61,38 +61,31 @@ protected:
 
 private:
 	UFUNCTION()
-	void OnTurnStart(AUnit* Unit);
-
-	UFUNCTION()
-	void OnUnitDetailsRequested(AUnit* Unit);
-
-	UFUNCTION()
 	void OnToggleClicked();
 
 	void SetCollapsed(bool bCollapsed);
+	UUnitTurnQueueSlot* CreateSlot(UPanelWidget* Container);
 
-	void UpdatePanel();
-	void UpdateCurrentUnitSlot(AUnit* CurrentUnit);
-	void UpdateQueueSlots(const TArray<AUnit*>& RemainingUnits);
-
-	UPROPERTY()
-	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;
-
-	UPROPERTY()
-	TObjectPtr<UTacticalHUD> OwningHUD = nullptr;
+	void HandleCurrentChanged();
+	void HandleUpcomingChanged();
+	void HandleDetailsRequested(UUnitViewModel* Unit);
 
 	UPROPERTY()
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
+	UPROPERTY()
+	TObjectPtr<UTurnQueueViewModel> TurnQueue = nullptr;
+
 	bool bCollapsed = false;
 
-	// Cached current unit slot (1 slot)
 	UPROPERTY()
 	TObjectPtr<UUnitTurnQueueSlot> CurrentUnitSlot = nullptr;
 
-	// Cached queue slots (pre-allocated)
+	// Pre-allocated, one per shown upcoming unit
 	UPROPERTY()
 	TArray<TObjectPtr<UUnitTurnQueueSlot>> QueueSlots;
+
+	FViewModelBindings Bindings;
 
 	// Shown upcoming units; the rest is summarized as "+N"
 	static constexpr int32 MAX_QUEUE_SLOTS = 9;

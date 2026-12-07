@@ -1,83 +1,83 @@
 #include "UI/Tactical/HUD/Panels/TeamPanel.h"
 #include "UI/Tactical/HUD/Tables/TeamTable.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
-#include "GameMechanics/Tactical/Grid/BattleTeam.h"
-#include "GameMechanics/Units/Unit.h"
+#include "UI/Tactical/HUD/TacticalHudContext.h"
+#include "UI/Tactical/ViewModels/BattleViewModel.h"
+#include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
+#include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
-#include "UI/Tactical/Controller/TacticalGameController.h"
-#include "UI/Tactical/HUD/TacticalHUD.h"
 #include "Components/WidgetSwitcher.h"
 #include "Components/CheckBox.h"
 #include "Components/TextBlock.h"
+
+namespace
+{
+	ETeamSide OpposingSide(const ETeamSide Side)
+	{
+		return Side == ETeamSide::Attacker ? ETeamSide::Defender : ETeamSide::Attacker;
+	}
+}
 
 void UTeamPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
 	checkf(TeamTableClass, TEXT("TeamTableClass not set in TeamPanel"));
 
-	const ATacticalGameController* Controller = Cast<ATacticalGameController>(GetOwningPlayer());
-	checkf(Controller, TEXT("UTeamPanel: owner is not a TacticalGameController"));
-	HudVisual = Controller->GetTacticalHUD()->GetHudVisual();
-
-	GridSubsystem = GetWorld()->GetSubsystem<UTacGridSubsystem>();
-	checkf(GridSubsystem, TEXT("TacGridSubsystem not found"));
-
-	TurnSubsystem = GetWorld()->GetSubsystem<UTacTurnSubsystem>();
-	checkf(TurnSubsystem, TEXT("TacTurnSubsystem not found"));
-
-	AttackerTeam = GridSubsystem->GetAttackerTeam();
-	DefenderTeam = GridSubsystem->GetDefenderTeam();
-
-	AttackerTable = CreateWidget<UTeamTable>(this, TeamTableClass);
-	TeamSwitcher->AddChild(AttackerTable);
-	AttackerTable->SetStyle(HudVisual);
-	AttackerTable->SetTeam(AttackerTeam);
-
-	DefenderTable = CreateWidget<UTeamTable>(this, TeamTableClass);
-	TeamSwitcher->AddChild(DefenderTable);
-	DefenderTable->SetStyle(HudVisual);
-	DefenderTable->SetTeam(DefenderTeam);
-
-	AllyNameText->SetText(HudVisual->TeamPanel.AllyTeamName);
-	EnemyNameText->SetText(HudVisual->TeamPanel.EnemyTeamName);
 	AllyToggle->OnCheckStateChanged.AddDynamic(this, &UTeamPanel::OnAllyToggled);
 	EnemyToggle->OnCheckStateChanged.AddDynamic(this, &UTeamPanel::OnEnemyToggled);
-	TurnSubsystem->OnTurnStart.AddDynamic(this, &UTeamPanel::OnTurnStarted);
-
-	if (AUnit* CurrentUnit = TurnSubsystem->GetCurrentUnit())
-	{
-		ShowTeam(CurrentUnit->GetTeamSide());
-	}
-	else
-	{
-		ShowTeam(GridSubsystem->GetPlayerTeam()->GetTeamSide());
-	}
 }
 
 void UTeamPanel::NativeDestruct()
 {
-	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UTeamPanel::OnTurnStarted);
+	Bindings.Reset();
+	if (ViewModels)
+	{
+		ViewModels->OnUnitAdded.Remove(UnitAddedHandle);
+	}
 	EnemyToggle->OnCheckStateChanged.RemoveDynamic(this, &UTeamPanel::OnEnemyToggled);
 	AllyToggle->OnCheckStateChanged.RemoveDynamic(this, &UTeamPanel::OnAllyToggled);
 
 	Super::NativeDestruct();
 }
 
-void UTeamPanel::Clear()
+void UTeamPanel::Init(const FTacticalHudContext& Context)
 {
-	AttackerTable->Clear();
-	DefenderTable->Clear();
+	HudVisual = Context.Visual;
+	ViewModels = Context.ViewModels;
+	Battle = ViewModels->GetBattle();
+
+	AllyNameText->SetText(HudVisual->TeamPanel.AllyTeamName);
+	EnemyNameText->SetText(HudVisual->TeamPanel.EnemyTeamName);
+
+	// Switcher index is the team side
+	TeamSwitcher->ClearChildren();
+	AttackerTable = CreateTable(ETeamSide::Attacker);
+	DefenderTable = CreateTable(ETeamSide::Defender);
+
+	ViewModels->OnUnitAdded.Remove(UnitAddedHandle);
+	UnitAddedHandle = ViewModels->OnUnitAdded.AddUObject(this, &UTeamPanel::HandleUnitAdded);
+
+	Bindings.Reset();
+	Bindings.Bind(Battle, UBattleViewModel::FFieldNotificationClassDescriptor::CurrentUnit, this, &ThisClass::HandleCurrentUnitChanged);
+}
+
+UTeamTable* UTeamPanel::CreateTable(const ETeamSide Side)
+{
+	UTeamTable* Table = CreateWidget<UTeamTable>(this, TeamTableClass);
+	TeamSwitcher->AddChild(Table);
+	Table->SetStyle(HudVisual);
+	Table->SetTeam(ViewModels->GetTeam(Side));
+	Table->OnDetailsRequested.AddUObject(this, &UTeamPanel::HandleDetailsRequested);
+	return Table;
 }
 
 void UTeamPanel::ShowPlayerTeam()
 {
-	ShowTeam(GridSubsystem->GetPlayerTeam()->GetTeamSide());
+	ShowTeam(Battle->GetPlayerSide());
 }
 
 void UTeamPanel::ShowAITeam()
 {
-	ShowTeam(GetAITeam()->GetTeamSide());
+	ShowTeam(OpposingSide(Battle->GetPlayerSide()));
 }
 
 void UTeamPanel::ShowAttackerTeam()
@@ -90,12 +90,11 @@ void UTeamPanel::ShowDefenderTeam()
 	ShowTeam(ETeamSide::Defender);
 }
 
-void UTeamPanel::ShowTeam(ETeamSide Side)
+void UTeamPanel::ShowTeam(const ETeamSide Side)
 {
-	DisplayedTeamSide = Side;
 	TeamSwitcher->SetActiveWidgetIndex(static_cast<int32>(Side));
 
-	const bool bEnemyShown = Side != GridSubsystem->GetPlayerTeam()->GetTeamSide();
+	const bool bEnemyShown = Side != Battle->GetPlayerSide();
 	EnemyToggle->SetIsChecked(bEnemyShown);
 	AllyToggle->SetIsChecked(!bEnemyShown);
 	BP_OnTeamSwapped(Side);
@@ -104,21 +103,26 @@ void UTeamPanel::ShowTeam(ETeamSide Side)
 // A click on the already active button must not leave both unchecked, so the state is always re-applied
 void UTeamPanel::OnEnemyToggled(bool bChecked)
 {
-	ShowTeam(GetAITeam()->GetTeamSide());
+	ShowAITeam();
 }
 
 void UTeamPanel::OnAllyToggled(bool bChecked)
 {
-	ShowTeam(GridSubsystem->GetPlayerTeam()->GetTeamSide());
+	ShowPlayerTeam();
 }
 
-void UTeamPanel::OnTurnStarted(AUnit* Unit)
+void UTeamPanel::HandleCurrentUnitChanged()
 {
-	ShowTeam(UBattleTeam::ReverseTeamSide(Unit->GetTeamSide()));
+	const UUnitViewModel* CurrentUnit = Battle->GetCurrentUnit();
+	ShowTeam(CurrentUnit ? OpposingSide(CurrentUnit->GetSide()) : Battle->GetPlayerSide());
 }
 
-UBattleTeam* UTeamPanel::GetAITeam() const
+void UTeamPanel::HandleUnitAdded(UUnitViewModel* Unit)
 {
-	ETeamSide PlayerSide = GridSubsystem->GetPlayerTeam()->GetTeamSide();
-	return (PlayerSide == ETeamSide::Attacker) ? DefenderTeam.Get() : AttackerTeam.Get();
+	(Unit->GetSide() == ETeamSide::Attacker ? AttackerTable : DefenderTable)->AddUnit(Unit);
+}
+
+void UTeamPanel::HandleDetailsRequested(UUnitViewModel* Unit)
+{
+	OnUnitDetailsRequested.Broadcast(Unit);
 }

@@ -2,20 +2,17 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "GameMechanics/Units/Stats/UnitStatusContainer.h"
+#include "UI/Common/ViewModels/ViewModelBindings.h"
+#include "UI/Tactical/HUD/HudRequests.h"
 #include "UnitTeamSlot.generated.h"
 
-class AUnit;
-class UTacticalHUD;
-struct FUnitCoreStats;
+class UUnitViewModel;
 class UImage;
 class UTextBlock;
 class UHudVisualDefinition;
-class UTacTurnSubsystem;
-class UTacGridSubsystem;
 class UMaterialInstanceDynamic;
 
-// Light, self-refreshable view of a unit's state for team display.
+// Team display of one unit, bound to its unit ViewModel.
 // Frame = act state, overlays = lost health / death, bottom icons = effects, defend, wait,
 // top corners = wards dot and flank delay. All colors and icons come from the HUD visual definition.
 UCLASS(Blueprintable)
@@ -24,16 +21,12 @@ class KBS_API UUnitTeamSlot : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	// Must be called before SetupUnit
+	FOnUnitDetailsRequested OnDetailsRequested;
+
+	// Must be called before SetViewModel
 	void SetStyle(const UHudVisualDefinition* InHudVisual);
 
-	// Set up widget with unit reference (binds to unit events, refreshes display)
-	UFUNCTION(BlueprintCallable, Category = "Unit Team Slot")
-	void SetupUnit(AUnit* InUnit);
-
-	// Clean widget state for pooling/reuse (unbinds events, clears data, hides)
-	UFUNCTION(BlueprintCallable, Category = "Unit Team Slot")
-	void Clear();
+	void SetViewModel(UUnitViewModel* InUnit);
 
 protected:
 	virtual void NativeConstruct() override;
@@ -75,57 +68,26 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UTextBlock> FlankDelayText;
 
-	UPROPERTY(BlueprintReadOnly, Category = "State")
-	TWeakObjectPtr<AUnit> BoundUnit = nullptr;
-
 private:
-	UFUNCTION()
-	void OnUnitHealthChange(AUnit* Owner, int32 NewHealth);
-
-	UFUNCTION()
-	void OnUnitDied(AUnit* Unit);
-
-	UFUNCTION()
-	void OnUnitStatusChanged(AUnit* Unit, EUnitStatus Status);
-
-	UFUNCTION()
-	void OnUnitStatsModified(AUnit* Unit, FUnitCoreStats& Stats);
-
-	UFUNCTION()
-	void OnEffectsChanged();
-
-	UFUNCTION()
-	void OnTurnEvent(AUnit* Unit);
-
-	void Unbind();
-	void Refresh();
-	void RefreshPortrait();
-	void RefreshFrame();
-	void RefreshHealth();
-	void RefreshEffects();
-	void RefreshStatusIcons();
-	void RefreshWardsAndFlank();
+	void HandleNameChanged();
+	void HandlePortraitChanged();
+	void HandleActStateChanged();
+	void HandleHealthChanged();
+	void HandleEffectsChanged();
+	void HandleDefendingChanged();
+	void HandleWaitedChanged();
+	void HandleWardsChanged();
+	void HandleFlankChanged();
 	static void ShowIcon(UImage* Icon, bool bVisible);
-
-	UTacticalHUD* GetTacticalHUD() const;
 
 	UPROPERTY()
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
 	UPROPERTY()
-	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;
-
-	UPROPERTY()
-	TObjectPtr<UTacGridSubsystem> GridSubsystem = nullptr;
+	TObjectPtr<UUnitViewModel> Unit = nullptr;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> PortraitMaterial;
 
-public:
-	// Blueprint hooks for custom visual effects (empty by default, override to add styling)
-	UFUNCTION(BlueprintImplementableEvent, Category = "Unit Team Slot|Visuals")
-	void BP_OnUnitDamaged();
-
-	UFUNCTION(BlueprintImplementableEvent, Category = "Unit Team Slot|Visuals")
-	void BP_OnUnitDied();
+	FViewModelBindings Bindings;
 };

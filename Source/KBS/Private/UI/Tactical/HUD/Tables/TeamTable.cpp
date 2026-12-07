@@ -1,6 +1,4 @@
 #include "UI/Tactical/HUD/Tables/TeamTable.h"
-#include "GameMechanics/Tactical/Grid/BattleTeam.h"
-#include "GameMechanics/Units/Unit.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
 #include "UI/Tactical/HUD/Slots/UnitTeamSlot.h"
 #include "Components/UniformGridPanel.h"
@@ -34,45 +32,38 @@ void UTeamTable::SetStyle(const UHudVisualDefinition* InHudVisual)
 	HudVisual = InHudVisual;
 }
 
-void UTeamTable::SetTeam(UBattleTeam* InTeam)
+void UTeamTable::SetTeam(const TArray<TObjectPtr<UUnitViewModel>>& Units)
 {
 	checkf(HudVisual, TEXT("UTeamTable: SetStyle must precede SetTeam"));
 	Clear();
 
-	BoundTeam = InTeam;
-	BoundTeam->OnUnitAdded.AddUObject(this, &UTeamTable::OnTeamUnitAdded);
-
-	for (AUnit* Unit : BoundTeam->GetUnits())
+	for (UUnitViewModel* Unit : Units)
 	{
 		AddSlot(Unit);
 	}
 	ApplyFrameSizes();
 }
 
-void UTeamTable::Clear()
-{
-	if (BoundTeam)
-	{
-		BoundTeam->OnUnitAdded.RemoveAll(this);
-	}
-	BaseGrid->ClearChildren();
-	SummonGrid->ClearChildren();
-	Slots.Empty();
-	BoundTeam = nullptr;
-	ApplyFrameSizes();
-}
-
-void UTeamTable::OnTeamUnitAdded(AUnit* Unit)
+void UTeamTable::AddUnit(UUnitViewModel* Unit)
 {
 	AddSlot(Unit);
 	ApplyFrameSizes();
 }
 
-void UTeamTable::AddSlot(AUnit* Unit)
+void UTeamTable::Clear()
+{
+	BaseGrid->ClearChildren();
+	SummonGrid->ClearChildren();
+	Slots.Empty();
+	ApplyFrameSizes();
+}
+
+void UTeamTable::AddSlot(UUnitViewModel* Unit)
 {
 	UUnitTeamSlot* TeamSlot = CreateWidget<UUnitTeamSlot>(this, SlotClass);
 	TeamSlot->SetStyle(HudVisual);
-	TeamSlot->SetupUnit(Unit);
+	TeamSlot->SetViewModel(Unit);
+	TeamSlot->OnDetailsRequested.AddUObject(this, &UTeamTable::HandleDetailsRequested);
 
 	const int32 Index = Slots.Num();
 	const bool bSummonRow = Index >= BaseSlotCount;
@@ -82,6 +73,11 @@ void UTeamTable::AddSlot(AUnit* Unit)
 	GridSlot->SetRow(GridIndex / ColumnsPerRow);
 	GridSlot->SetColumn(GridIndex % ColumnsPerRow);
 	Slots.Add(TeamSlot);
+}
+
+void UTeamTable::HandleDetailsRequested(UUnitViewModel* Unit)
+{
+	OnDetailsRequested.Broadcast(Unit);
 }
 
 void UTeamTable::ApplyFrameSizes()

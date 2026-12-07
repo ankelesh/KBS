@@ -3,11 +3,11 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "GameplayTypes/GridCoordinates.h"
+#include "UI/Tactical/HUD/HudRequests.h"
 #include "TeamTable.generated.h"
 
-class AUnit;
-class UBattleTeam;
 class UUnitTeamSlot;
+class UUnitViewModel;
 class UUniformGridPanel;
 class USizeBox;
 class UHudVisualDefinition;
@@ -20,13 +20,18 @@ class KBS_API UTeamTable : public UUserWidget
 	GENERATED_BODY()
 
 public:
+	// Forwards right-clicks of its slots
+	FOnUnitDetailsRequested OnDetailsRequested;
+
 	// Must be called before SetTeam
 	void SetStyle(const UHudVisualDefinition* InHudVisual);
 
-	UFUNCTION(BlueprintCallable, Category = "Team Table")
-	void SetTeam(UBattleTeam* InTeam);
+	// Units in team order
+	void SetTeam(const TArray<TObjectPtr<UUnitViewModel>>& Units);
 
-	UFUNCTION(BlueprintCallable, Category = "Team Table")
+	// Appends a unit added after SetTeam (summon)
+	void AddUnit(UUnitViewModel* Unit);
+
 	void Clear();
 
 protected:
@@ -58,13 +63,9 @@ protected:
 	FMargin SlotPadding = FMargin(2.0f);
 
 private:
-	void OnTeamUnitAdded(AUnit* Unit);
-
-	void AddSlot(AUnit* Unit);
+	void AddSlot(UUnitViewModel* Unit);
 	void ApplyFrameSizes();
-
-	UPROPERTY()
-	TObjectPtr<UBattleTeam> BoundTeam = nullptr;
+	void HandleDetailsRequested(UUnitViewModel* Unit);
 
 	UPROPERTY()
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;

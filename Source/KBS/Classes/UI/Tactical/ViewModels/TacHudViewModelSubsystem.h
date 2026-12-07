@@ -37,6 +37,9 @@ public:
 	// In team order, dead units included
 	const TArray<TObjectPtr<UUnitViewModel>>& GetTeam(ETeamSide Side) const;
 
+	// Temporary, for the HUD only: the details popup still takes a unit (removed in B7)
+	AUnit* ResolveUnit(const UUnitViewModel* ViewModel) const;
+
 private:
 	UFUNCTION()
 	void HandleTurnReady();

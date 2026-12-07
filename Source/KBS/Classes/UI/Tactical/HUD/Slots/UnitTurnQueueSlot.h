@@ -2,39 +2,37 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/Common/ViewModels/ViewModelBindings.h"
+#include "UI/Tactical/HUD/HudRequests.h"
 #include "UnitTurnQueueSlot.generated.h"
 
-class AUnit;
 class UImage;
 class UTextBlock;
 class UHudVisualDefinition;
-class UTacTurnSubsystem;
-class UTacGridSubsystem;
 class UMaterialInstanceDynamic;
-
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnUnitDetailsRequested, AUnit*, Unit);
+class UUnitViewModel;
+struct FTurnQueueEntry;
 
 // Unit in the turn order queue: portrait, team frame, rolled initiative, can-act semaphore and wait mark.
-// Managed externally - does not listen to events. Right-click emits OnDetailsRequested.
+// The panel assigns entries; portrait and act state follow the unit ViewModel. Right-click emits OnDetailsRequested.
 UCLASS(Blueprintable)
 class KBS_API UUnitTurnQueueSlot : public UUserWidget
 {
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(BlueprintAssignable, Category = "Events")
 	FOnUnitDetailsRequested OnDetailsRequested;
 
-	// Must be called before SetupSlot
+	// Must be called before SetEntry
 	void SetStyle(const UHudVisualDefinition* InHudVisual);
 
-	UFUNCTION(BlueprintCallable, Category = "Unit Turn Queue")
-	void SetupSlot(AUnit* Unit, int32 RolledInitiative, bool bIsCurrentUnit);
+	// An entry without a unit clears the slot
+	void SetEntry(const FTurnQueueEntry& Entry, bool bIsCurrentUnit);
 
-	UFUNCTION(BlueprintCallable, Category = "Unit Turn Queue")
 	void Clear();
 
 protected:
+	virtual void NativeDestruct() override;
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 
 	// Tinted by team (or current unit)
@@ -54,19 +52,19 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UImage> WaitingIcon;
 
-	UPROPERTY(BlueprintReadOnly)
-	TWeakObjectPtr<AUnit> TrackedUnit = nullptr;
-
 private:
+	void HandlePortraitChanged();
+	void HandleActStateChanged();
+
 	UPROPERTY()
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
+	// Null while the slot is cleared
 	UPROPERTY()
-	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;
-
-	UPROPERTY()
-	TObjectPtr<UTacGridSubsystem> GridSubsystem = nullptr;
+	TObjectPtr<UUnitViewModel> Unit = nullptr;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> PortraitMaterial;
+
+	FViewModelBindings Bindings;
 };

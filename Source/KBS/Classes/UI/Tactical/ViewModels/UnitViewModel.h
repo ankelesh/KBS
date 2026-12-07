@@ -81,6 +81,9 @@ private:
 	void RefreshFromUnit();
 	void RefreshActState();
 
+	// For UTacHudViewModelSubsystem::ResolveUnit only
+	friend class UTacHudViewModelSubsystem;
+
 	UPROPERTY()
 	TObjectPtr<AUnit> Unit;
 

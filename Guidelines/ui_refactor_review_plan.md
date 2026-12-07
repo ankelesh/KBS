@@ -6,8 +6,7 @@
 - Known, not this branch: FTurnChangePayload enums NewTurnTeam/ChangeKind uninitialized (TacLogPayloads.h:123) -> editor LogClass error.
 - Inherited from the HUD rework (fix while migrating the affected widget, not separately):
   - HUD-level widgets bind delegates / create children in NativeConstruct without symmetric cleanup in NativeDestruct
-    (TacticalHUD, AbilityPanel, TeamPanel, TurnQueuePanel, UnitDetailsPopup, CombatLogPanel.Accumulated); only breaks on HUD re-construct.
-  - TeamPanel::OnTurnStarted dereferences Unit (null only on the empty-turn-order error path).
+    (TacticalHUD, AbilityPanel, UnitDetailsPopup, CombatLogPanel.Accumulated); only breaks on HUD re-construct.
   - Widgets that get re-parented (e.g. spellbook slots) rerun NativeConstruct: every NativeConstruct bind needs a NativeDestruct unbind.
 - B1 done: plugin ModelViewViewModel (Beta) enabled; FViewModelBindings (UI/Common/ViewModels); TurnCounterLabel bound to Battle VM.
 - B2 done:
@@ -22,7 +21,18 @@
     Only TurnQueuePanel has Init so far; other panels get it when migrated.
   - FUnitPortraitData is a USTRUCT now. GridDataManager::SpawnUnit adds the unit to its team after spawn + placement, so
     UBattleTeam::OnUnitAdded delivers a fully spawned unit (was before SetTeamSide/BeginPlay).
-- NEXT: B3 (team panel + turn queue on VMs).
+- B3 done (built; PIE check pending, then commit):
+  - TeamPanel/TeamTable/UnitTeamSlot and TurnQueuePanel/UnitTurnQueueSlot bind unit/Battle/TurnQueue VMs; no gameplay access left.
+    Both panels get Init(Context); Init-time state is released in NativeDestruct; Init rebuilds children (safe on HUD re-construct).
+  - Details requests: slot -> table/panel -> HUD via native FOnUnitDetailsRequested(UUnitViewModel*) (HudRequests.h);
+    HUD resolves the AUnit with UTacHudViewModelSubsystem::ResolveUnit (temporary, remove in B7 when the popup takes the VM).
+  - TeamPanel switches team on Battle.CurrentUnit change (opposing side of the current unit; player side before the first turn).
+  - Dropped unused BP hooks (no WBP referenced them): UnitTeamSlot BP_OnUnitDamaged/BP_OnUnitDied, BlueprintCallable Setup/Clear.
+  - FMedallionStyle::ActColor(EMedallionActState) shared by both slots.
+  - Unit VM does a full RefreshFromUnit on turn start/end: e.g. Status.SetDefending raises no unit event.
+  - WBP_UnitTeamSlot Frame brush tint was dark blue (multiplies ColorAndOpacity -> all act states looked dark green); set to white.
+    Tint the frame only via ColorAndOpacity from C++.
+- NEXT: B4 (unit info panel).
 
 # PART B - MVVM migration
 Goal: Model = gameplay (units, abilities, effects, subsystems). ViewModel = UI-side observable objects (UE ModelViewViewModel plugin,

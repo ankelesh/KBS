@@ -96,6 +96,17 @@ struct KBS_API FMedallionStyle
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Act")
 	FLinearColor CanActColor = FLinearColor(0.25f, 0.65f, 0.25f, 1.0f);
 
+	FLinearColor ActColor(const EMedallionActState State) const
+	{
+		switch (State)
+		{
+		case EMedallionActState::CannotAct: return CannotActColor;
+		case EMedallionActState::Acted:     return ActedColor;
+		case EMedallionActState::CanAct:    return CanActColor;
+		default: checkNoEntry(); return FLinearColor::Transparent;
+		}
+	}
+
 	// Health ratio below this is red
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Health", meta = (ClampMin = "0", ClampMax = "1"))
 	float LowHealthThreshold = 0.33f;

@@ -28,7 +28,8 @@ void UUnitViewModel::RefreshTurnState(const UTacTurnSubsystem* TurnSubsystem)
 {
 	TurnState = TurnSubsystem->GetTurnState(Unit);
 	UE_MVVM_SET_PROPERTY_VALUE(bWaited, TurnSubsystem->HasWaited(Unit));
-	RefreshActState();
+	// Status changes such as defending or recovering from a stun raise no unit event; turn boundaries catch them
+	RefreshFromUnit();
 }
 
 void UUnitViewModel::HandleHealthChanged(AUnit*, int32) { RefreshFromUnit(); }
