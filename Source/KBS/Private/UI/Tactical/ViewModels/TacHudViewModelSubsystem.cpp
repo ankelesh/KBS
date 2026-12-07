@@ -48,6 +48,11 @@ const TArray<TObjectPtr<UUnitViewModel>>& UTacHudViewModelSubsystem::GetTeam(con
 	return Side == ETeamSide::Attacker ? Attackers : Defenders;
 }
 
+void UTacHudViewModelSubsystem::SetHoveredUnit(const AUnit* Unit)
+{
+	Battle->SetHoveredUnit(Unit ? GetUnit(Unit) : nullptr);
+}
+
 AUnit* UTacHudViewModelSubsystem::ResolveUnit(const UUnitViewModel* ViewModel) const
 {
 	checkf(ViewModel, TEXT("UTacHudViewModelSubsystem::ResolveUnit: ViewModel is null"));

@@ -4,45 +4,22 @@
 #include "Blueprint/UserWidget.h"
 #include "PassiveAbilitySlot.generated.h"
 
-struct FAbilityDisplayData;
-class UUnitAbility;
+struct FAbilityBadgeSetup;
+class UImage;
 
-// Simple icon display for passive abilities - flashes VFX when triggered
-// Supports pure visual mode (no event binding) for static menus
+// Icon of a passive ability with its tooltip
 UCLASS(Blueprintable)
 class KBS_API UPassiveAbilitySlot : public UUserWidget
 {
 	GENERATED_BODY()
 
 public:
-	// Setup widget with ability data. If bBindToEvents=true, listens to OnAbilityUsed for VFX triggers
-	UFUNCTION(BlueprintCallable, Category = "Passive Ability Slot")
-	void SetupFromAbility(UUnitAbility* Ability, bool bBindToEvents = true);
+	void ApplySetup(const FAbilityBadgeSetup& Setup);
 
-	// Reset widget to clean state for pooling/reuse (unbinds, hides, clears data)
-	UFUNCTION(BlueprintCallable, Category = "Passive Ability Slot")
+	// Hide for pooling/reuse
 	void Clear();
 
 protected:
-	virtual void NativeDestruct() override;
-
-	// UI Components
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
-	class UImage* AbilityIcon;
-
-	UPROPERTY(BlueprintReadOnly)
-	TObjectPtr<UUnitAbility> BoundAbility = nullptr;
-
-	UPROPERTY(BlueprintReadOnly)
-	bool bIsListeningToEvents = false;
-
-private:
-	UFUNCTION()
-	void OnAbilityTriggered(int32 UsesLeft, bool bAvailable);
-
-public:
-	// Blueprint hook called when passive ability triggers - implement to show flash VFX
-	// Only fires if bBindToEvents was true in SetupFromAbility
-	UFUNCTION(BlueprintImplementableEvent, Category = "Passive Ability Slot|Events")
-	void BP_OnAbilityTriggered(UUnitAbility* Ability);
+	TObjectPtr<UImage> AbilityIcon;
 };

@@ -1,26 +1,10 @@
 #include "UI/Tactical/HUD/Snapshots/BattleEffectSlotSnapshot.h"
 #include "GameMechanics/Units/BattleEffects/BattleEffect.h"
-#include "GameMechanics/Units/BattleEffects/BattleEffectDataAsset.h"
+#include "UI/Common/HUD/EffectBadge.h"
 #include "GameplayTypes/EffectTypes.h"
 #include "Components/Border.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
-
-FEffectBadgeSetup UBattleEffectSlotSnapshot::MakeBadge(UBattleEffect* Effect)
-{
-	const UBattleEffectDataAsset* Config = Effect->GetConfig();
-	checkf(Config, TEXT("UBattleEffectSlotSnapshot::MakeBadge - effect has no config"));
-
-	FEffectBadgeSetup Badge;
-	if (!Config->Image.IsNull())
-	{
-		Badge.Icon = Config->Image.LoadSynchronous();
-	}
-	Badge.Duration = Effect->GetDuration();
-	Badge.Polarity = Effect->GetPolarity();
-	Badge.Tooltip = FText::Format(FText::FromString(TEXT("{0}\n{1}")), Config->Name, Config->Description);
-	return Badge;
-}
 
 void UBattleEffectSlotSnapshot::SetupFromEffect(UBattleEffect* Effect)
 {
@@ -29,7 +13,7 @@ void UBattleEffectSlotSnapshot::SetupFromEffect(UBattleEffect* Effect)
 		Clear();
 		return;
 	}
-	SetupFromBadge(MakeBadge(Effect));
+	SetupFromBadge(EffectBadge::FromEffect(Effect));
 }
 
 void UBattleEffectSlotSnapshot::SetupFromBadge(const FEffectBadgeSetup& Badge)

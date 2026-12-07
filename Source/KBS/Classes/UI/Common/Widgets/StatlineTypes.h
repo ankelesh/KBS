@@ -24,6 +24,8 @@ struct KBS_API FStatlineSetup
 	// Only active statuses
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	TArray<EUnitStatus> Statuses;
+
+	bool operator==(const FStatlineSetup&) const = default;
 };
 
 USTRUCT(BlueprintType)

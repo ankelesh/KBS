@@ -25,6 +25,10 @@ public:
 	UUnitViewModel* GetCurrentUnit() const { return CurrentUnit; }
 	void SetCurrentUnit(UUnitViewModel* InCurrentUnit) { UE_MVVM_SET_PROPERTY_VALUE(CurrentUnit, InCurrentUnit); }
 
+	// Last unit under the cursor; null until one is hovered
+	UUnitViewModel* GetHoveredUnit() const { return HoveredUnit; }
+	void SetHoveredUnit(UUnitViewModel* InHoveredUnit) { UE_MVVM_SET_PROPERTY_VALUE(HoveredUnit, InHoveredUnit); }
+
 private:
 	ETeamSide PlayerSide = ETeamSide::Attacker;
 
@@ -33,4 +37,7 @@ private:
 
 	UPROPERTY(FieldNotify)
 	TObjectPtr<UUnitViewModel> CurrentUnit = nullptr;
+
+	UPROPERTY(FieldNotify)
+	TObjectPtr<UUnitViewModel> HoveredUnit = nullptr;
 };

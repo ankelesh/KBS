@@ -1,6 +1,7 @@
 #include "UI/Tactical/Controller/TacticalGameController.h"
 #include "UI/Tactical/Controller/TacCursorPicker.h"
 #include "UI/Tactical/HUD/TacticalHUD.h"
+#include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "UI/Tactical/Camera/TacticalCameraPawn.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacSubsystemControl.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
@@ -83,7 +84,7 @@ void ATacticalGameController::Tick(float DeltaTime)
 	if (NewHovered && NewHovered != LastHoveredUnit)
 	{
 		LastHoveredUnit = NewHovered;
-		TacticalHUD->SetHoveredUnit(NewHovered);
+		GetWorld()->GetSubsystem<UTacHudViewModelSubsystem>()->SetHoveredUnit(NewHovered);
 	}
 }
 

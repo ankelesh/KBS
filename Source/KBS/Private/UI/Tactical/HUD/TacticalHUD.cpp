@@ -36,8 +36,12 @@ void UTacticalHUD::NativeConstruct()
 	const FTacticalHudContext Context{GetHudVisual(), ViewModels};
 	TurnQueuePanel->Init(Context);
 	TeamPanel->Init(Context);
+	CurrentUnitPanel->Init(Context);
+	HoveredUnitPanel->Init(Context);
 	TurnQueuePanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
 	TeamPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
+	CurrentUnitPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
+	HoveredUnitPanel->OnUnitDetailsRequested.AddUObject(this, &UTacticalHUD::HandleUnitDetailsRequested);
 
 	AbilityPanel->OnAbilitySelected.AddDynamic(this, &UTacticalHUD::HandleAbilityPanelAbilitySelected);
 	CombatLogPanel->SetStyle(GetHudVisual());
@@ -64,6 +68,8 @@ void UTacticalHUD::NativeDestruct()
 	TurnSubsystem->OnBattleEnd.RemoveDynamic(this, &UTacticalHUD::HandleBattleEnd);
 	TurnQueuePanel->OnUnitDetailsRequested.RemoveAll(this);
 	TeamPanel->OnUnitDetailsRequested.RemoveAll(this);
+	CurrentUnitPanel->OnUnitDetailsRequested.RemoveAll(this);
+	HoveredUnitPanel->OnUnitDetailsRequested.RemoveAll(this);
 	Super::NativeDestruct();
 }
 
@@ -148,16 +154,6 @@ void UTacticalHUD::HandleSpellbookAbilitySelected(UUnitAbility* Ability)
 void UTacticalHUD::HandleAbilityPanelAbilitySelected(UUnitAbility* Ability)
 {
 	TurnSubsystem->AbilityClicked(Ability);
-}
-
-void UTacticalHUD::SetHoveredUnit(AUnit* Unit)
-{
-	HoveredUnitPanel->SetHoveredUnit(Unit);
-}
-
-void UTacticalHUD::ClearHoveredUnit()
-{
-	HoveredUnitPanel->Clear();
 }
 
 void UTacticalHUD::ShowPopup(UUserWidget* PopupWidget)

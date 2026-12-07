@@ -6,6 +6,11 @@
 #include "GameplayTypes/UnitTurnState.h"
 #include "UI/Common/HUD/UnitPortrait.h"
 #include "UI/Common/Widgets/MedallionTypes.h"
+#include "UI/Common/Widgets/AbilityBadgeSetup.h"
+#include "UI/Common/Widgets/ArmourTypes.h"
+#include "UI/Common/Widgets/EffectBadgeSetup.h"
+#include "UI/Common/Widgets/StatlineTypes.h"
+#include "UI/Common/Widgets/WeaponBadgeTypes.h"
 #include "UnitViewModel.generated.h"
 
 class AUnit;
@@ -65,6 +70,13 @@ public:
 	const FUnitEffectSummary& GetEffects() const { return Effects; }
 	bool HasWards() const { return bHasWards; }
 	int32 GetFlankTurns() const { return FlankTurns; }
+	// Active effects in application order
+	const TArray<FEffectBadgeSetup>& GetEffectBadges() const { return EffectBadges; }
+	const TArray<FAbilityBadgeSetup>& GetPassives() const { return Passives; }
+	// One shield per damage source; views arrange them with ArmourSetup::Arrange
+	const TArray<FArmourShieldSetup>& GetArmour() const { return Armour; }
+	const TArray<FWeaponBadgeSetup>& GetWeapons() const { return Weapons; }
+	const FStatlineSetup& GetStatline() const { return Statline; }
 
 private:
 	UFUNCTION()
@@ -79,6 +91,8 @@ private:
 	void HandleEffectsChanged();
 
 	void RefreshFromUnit();
+	void RefreshPassives();
+	void RefreshWeapons();
 	void RefreshActState();
 
 	// For UTacHudViewModelSubsystem::ResolveUnit only
@@ -118,4 +132,19 @@ private:
 
 	UPROPERTY(FieldNotify, Getter)
 	int32 FlankTurns = 0;
+
+	UPROPERTY(FieldNotify, Getter)
+	TArray<FEffectBadgeSetup> EffectBadges;
+
+	UPROPERTY(FieldNotify, Getter)
+	TArray<FAbilityBadgeSetup> Passives;
+
+	UPROPERTY(FieldNotify, Getter)
+	TArray<FArmourShieldSetup> Armour;
+
+	UPROPERTY(FieldNotify, Getter)
+	TArray<FWeaponBadgeSetup> Weapons;
+
+	UPROPERTY(FieldNotify, Getter)
+	FStatlineSetup Statline;
 };

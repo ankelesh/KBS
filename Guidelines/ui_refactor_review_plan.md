@@ -32,9 +32,16 @@
   - Unit VM does a full RefreshFromUnit on turn start/end: e.g. Status.SetDefending raises no unit event.
   - WBP_UnitTeamSlot Frame brush tint was dark blue (multiplies ColorAndOpacity -> all act states looked dark green); set to white.
     Tint the frame only via ColorAndOpacity from C++.
-- NEXT: B4 (unit info panel): Current/Hovered panels show the unit VM picked by Battle VM (CurrentUnit; add HoveredUnit);
-  add unit VM fields as the panel needs them (armour, weapons, passives, badges, stats); medallion/statline/armour/weapon bricks get packs.
-  UnitInfoPanel currently reads gameplay directly (22 accesses, incl. UnitActState::Resolve + TurnSubsystem->GetTurnState).
+- B4 done (PIE-verified):
+  - UnitInfoPanel::Init(Context) binds a Battle VM field (subclass picks: CurrentUnit / new HoveredUnit) and then the unit VM fields;
+    no gameplay access left. Details button -> FOnUnitDetailsRequested -> HUD (same path as B3).
+  - Hover: controller -> UTacHudViewModelSubsystem::SetHoveredUnit(AUnit*); TacticalHUD::SetHoveredUnit/ClearHoveredUnit removed.
+  - Unit VM fields added: EffectBadges, Passives (FAbilityBadgeSetup), Armour (all sources; view uses ArmourSetup::Arrange by style),
+    Weapons, Statline. Brick setup structs got operator== (FText via EqualTo).
+  - EffectBadge::FromEffect replaces UBattleEffectSlotSnapshot::MakeBadge (UI/Common/HUD).
+  - UPassiveAbilitySlot is data-only (ApplySetup/Clear); the trigger flash hook BP_OnAbilityTriggered was unimplemented in all WBPs -> dropped.
+  - Dropped unused UnitInfoPanel BP_OnUnitChanged / Clear and bBindPassiveEvents.
+- NEXT: B5 (abilities).
 - Debug tip: if VM->widget data is in doubt, add temporary UE_LOG and read via Rider ue_get_logs (pattern filter);
   if a color is wrong while C++ sets it right, check the WBP brush tint (multiplies ColorAndOpacity).
 

@@ -1,9 +1,12 @@
 #include "UI/Tactical/HUD/Panels/HoveredUnitPanel.h"
+#include "UI/Tactical/ViewModels/BattleViewModel.h"
 
-void UHoveredUnitPanel::SetHoveredUnit(AUnit* Unit)
+UE::FieldNotification::FFieldId UHoveredUnitPanel::GetShownUnitField() const
 {
-	if (Unit != GetUnit())
-	{
-		SetUnit(Unit);
-	}
+	return UBattleViewModel::FFieldNotificationClassDescriptor::HoveredUnit;
+}
+
+UUnitViewModel* UHoveredUnitPanel::GetShownUnit(const UBattleViewModel& InBattle) const
+{
+	return InBattle.GetHoveredUnit();
 }

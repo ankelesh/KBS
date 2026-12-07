@@ -27,4 +27,9 @@ struct KBS_API FEffectBadgeSetup
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	FText Tooltip;
+
+	bool operator==(const FEffectBadgeSetup& Other) const
+	{
+		return Icon == Other.Icon && Duration == Other.Duration && Polarity == Other.Polarity && Tooltip.EqualTo(Other.Tooltip);
+	}
 };

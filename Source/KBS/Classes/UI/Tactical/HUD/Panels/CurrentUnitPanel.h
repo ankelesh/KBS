@@ -4,13 +4,13 @@
 #include "UnitInfoPanel.h"
 #include "CurrentUnitPanel.generated.h"
 
-// Unit info of whoever's turn it is; follows the turn subsystem
+// Unit info of whoever's turn it is
 UCLASS(Blueprintable)
 class KBS_API UCurrentUnitPanel : public UUnitInfoPanel
 {
 	GENERATED_BODY()
 
 protected:
-	virtual void NativeConstruct() override;
-	virtual void HandleTurnStarted(AUnit* Unit) override;
+	virtual UE::FieldNotification::FFieldId GetShownUnitField() const override;
+	virtual UUnitViewModel* GetShownUnit(const UBattleViewModel& InBattle) const override;
 };

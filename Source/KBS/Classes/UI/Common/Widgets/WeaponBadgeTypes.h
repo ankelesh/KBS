@@ -20,6 +20,8 @@ struct KBS_API FWeaponBadgeSetup
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	ETargetReach Reach = ETargetReach::None;
+
+	bool operator==(const FWeaponBadgeSetup&) const = default;
 };
 
 // Shared look of weapon badges. Source colours come from FArmourStyle.

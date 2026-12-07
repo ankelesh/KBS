@@ -52,12 +52,6 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Tactical HUD")
 	UUnitSpellbookPopup* GetSpellbookPopup() const { return SpellbookPopup; }
 
-	UFUNCTION(BlueprintCallable, Category = "Tactical HUD")
-	void SetHoveredUnit(AUnit* Unit);
-
-	UFUNCTION(BlueprintCallable, Category = "Tactical HUD")
-	void ClearHoveredUnit();
-
 	// Common look of the HUD bricks
 	UHudVisualDefinition* GetHudVisual() const
 	{

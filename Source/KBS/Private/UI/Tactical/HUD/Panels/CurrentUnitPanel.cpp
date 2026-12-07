@@ -1,14 +1,12 @@
 #include "UI/Tactical/HUD/Panels/CurrentUnitPanel.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
+#include "UI/Tactical/ViewModels/BattleViewModel.h"
 
-void UCurrentUnitPanel::NativeConstruct()
+UE::FieldNotification::FFieldId UCurrentUnitPanel::GetShownUnitField() const
 {
-	Super::NativeConstruct();
-	bBindPassiveEvents = true;
-	SetUnit(TurnSubsystem->GetCurrentUnit());
+	return UBattleViewModel::FFieldNotificationClassDescriptor::CurrentUnit;
 }
 
-void UCurrentUnitPanel::HandleTurnStarted(AUnit* Unit)
+UUnitViewModel* UCurrentUnitPanel::GetShownUnit(const UBattleViewModel& InBattle) const
 {
-	SetUnit(Unit);
+	return InBattle.GetCurrentUnit();
 }

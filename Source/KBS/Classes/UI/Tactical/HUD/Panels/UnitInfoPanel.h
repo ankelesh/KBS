@@ -2,16 +2,14 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "GameMechanics/Units/Stats/UnitStatusContainer.h"
-#include "UI/Common/Widgets/WeaponBadgeTypes.h"
-#include "UI/Common/Widgets/ArmourTypes.h"
+#include "FieldNotificationId.h"
+#include "UI/Common/ViewModels/ViewModelBindings.h"
+#include "UI/Tactical/HUD/HudRequests.h"
 #include "UnitInfoPanel.generated.h"
 
-class AUnit;
-class UTacticalHUD;
-class UTacTurnSubsystem;
-class UTacGridSubsystem;
 class UHudVisualDefinition;
+class UBattleViewModel;
+class UUnitViewModel;
 class UMedallionWidget;
 class UArmourRowWidget;
 class UStatlineWidget;
@@ -22,38 +20,29 @@ class UBorder;
 class UTextBlock;
 class UHorizontalBox;
 class UButton;
-struct FUnitCoreStats;
-struct FMedallionSetup;
+struct FTacticalHudContext;
 
 // Shared body of the current/hovered unit panels: medallion, name, passives, effect list, armour, weapons, statline.
-// Converts the unit into brick setups and refreshes on every change the unit or the turn order reports.
-// Subclasses only decide which unit is shown.
+// Shows the unit ViewModel a Battle VM field points at; subclasses only pick the field.
 UCLASS(Abstract, Blueprintable)
 class KBS_API UUnitInfoPanel : public UUserWidget
 {
 	GENERATED_BODY()
 
 public:
-	// Unbind from the unit and hide
-	UFUNCTION(BlueprintCallable, Category = "Unit Info Panel")
-	void Clear();
+	FOnUnitDetailsRequested OnUnitDetailsRequested;
 
-	UFUNCTION(BlueprintImplementableEvent, Category = "Unit Info Panel|Events")
-	void BP_OnUnitChanged(AUnit* NewUnit);
+	void Init(const FTacticalHudContext& Context);
 
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
 
-	// Shows the unit (null clears), binds to its change events
-	void SetUnit(AUnit* Unit);
-	AUnit* GetUnit() const { return ShownUnit; }
-
-	// Default: refresh the shown unit, its act state depends on the turn order
-	virtual void HandleTurnStarted(AUnit* Unit);
-
-	UPROPERTY(Transient)
-	TObjectPtr<UTacTurnSubsystem> TurnSubsystem = nullptr;
+	// Battle VM field holding the shown unit
+	virtual UE::FieldNotification::FFieldId GetShownUnitField() const
+		PURE_VIRTUAL(UUnitInfoPanel::GetShownUnitField, return UE::FieldNotification::FFieldId(););
+	virtual UUnitViewModel* GetShownUnit(const UBattleViewModel& InBattle) const
+		PURE_VIRTUAL(UUnitInfoPanel::GetShownUnit, return nullptr;);
 
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	TObjectPtr<UButton> DetailsButton;
@@ -93,47 +82,32 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Widget Classes")
 	TSubclassOf<UWeaponBadgeWidget> WeaponBadgeClass;
 
-	// Passive slots flash on trigger only where the unit is live (current unit panel)
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Unit Info Panel")
-	bool bBindPassiveEvents = false;
-
 private:
 	UFUNCTION()
 	void OnDetailsClicked();
-	UFUNCTION()
-	void OnUnitHealthChanged(AUnit* Unit, int32 NewHealth);
-	UFUNCTION()
-	void OnUnitStatusChanged(AUnit* Unit, EUnitStatus Status);
-	UFUNCTION()
-	void OnUnitStatsModified(AUnit* Unit, FUnitCoreStats& Stats);
-	UFUNCTION()
-	void OnEffectsChanged();
-	UFUNCTION()
-	void OnTurnStartedInternal(AUnit* Unit);
-	UFUNCTION()
-	void OnTurnEndedInternal(AUnit* Unit);
 
-	void Unbind();
-	void Refresh();
-	void RefreshEffects(FMedallionSetup& MedallionSetup);
+	void HandleShownUnitChanged();
+	void RefreshName();
+	// Medallion plus the effect list: the first buff and debuff go into the medallion
+	void RefreshMedallion();
 	void RefreshPassives();
+	void RefreshArmour();
 	void RefreshWeapons();
+	void RefreshStatline();
 
 	template <typename TWidget>
 	static TWidget* EnsureSlot(UUserWidget* Owner, TSubclassOf<TWidget> WidgetClass, UHorizontalBox* Container,
 		TArray<TObjectPtr<TWidget>>& Pool, int32 Index);
 
 	UPROPERTY(Transient)
-	TObjectPtr<AUnit> ShownUnit = nullptr;
+	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 
 	UPROPERTY(Transient)
-	TObjectPtr<UTacticalHUD> OwningHUD = nullptr;
+	TObjectPtr<UBattleViewModel> Battle = nullptr;
 
+	// Null hides the panel
 	UPROPERTY(Transient)
-	TObjectPtr<UTacGridSubsystem> GridSubsystem = nullptr;
-
-	UPROPERTY(Transient)
-	TObjectPtr<UHudVisualDefinition> HudVisual = nullptr;
+	TObjectPtr<UUnitViewModel> ShownUnit = nullptr;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UPassiveAbilitySlot>> PassiveSlots;
@@ -143,4 +117,7 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UWeaponBadgeWidget>> WeaponBadges;
+
+	FViewModelBindings BattleBindings;
+	FViewModelBindings UnitBindings;
 };

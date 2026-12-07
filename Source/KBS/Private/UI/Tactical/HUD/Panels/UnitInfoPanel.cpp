@@ -1,42 +1,20 @@
 #include "UI/Tactical/HUD/Panels/UnitInfoPanel.h"
-#include "GameMechanics/Units/Unit.h"
-#include "GameMechanics/Units/UnitDefinition.h"
-#include "GameMechanics/Units/BattleEffects/BattleEffectComponent.h"
-#include "GameMechanics/Units/BattleEffects/BattleEffect.h"
-#include "GameMechanics/Units/Abilities/AbilityInventoryComponent.h"
-#include "GameMechanics/Units/Combat/Weapon.h"
-#include "GameMechanics/Units/Combat/CombatDescriptor.h"
-#include "GameMechanics/Units/Components/Config/UnitVisualDefinition.h"
-#include "GameMechanics/Tactical/Grid/BattleTeam.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
-#include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
-#include "UI/Common/HUD/UnitActState.h"
 #include "UI/Common/HUD/ArmourSetup.h"
-#include "UI/Tactical/HUD/Widgets/MedallionWidget.h"
 #include "UI/Common/Widgets/ArmourRowWidget.h"
 #include "UI/Common/Widgets/StatlineWidget.h"
 #include "UI/Common/Widgets/WeaponBadgeWidget.h"
-#include "UI/Tactical/Controller/TacticalGameController.h"
-#include "UI/Tactical/HUD/TacticalHUD.h"
+#include "UI/Tactical/HUD/TacticalHudContext.h"
+#include "UI/Tactical/HUD/Widgets/MedallionWidget.h"
 #include "UI/Tactical/HUD/Slots/PassiveAbilitySlot.h"
 #include "UI/Tactical/HUD/Snapshots/BattleEffectSlotSnapshot.h"
+#include "UI/Tactical/ViewModels/BattleViewModel.h"
+#include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
+#include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/HorizontalBox.h"
 #include "Components/TextBlock.h"
-
-namespace
-{
-	const TArray<EUnitStatus>& DisplayedStatuses()
-	{
-		static const TArray<EUnitStatus> Statuses = {
-			EUnitStatus::Defending, EUnitStatus::Fleeing, EUnitStatus::Pinned,
-			EUnitStatus::Silenced, EUnitStatus::Disoriented
-		};
-		return Statuses;
-	}
-}
 
 template <typename TWidget>
 TWidget* UUnitInfoPanel::EnsureSlot(UUserWidget* Owner, TSubclassOf<TWidget> WidgetClass, UHorizontalBox* Container,
@@ -55,184 +33,120 @@ TWidget* UUnitInfoPanel::EnsureSlot(UUserWidget* Owner, TSubclassOf<TWidget> Wid
 void UUnitInfoPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
+	DetailsButton->OnClicked.AddDynamic(this, &UUnitInfoPanel::OnDetailsClicked);
+	SetVisibility(ESlateVisibility::Hidden);
+}
 
-	const ATacticalGameController* Controller = Cast<ATacticalGameController>(GetOwningPlayer());
-	checkf(Controller, TEXT("UUnitInfoPanel: owner is not a TacticalGameController"));
-	OwningHUD = Controller->GetTacticalHUD();
-	checkf(OwningHUD, TEXT("UUnitInfoPanel: TacticalHUD is null"));
-	HudVisual = OwningHUD->GetHudVisual();
+void UUnitInfoPanel::NativeDestruct()
+{
+	UnitBindings.Reset();
+	BattleBindings.Reset();
+	ShownUnit = nullptr;
+	DetailsButton->OnClicked.RemoveDynamic(this, &UUnitInfoPanel::OnDetailsClicked);
+	Super::NativeDestruct();
+}
 
-	UWorld* World = GetWorld();
-	TurnSubsystem = World->GetSubsystem<UTacTurnSubsystem>();
-	GridSubsystem = World->GetSubsystem<UTacGridSubsystem>();
-	checkf(TurnSubsystem && GridSubsystem, TEXT("UUnitInfoPanel: tactical subsystems missing"));
+void UUnitInfoPanel::Init(const FTacticalHudContext& Context)
+{
+	HudVisual = Context.Visual;
+	Battle = Context.ViewModels->GetBattle();
 
 	InfoCard->SetBrushColor(HudVisual->PanelBackground);
 	Medallion->SetStyle(HudVisual->Medallion);
 	ArmourRow->SetStyle(HudVisual->Armour);
 	Statline->SetStyle(HudVisual->Statline);
-
-	TurnSubsystem->OnTurnStart.AddDynamic(this, &UUnitInfoPanel::OnTurnStartedInternal);
-	TurnSubsystem->OnTurnEnd.AddDynamic(this, &UUnitInfoPanel::OnTurnEndedInternal);
-	DetailsButton->OnClicked.AddDynamic(this, &UUnitInfoPanel::OnDetailsClicked);
-
-	Clear();
-}
-
-void UUnitInfoPanel::NativeDestruct()
-{
-	Unbind();
-	TurnSubsystem->OnTurnStart.RemoveDynamic(this, &UUnitInfoPanel::OnTurnStartedInternal);
-	TurnSubsystem->OnTurnEnd.RemoveDynamic(this, &UUnitInfoPanel::OnTurnEndedInternal);
-	DetailsButton->OnClicked.RemoveDynamic(this, &UUnitInfoPanel::OnDetailsClicked);
-	Super::NativeDestruct();
-}
-
-void UUnitInfoPanel::Clear()
-{
-	Unbind();
-	ShownUnit = nullptr;
-	SetVisibility(ESlateVisibility::Hidden);
-}
-
-void UUnitInfoPanel::SetUnit(AUnit* Unit)
-{
-	if (!Unit)
+	for (UWeaponBadgeWidget* Badge : WeaponBadges)
 	{
-		Clear();
-		return;
+		Badge->SetStyle(HudVisual->Weapon, HudVisual->Armour.SourceColors);
 	}
 
-	Unbind();
-	ShownUnit = Unit;
-	ShownUnit->OnHealthChanged.AddDynamic(this, &UUnitInfoPanel::OnUnitHealthChanged);
-	ShownUnit->OnUnitStatusChanged.AddDynamic(this, &UUnitInfoPanel::OnUnitStatusChanged);
-	ShownUnit->OnUnitStatsModified.AddDynamic(this, &UUnitInfoPanel::OnUnitStatsModified);
-	ShownUnit->EffectManager->OnActiveEffectsChanged.AddDynamic(this, &UUnitInfoPanel::OnEffectsChanged);
-
-	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-	Refresh();
-	BP_OnUnitChanged(Unit);
+	BattleBindings.Reset();
+	BattleBindings.Bind(Battle, GetShownUnitField(), this, &ThisClass::HandleShownUnitChanged);
 }
 
-void UUnitInfoPanel::Unbind()
+void UUnitInfoPanel::HandleShownUnitChanged()
 {
+	UnitBindings.Reset();
+	ShownUnit = GetShownUnit(*Battle);
 	if (!ShownUnit)
 	{
+		SetVisibility(ESlateVisibility::Hidden);
 		return;
 	}
-	ShownUnit->OnHealthChanged.RemoveDynamic(this, &UUnitInfoPanel::OnUnitHealthChanged);
-	ShownUnit->OnUnitStatusChanged.RemoveDynamic(this, &UUnitInfoPanel::OnUnitStatusChanged);
-	ShownUnit->OnUnitStatsModified.RemoveDynamic(this, &UUnitInfoPanel::OnUnitStatsModified);
-	ShownUnit->EffectManager->OnActiveEffectsChanged.RemoveDynamic(this, &UUnitInfoPanel::OnEffectsChanged);
-}
 
-void UUnitInfoPanel::HandleTurnStarted(AUnit* Unit)
-{
-	if (ShownUnit)
+	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+	using FUnitFields = UUnitViewModel::FFieldNotificationClassDescriptor;
+	UnitBindings.Bind(ShownUnit, FUnitFields::Name, this, &ThisClass::RefreshName);
+	for (const UE::FieldNotification::FFieldId Field : {FUnitFields::Portrait, FUnitFields::Health, FUnitFields::ActState,
+		FUnitFields::FlankTurns, FUnitFields::EffectBadges})
 	{
-		Refresh();
+		UnitBindings.Bind(ShownUnit, Field, this, &ThisClass::RefreshMedallion);
 	}
+	UnitBindings.Bind(ShownUnit, FUnitFields::Passives, this, &ThisClass::RefreshPassives);
+	UnitBindings.Bind(ShownUnit, FUnitFields::Armour, this, &ThisClass::RefreshArmour);
+	UnitBindings.Bind(ShownUnit, FUnitFields::Weapons, this, &ThisClass::RefreshWeapons);
+	UnitBindings.Bind(ShownUnit, FUnitFields::Statline, this, &ThisClass::RefreshStatline);
 }
-
-void UUnitInfoPanel::OnTurnStartedInternal(AUnit* Unit) { HandleTurnStarted(Unit); }
-
-void UUnitInfoPanel::OnTurnEndedInternal(AUnit* Unit)
-{
-	if (ShownUnit)
-	{
-		Refresh();
-	}
-}
-
-void UUnitInfoPanel::OnUnitHealthChanged(AUnit* Unit, int32 NewHealth) { Refresh(); }
-void UUnitInfoPanel::OnUnitStatusChanged(AUnit* Unit, EUnitStatus Status) { Refresh(); }
-void UUnitInfoPanel::OnUnitStatsModified(AUnit* Unit, FUnitCoreStats& Stats) { Refresh(); }
-void UUnitInfoPanel::OnEffectsChanged() { Refresh(); }
 
 void UUnitInfoPanel::OnDetailsClicked()
 {
-	OwningHUD->ShowUnitDetailsPopup(ShownUnit);
+	OnUnitDetailsRequested.Broadcast(ShownUnit);
 }
 
-void UUnitInfoPanel::Refresh()
+void UUnitInfoPanel::RefreshName()
 {
-	const FUnitCoreStats& Stats = ShownUnit->GetStats();
-	const FUnitStatusContainer& Status = Stats.Status;
-	const UUnitVisualDefinition* Visual = ShownUnit->GetActiveVisualDefinition();
-	checkf(Visual, TEXT("UUnitInfoPanel: unit has no visual definition"));
-
-	UnitNameText->SetText(FText::FromString(ShownUnit->GetUnitDefinition()->UnitName));
-
-	FMedallionSetup MedallionSetup;
-	MedallionSetup.Portrait = Visual->Portrait;
-	MedallionSetup.PortraitCenter = Visual->PortraitCenter;
-	MedallionSetup.PortraitRadius = Visual->PortraitRadius;
-	MedallionSetup.bAlly = ShownUnit->GetTeamSide() == GridSubsystem->GetPlayerTeam()->GetTeamSide();
-	MedallionSetup.ActState = UnitActState::Resolve(ShownUnit, TurnSubsystem->GetTurnState(ShownUnit));
-	MedallionSetup.FlankDelay = Status.FlankTurnsLeft();
-	MedallionSetup.CurrentHealth = Stats.Health.GetCurrent();
-	MedallionSetup.MaxHealth = Stats.Health.GetMaximum();
-	RefreshEffects(MedallionSetup);
-	Medallion->ApplySetup(MedallionSetup);
-
-	RefreshPassives();
-	RefreshWeapons();
-
-	ArmourRow->ApplySetup(ArmourSetup::FromDefense(Stats.Defense, HudVisual->Armour));
-
-	FStatlineSetup StatlineSetup;
-	StatlineSetup.Initiative = Stats.Initiative.GetValue();
-	StatlineSetup.AccuracyPercent = Stats.Accuracy.GetValue();
-	StatlineSetup.DamageResistancePercent = Stats.Defense.DamageReduction.GetValue();
-	for (const EUnitStatus DisplayedStatus : DisplayedStatuses())
-	{
-		if (Status.IsStatusActive(DisplayedStatus))
-		{
-			StatlineSetup.Statuses.Add(DisplayedStatus);
-		}
-	}
-	Statline->ApplySetup(StatlineSetup);
+	UnitNameText->SetText(FText::FromString(ShownUnit->GetName()));
 }
 
-// First positive and first negative effect go into the medallion, the rest into the effect list
-void UUnitInfoPanel::RefreshEffects(FMedallionSetup& MedallionSetup)
+void UUnitInfoPanel::RefreshMedallion()
 {
+	const FUnitPortraitData& Portrait = ShownUnit->GetPortrait();
+	const FUnitHealthView& Health = ShownUnit->GetHealth();
+
+	FMedallionSetup Setup;
+	Setup.Portrait = Portrait.Portrait;
+	Setup.PortraitCenter = Portrait.Center;
+	Setup.PortraitRadius = Portrait.Radius;
+	Setup.bAlly = ShownUnit->IsAlly();
+	Setup.ActState = ShownUnit->GetActState();
+	Setup.FlankDelay = ShownUnit->GetFlankTurns();
+	Setup.CurrentHealth = Health.Current;
+	Setup.MaxHealth = Health.Maximum;
+
 	int32 ListIndex = 0;
-	for (UBattleEffect* Effect : ShownUnit->EffectManager->GetActiveEffects())
+	for (const FEffectBadgeSetup& Badge : ShownUnit->GetEffectBadges())
 	{
-		const EEffectPolarity Polarity = Effect->GetPolarity();
-		if (Polarity == EEffectPolarity::Positive && !MedallionSetup.bHasBuff)
+		if (Badge.Polarity == EEffectPolarity::Positive && !Setup.bHasBuff)
 		{
-			MedallionSetup.bHasBuff = true;
-			MedallionSetup.Buff = UBattleEffectSlotSnapshot::MakeBadge(Effect);
+			Setup.bHasBuff = true;
+			Setup.Buff = Badge;
 		}
-		else if (Polarity == EEffectPolarity::Negative && !MedallionSetup.bHasDebuff)
+		else if (Badge.Polarity == EEffectPolarity::Negative && !Setup.bHasDebuff)
 		{
-			MedallionSetup.bHasDebuff = true;
-			MedallionSetup.Debuff = UBattleEffectSlotSnapshot::MakeBadge(Effect);
+			Setup.bHasDebuff = true;
+			Setup.Debuff = Badge;
 		}
 		else
 		{
-			EnsureSlot(this, BattleEffectSlotSnapshotClass, EffectContainer, EffectSlots, ListIndex)->SetupFromEffect(Effect);
+			EnsureSlot(this, BattleEffectSlotSnapshotClass, EffectContainer, EffectSlots, ListIndex)->SetupFromBadge(Badge);
 			++ListIndex;
 		}
 	}
-
 	for (int32 Index = ListIndex; Index < EffectSlots.Num(); ++Index)
 	{
 		EffectSlots[Index]->Clear();
 	}
 	EffectContainer->SetVisibility(ListIndex > 0 ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+
+	Medallion->ApplySetup(Setup);
 }
 
 void UUnitInfoPanel::RefreshPassives()
 {
-	const TArray<UUnitAbility*> Passives = ShownUnit->GetAbilityInventory()->GetPassiveAbilities();
+	const TArray<FAbilityBadgeSetup>& Passives = ShownUnit->GetPassives();
 	for (int32 Index = 0; Index < Passives.Num(); ++Index)
 	{
-		EnsureSlot(this, PassiveAbilitySlotClass, PassiveContainer, PassiveSlots, Index)
-			->SetupFromAbility(Passives[Index], bBindPassiveEvents);
+		EnsureSlot(this, PassiveAbilitySlotClass, PassiveContainer, PassiveSlots, Index)->ApplySetup(Passives[Index]);
 	}
 	for (int32 Index = Passives.Num(); Index < PassiveSlots.Num(); ++Index)
 	{
@@ -240,17 +154,16 @@ void UUnitInfoPanel::RefreshPassives()
 	}
 }
 
+void UUnitInfoPanel::RefreshArmour()
+{
+	ArmourRow->ApplySetup(ArmourSetup::Arrange(ShownUnit->GetArmour(), HudVisual->Armour));
+}
+
 void UUnitInfoPanel::RefreshWeapons()
 {
-	const TArray<TObjectPtr<UWeapon>>& Weapons = ShownUnit->GetWeapons();
+	const TArray<FWeaponBadgeSetup>& Weapons = ShownUnit->GetWeapons();
 	for (int32 Index = 0; Index < Weapons.Num(); ++Index)
 	{
-		const FCombatDescriptorStats& Stats = Weapons[Index]->GetDescriptor()->GetStats();
-		FWeaponBadgeSetup Setup;
-		Setup.Sources = Stats.DamageSources.GetValue().Array();
-		Setup.Damage = Stats.BaseMagnitude.GetValue();
-		Setup.Reach = Stats.TargetReach;
-
 		const bool bNewBadge = WeaponBadges.Num() <= Index;
 		UWeaponBadgeWidget* Badge = EnsureSlot(this, WeaponBadgeClass, WeaponContainer, WeaponBadges, Index);
 		if (bNewBadge)
@@ -258,10 +171,15 @@ void UUnitInfoPanel::RefreshWeapons()
 			Badge->SetStyle(HudVisual->Weapon, HudVisual->Armour.SourceColors);
 		}
 		Badge->SetVisibility(ESlateVisibility::Visible);
-		Badge->ApplySetup(Setup);
+		Badge->ApplySetup(Weapons[Index]);
 	}
 	for (int32 Index = Weapons.Num(); Index < WeaponBadges.Num(); ++Index)
 	{
 		WeaponBadges[Index]->SetVisibility(ESlateVisibility::Collapsed);
 	}
+}
+
+void UUnitInfoPanel::RefreshStatline()
+{
+	Statline->ApplySetup(ShownUnit->GetStatline());
 }

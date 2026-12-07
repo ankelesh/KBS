@@ -24,6 +24,8 @@ struct KBS_API FArmourShieldSetup
 	// Immunity fills the shield completely and adds the frame
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	bool bImmune = false;
+
+	bool operator==(const FArmourShieldSetup&) const = default;
 };
 
 // Shared look of armour shields. Lives in the HUD visual definition.
