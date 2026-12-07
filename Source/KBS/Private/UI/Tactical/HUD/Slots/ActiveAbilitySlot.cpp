@@ -5,6 +5,13 @@
 #include "Components/TextBlock.h"
 #include "Components/Button.h"
 #include "UI/Tactical/ViewModels/AbilityViewModel.h"
+#include "Materials/MaterialInstanceDynamic.h"
+
+namespace
+{
+	const FName IconTextureParam(TEXT("InputTexture"));
+	const FName IconGrayScaleParam(TEXT("GrayScale"));
+}
 
 void UActiveAbilitySlot::NativeConstruct()
 {
@@ -54,22 +61,26 @@ void UActiveAbilitySlot::SetAbility(UAbilityViewModel* NewAbility)
 	Bindings.Reset();
 	Ability = NewAbility;
 
+	UMaterialInstanceDynamic* IconMaterial = AbilityIcon->GetDynamicMaterial();
+	checkf(IconMaterial, TEXT("UActiveAbilitySlot: AbilityIcon brush must use a material with InputTexture"));
+	UTexture2D* Icon = Ability ? Ability->GetIcon() : nullptr;
+	IconMaterial->SetTextureParameterValue(IconTextureParam, Icon);
+	IconMaterial->SetScalarParameterValue(IconGrayScaleParam, 0.0f);
+	AbilityIcon->SetVisibility(Icon ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	UpdateNameDisplay();
+
+	// The pointer may rest on the slot while its ability changes; listeners would keep showing the old one
+	if (SlotButton->IsHovered())
+	{
+		OnHoverChanged.Broadcast(Ability);
+	}
+
 	if (!Ability)
 	{
-		AbilityIcon->SetVisibility(ESlateVisibility::Collapsed);
 		Charges->SetVisibility(ESlateVisibility::Collapsed);
-		UpdateNameDisplay();
 		ApplyState(EAbilitySlotState::Hidden);
 		return;
 	}
-
-	if (UMaterialInstanceDynamic* DynMaterial = AbilityIcon->GetDynamicMaterial(); DynMaterial && Ability->GetIcon())
-	{
-		DynMaterial->SetTextureParameterValue(FName("InputTexture"), Ability->GetIcon());
-		DynMaterial->SetScalarParameterValue(FName("GrayScale"), 0.0f);
-		AbilityIcon->SetVisibility(ESlateVisibility::Visible);
-	}
-	UpdateNameDisplay();
 
 	Bindings.Bind(Ability, UAbilityViewModel::FFieldNotificationClassDescriptor::bAvailable, this, &ThisClass::HandleStateChanged);
 	Bindings.Bind(Ability, UAbilityViewModel::FFieldNotificationClassDescriptor::bEquipped, this, &ThisClass::HandleStateChanged);
