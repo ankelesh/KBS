@@ -6,6 +6,7 @@
 
 class UTexture2D;
 class UUnitAbility;
+class UAbilityInventoryComponent;
 
 USTRUCT()
 struct FAbilityUsesView
@@ -30,7 +31,8 @@ class KBS_API UAbilityViewModel : public UMVVMViewModelBase
 	GENERATED_BODY()
 
 public:
-	void Bind(UUnitAbility* InAbility);
+	// Availability is the inventory's: owner statuses plus the ability's own check
+	void Bind(UUnitAbility* InAbility, const UAbilityInventoryComponent* InInventory);
 	void Refresh();
 
 	// Fixed by the ability definition
@@ -55,6 +57,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UUnitAbility> Ability;
+
+	UPROPERTY()
+	TObjectPtr<const UAbilityInventoryComponent> Inventory;
 
 	FString Name;
 	UPROPERTY()

@@ -44,6 +44,10 @@ public:
 	UUnitAbility* GetCurrentActiveAbility() const;
 	UFUNCTION(BlueprintPure, Category = "Abilities")
 	TArray<UUnitAbility*> GetAvailableActiveAbilities() const;
+	// Every optional ability, usable now or not, in inventory order
+	const TArray<TObjectPtr<UUnitAbility>>& GetOptionalAbilities() const { return AvailableActiveAbilities; }
+	// Statuses (blocked, fleeing, disoriented, silenced) first, then the ability's own CanExecute
+	bool IsAbilityAvailable(UUnitAbility* Ability) const;
 	UFUNCTION(BlueprintPure, Category = "Abilities")
 	TArray<UUnitAbility*> GetPassiveAbilities() const;
 	UFUNCTION(BlueprintCallable, Category = "Abilities|Display")
@@ -90,7 +94,6 @@ private:
 
 	FAbilityContext AbilityContext;
 	bool IsDefaultAbility(UUnitAbility* Ability) const;
-	bool IsAbilityAvailable(UUnitAbility* Ability) const;
 	const FUnitStatusContainer* GetOwnerStatus() const;
 	UFUNCTION() void OnOwnerTurnStart(AUnit* Unit);
 	UFUNCTION() void OnOwnerTurnEnd(AUnit* Unit);

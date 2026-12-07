@@ -178,7 +178,7 @@ public:
 	const TArray<FWeaponDetailsView>& GetWeaponDetails() const { return WeaponDetails; }
 	const FStatlineSetup& GetStatline() const { return Statline; }
 	UAbilityViewModel* GetDefaultAbility(EDefaultAbilitySlot Slot) const;
-	// Optional abilities usable now, in inventory order
+	// All optional abilities in inventory order; unusable ones stay listed with IsAvailable false
 	const TArray<TObjectPtr<UAbilityViewModel>>& GetOptionalAbilities() const { return OptionalAbilities; }
 	// Empty while the spellbook is unavailable
 	const TArray<TObjectPtr<UAbilityViewModel>>& GetSpellbook() const { return Spellbook; }

@@ -260,7 +260,7 @@ void UUnitViewModel::RefreshAbilities()
 	const UAbilityInventoryComponent* Inventory = Unit->GetAbilityInventory();
 
 	TArray<TObjectPtr<UAbilityViewModel>> NewOptional;
-	for (UUnitAbility* Ability : Inventory->GetAvailableActiveAbilities())
+	for (UUnitAbility* Ability : Inventory->GetOptionalAbilities())
 	{
 		NewOptional.Add(GetAbilityViewModel(Ability));
 	}
@@ -288,7 +288,7 @@ UAbilityViewModel* UUnitViewModel::GetAbilityViewModel(UUnitAbility* Ability)
 		return *Existing;
 	}
 	UAbilityViewModel* ViewModel = NewObject<UAbilityViewModel>(this);
-	ViewModel->Bind(Ability);
+	ViewModel->Bind(Ability, Unit->GetAbilityInventory());
 	AbilityViewModels.Add(Ability, ViewModel);
 	return ViewModel;
 }

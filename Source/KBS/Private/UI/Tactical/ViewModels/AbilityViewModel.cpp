@@ -1,13 +1,16 @@
 #include "UI/Tactical/ViewModels/AbilityViewModel.h"
 #include "GameMechanics/Units/Abilities/AbilityDisplayData.h"
 #include "GameMechanics/Units/Abilities/UnitAbility.h"
+#include "GameMechanics/Units/Abilities/AbilityInventoryComponent.h"
 
-void UAbilityViewModel::Bind(UUnitAbility* InAbility)
+void UAbilityViewModel::Bind(UUnitAbility* InAbility, const UAbilityInventoryComponent* InInventory)
 {
 	checkf(InAbility, TEXT("UAbilityViewModel::Bind: ability is null"));
+	checkf(InInventory, TEXT("UAbilityViewModel::Bind: inventory is null"));
 	checkf(!Ability, TEXT("UAbilityViewModel::Bind: already bound to %s"), *Ability->GetName());
 
 	Ability = InAbility;
+	Inventory = InInventory;
 	const FAbilityDisplayData DisplayData = Ability->GetAbilityDisplayData();
 	Name = DisplayData.AbilityName;
 	Icon = DisplayData.Icon;
@@ -26,7 +29,7 @@ void UAbilityViewModel::Refresh()
 	NewUses.Maximum = Ability->GetAbilityDisplayData().MaxUses;
 	NewUses.bShown = Ability->HasExplicitUses();
 	UE_MVVM_SET_PROPERTY_VALUE(Uses, NewUses);
-	UE_MVVM_SET_PROPERTY_VALUE(bAvailable, Ability->CanExecute());
+	UE_MVVM_SET_PROPERTY_VALUE(bAvailable, Inventory->IsAbilityAvailable(Ability));
 }
 
 void UAbilityViewModel::HandleAvailabilityChanged(const UUnitAbility*, bool) { Refresh(); }
