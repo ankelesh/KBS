@@ -1,6 +1,6 @@
 # Task: continue unit model replacement (new remeshed/retextured models)
 
-Branch: units-addition-mounts. Source GLBs: `Guidelines/3d models/`. Companion task: `Guidelines/3d models/TASK_normalize_glb_armatures.md`.
+Branch: units-addition-mounts. Source GLBs: `E:/Projects/3dassets/`. Companion task: `Tasks/normalize_glb_armatures.md`.
 
 ## Goal
 Replace the meshes of existing units and props with the new models; the other new models go into their own unit folders for future use.
@@ -29,7 +29,7 @@ Still in `/Game/Characters/Units/Imported/` (untouched): SK_/SM_ of Infernii (+W
 - Plan for step 4+: build IK/RTG/anims/montages/ABP inside `_new` (suffix-free names), repoint, delete old assets, then move `_new/*` up to the final folders and fix up redirectors.
 
 ## Update 2026-12-09 (session 2, warrior_of_the_past done)
-- GLB bones were renamed (`mixamorig:` stripped) in `Guidelines/3d models/renamed/` (all 11 SK_*). User reimported them; the 7 non-existing units still hold the old prefixed assets (their reimports sit in `Imported/`).
+- GLB bones were renamed (`mixamorig:` stripped) in `E:/Projects/3dassets/renamed/` (all 11 SK_*). User reimported them; the 7 non-existing units still hold the old prefixed assets (their reimports sit in `Imported/`).
 - Reusing old clips through compatible skeletons fails (old Hips frame is rolled 90, the skeleton hack made it worse). Use the retarget route: new IK rig + RTG (source = old IK rig), `duplicate_and_retarget` of the old Anim folder (ABP + montages + clips) from a slate tick, then repoint the rig `animation_class` and the animset montages.
 - Hips retarget modes on new skeletons (set by user in the UI, Python cannot): Hips Animation Scaled, rest Skeleton. Keep it for future imports.
 - warrior_of_the_past: finished. Old assets deleted (old sword, old skeleton/mesh/phys/anim/textures, old IK/RTG, old Anim folder). New assets promoted to `warrior_of_the_past/{Mesh,Anim,Rig,Textures}`, no redirectors. Props are attached by bone name (sword `RightHandIndex1`, shield `LeftHand`) because named sockets cannot be created from Python. User adds sockets later in the editor.

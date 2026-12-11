@@ -3,7 +3,7 @@
 Branch: units-addition-mounts. Supersedes the open steps of `unit_model_import_continuation.md` (that file keeps the history and decisions). Date written: 2026-12-09.
 
 ## Done (do not redo)
-- GLBs normalized (identity Armature) and bone prefix stripped: `Guidelines/3d models/renamed/SK_*.glb` (all 11). The user reimported the 4 existing units from them; names are now `Hips`, `LeftUpLeg`... like the old skeletons.
+- GLBs normalized (identity Armature) and bone prefix stripped: `E:/Projects/3dassets/renamed/SK_*.glb` (all 11). The user reimported the 4 existing units from them; names are now `Hips`, `LeftUpLeg`... like the old skeletons.
 - 7 units with no previous mesh (deathsinger, emperors_lightning, magma_lord, strelets, necromancer, sail_mistress, tianti_warden): old bad-scale assets replaced by the first reimport, in their unit folders. These still carry the OLD prefixed bone names (`mixamorig_hips`), see "Group B".
 - warrior_of_the_past: finished and checked in PIE. Old assets deleted, new ones promoted to `warrior_of_the_past/{Mesh,Anim,Rig,Textures}`, rig/animset repointed, props attached by bone name. Use it as the reference result.
 - Folder layout and names: `/Game/Characters/Units/<Faction>/<unit>/{Mesh,Anim,Rig,Textures}`; `SK_/SKEL_/PHYS_/SM_/MI_/T_<faction>_<unit>[_prop]`, Mixamo clip `A_<faction>_<unit>_import`.
