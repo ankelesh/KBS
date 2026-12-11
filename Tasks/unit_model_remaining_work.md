@@ -1,6 +1,6 @@
 # Task: remaining unit model replacement work
 
-Branch: units-addition-mounts. Supersedes the open steps of `unit_model_import_continuation.md` (that file keeps the history and decisions). Date written: 2026-12-09.
+Branch: units-addition-mounts. Supersedes the open steps of `E:/Projects/KBS_tasks/Tasks/unit_model_import_continuation.md` (that file keeps the history and decisions). Date written: 2026-12-09.
 
 ## Done (do not redo)
 - GLBs normalized (identity Armature) and bone prefix stripped: `E:/Projects/3dassets/renamed/SK_*.glb` (all 11). The user reimported the 4 existing units from them; names are now `Hips`, `LeftUpLeg`... like the old skeletons.
@@ -39,7 +39,7 @@ Each has the old assets still live and in use. For each: steps 2-7 of the recipe
 - Delete the empty `Imported/` tree after both groups.
 - Make sure no redirectors remain under `/Game/Characters/Units`.
 - Update memory notes (`empire-units-workflow`, `unit-asset-layout`) only if conventions changed (props attached by bone name instead of sockets is a change to mention).
-- Update `unit_model_import_continuation.md` state, or mark it done.
+- Update `E:/Projects/KBS_tasks/Tasks/unit_model_import_continuation.md` state, or mark it done.
 
 ## Do
 - Check `ue_status` PlayState Idle before editing assets; save before PIE.
@@ -58,7 +58,7 @@ Each has the old assets still live and in use. For each: steps 2-7 of the recipe
 - Do not build while the editor runs.
 
 ## Next step
-- Group A and Group B swaps DONE 2026-12-09 (7 units: old assets replaced, props replaced, no external referencers, no redirectors, `Imported/` deleted, all saved). Left for the user: set Hips retarget modes (Animation Scaled / Skeleton) on the 7 new skeletons. Then update memory if conventions changed (props by bone name) and mark `unit_model_import_continuation.md` done.
+- Group A and Group B swaps DONE 2026-12-09 (7 units: old assets replaced, props replaced, no external referencers, no redirectors, `Imported/` deleted, all saved). Left for the user: set Hips retarget modes (Animation Scaled / Skeleton) on the 7 new skeletons. Then update memory if conventions changed (props by bone name) and mark `E:/Projects/KBS_tasks/Tasks/unit_model_import_continuation.md` done.
 
 ## Known quirks
 - Slate tick callbacks do not see script globals: bind everything as default args (`unreal=unreal, ads=ads, ...`) and store the handle on `unreal` (`unreal._hh`). `ue_execute_python` needs `script` (not `code`) and `rootFolder`.
