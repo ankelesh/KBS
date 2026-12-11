@@ -39,6 +39,7 @@ void UMontagePresentationAction::CancelTimeout()
 
 void UMontagePresentationAction::HandlePlaybackFinished(EVisualActionResult res)
 {
+	OnMontageExit(res);
 	FinishExecution(res);
 }
 

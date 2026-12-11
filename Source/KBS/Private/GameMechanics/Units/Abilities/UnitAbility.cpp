@@ -208,7 +208,17 @@ bool UUnitAbility::CanActByContext() const
 
 bool UUnitAbility::OwnerCanAct() const
 {
-	return Owner->CanAct();
+	return Owner->CanAct() && PassesFlankGate();
+}
+
+bool UUnitAbility::IsUsableWhileFlanking() const
+{
+	return Config->bUsableWhileFlanking;
+}
+
+bool UUnitAbility::PassesFlankGate() const
+{
+	return !Owner->GetStats().Status.IsFlankDelayed() || IsUsableWhileFlanking();
 }
 
 void UUnitAbility::SetCompletionTag() const
@@ -259,6 +269,8 @@ bool UUnitAbility::TryFireReactionAttack(AUnit* Target, bool bUseWeapon, UCombat
 	UWeapon* Weapon = bUseWeapon ? FDamageCalculation::SelectWeaponForTarget(Owner, Target, true) : nullptr;
 	UCombatDescriptor* Descriptor = Weapon ? Weapon->GetDescriptor() : OwnDescriptor;
 	if (!Descriptor)
+		return false;
+	if (FDamageCalculation::IsMeleeBlockedByFlank(Descriptor->GetStats().TargetReach, Owner, Target))
 		return false;
 
 	FGuid EventId = LogSubsystem->OpenEvent(ETacLogEventType::Ability, ETacLogEventOrigin::Reaction,

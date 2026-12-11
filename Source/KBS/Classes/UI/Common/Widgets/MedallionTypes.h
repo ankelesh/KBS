@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Styling/SlateBrush.h"
 #include "UI/Common/Widgets/EffectBadgeSetup.h"
 #include "MedallionTypes.generated.h"
 
@@ -13,6 +14,7 @@ enum class EMedallionActState : uint8
 	CannotAct UMETA(DisplayName = "Cannot Act"),   // blocked by statuses
 	Acted     UMETA(DisplayName = "Acted"),        // already acted this turn
 	CanAct    UMETA(DisplayName = "Can Act"),      // will act or is acting now
+	Flanking  UMETA(DisplayName = "Flanking"),     // flank-delayed; outranks every other state
 };
 
 // Everything the medallion displays. The owning panel fills it; the medallion reads nothing else.
@@ -39,7 +41,7 @@ struct KBS_API FMedallionSetup
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Act")
 	EMedallionActState ActState = EMedallionActState::CanAct;
 
-	// Flank delay turns left; 0 hides the number
+	// Flank delay turns left; shown only in the Flanking state
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Act")
 	int32 FlankDelay = 0;
 
@@ -72,6 +74,10 @@ struct KBS_API FMedallionStyle
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Portrait")
 	TObjectPtr<UMaterialInterface> PortraitMaterial = nullptr;
 
+	// Frame art; ally / enemy colors below tint it
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Frame")
+	FSlateBrush FrameBrush;
+
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Frame")
 	FLinearColor AllyFrameColor = FLinearColor(0.02f, 0.2f, 0.05f, 1.0f);
 
@@ -88,6 +94,9 @@ struct KBS_API FMedallionStyle
 	TObjectPtr<UTexture2D> CanActGlyph = nullptr;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Act")
+	TObjectPtr<UTexture2D> FlankingGlyph = nullptr;
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Act")
 	FLinearColor CannotActColor = FLinearColor(0.75f, 0.2f, 0.2f, 1.0f);
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Act")
@@ -96,6 +105,9 @@ struct KBS_API FMedallionStyle
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Act")
 	FLinearColor CanActColor = FLinearColor(0.25f, 0.65f, 0.25f, 1.0f);
 
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Act")
+	FLinearColor FlankingColor = FLinearColor(0.2f, 0.4f, 0.8f, 1.0f);
+
 	FLinearColor ActColor(const EMedallionActState State) const
 	{
 		switch (State)
@@ -103,6 +115,7 @@ struct KBS_API FMedallionStyle
 		case EMedallionActState::CannotAct: return CannotActColor;
 		case EMedallionActState::Acted:     return ActedColor;
 		case EMedallionActState::CanAct:    return CanActColor;
+		case EMedallionActState::Flanking:  return FlankingColor;
 		default: checkNoEntry(); return FLinearColor::Transparent;
 		}
 	}

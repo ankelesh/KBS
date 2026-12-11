@@ -243,6 +243,7 @@ TArray<FTacCoordinates> UTacGridTargetingService::GetClosestEnemyCells(AUnit* Un
                                                                         const FTargetingDescriptor& Desc) const
 {
 	if (!CheckUnitAndData(Unit)) return {};
+	if (Unit->GetStats().Status.IsFlankDelayed()) return {};
 	auto EnemyPredicate = AffiliationPredicateFactory(Desc);
 	TSet<FTacCoordinates> FoundEnemyCells = KbsAlgo::CollectAdjacentCellsIf<TSet>(
 		Unit, DataManager.Get(), EnemyPredicate, true);
@@ -260,6 +261,7 @@ bool UTacGridTargetingService::CanTargetClosestCell(AUnit* SourceUnit, const FTa
                                                     FTacCoordinates Cell) const
 {
 	if (!CheckUnitAndData(SourceUnit)) return false;
+	if (SourceUnit->GetStats().Status.IsFlankDelayed()) return false;
 	if (FTacCoordinates BlockedCell = FFlankCellDefinitions::GetEntranceBlockedCell(
 			SourceUnit->GetGridMetadata().Coords);
 		BlockedCell.IsValidCell())

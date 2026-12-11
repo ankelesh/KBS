@@ -35,6 +35,8 @@ public:
 
 	static bool PerformAccuracyRoll(float HitChance, float& OutRoll);
 	static bool IsFriendlyReach(ETargetReach Reach);
+	// Melee (ClosestEnemies) never reaches from or into a flank-delayed unit
+	static bool IsMeleeBlockedByFlank(ETargetReach Reach, const AUnit* Attacker, const AUnit* Target);
 	static EDamageSource SelectBestDamageSource(const TSet<EDamageSource>& DamageSources, AUnit* Target);
 
 private:

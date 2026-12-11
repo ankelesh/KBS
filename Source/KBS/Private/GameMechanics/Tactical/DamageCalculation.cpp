@@ -249,6 +249,12 @@ bool FDamageCalculation::IsFriendlyReach(ETargetReach Reach)
 		Reach == ETargetReach::FriendlyNonBlockedCorpse;
 }
 
+bool FDamageCalculation::IsMeleeBlockedByFlank(ETargetReach Reach, const AUnit* Attacker, const AUnit* Target)
+{
+	return Reach == ETargetReach::ClosestEnemies
+		&& (Attacker->GetStats().Status.IsFlankDelayed() || Target->GetStats().Status.IsFlankDelayed());
+}
+
 UWeapon* FDamageCalculation::SelectWeaponForTarget(AUnit* Attacker, AUnit* Target, bool bAutoAttackOnly, const UWeapon* Excluded)
 {
 	check(Attacker && Target);
@@ -298,7 +304,8 @@ UWeapon* FDamageCalculation::SelectWeaponForTarget(AUnit* Attacker, AUnit* Targe
 		if (bAutoAttackOnly && !W->IsUsableForAutoAttack()) continue;
 		if (!Attacker->CanUseWeapon(*W)) continue;
 		UCombatDescriptor* Descriptor = W->GetDescriptor();
-		if (!CanReachTarget(Descriptor->GetStats().TargetReach)) continue;
+		const ETargetReach Reach = Descriptor->GetStats().TargetReach;
+		if (!CanReachTarget(Reach) || IsMeleeBlockedByFlank(Reach, Attacker, Target)) continue;
 
 		const int32 Dmg = CalculateDamage(Attacker, Descriptor, Target).Damage;
 		if (Dmg > BestDamage)

@@ -22,6 +22,10 @@ protected:
 	virtual void StartTimeout(float Duration) override;
 	virtual void CancelTimeout() override;
 
+	// Called once when the playback reports its exit (early-exit notify, natural end, timeout or failure),
+	// right before the action finishes. Hook for subclasses that apply state at that moment.
+	virtual void OnMontageExit(EVisualActionResult ExitResult) {}
+
 private:
 	void HandlePlaybackFinished(EVisualActionResult Result);
 	void HandlePlaybackCleanupFinished();

@@ -1,7 +1,9 @@
 #include "GameMechanics/Units/Components/UnitVisualsComponent.h"
 #include "GameMechanics/Units/Components/Config/UnitVisualDefinition.h"
+#include "GameMechanics/Units/Components/Config/UnitRigDefinition.h"
 #include "GameMechanics/Units/Components/UnitAnimInstance.h"
 #include "GameMechanics/Units/Unit.h"
+#include "GameMechanics/Units/Components/Config/UnitCueReaction.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInterface.h"
@@ -56,6 +58,7 @@ void UUnitVisualsComponent::ReverseExtraCellOffset()
 void UUnitVisualsComponent::OnOwnerFieldPresenceChanged(AUnit* Unit, bool bIsOnField)
 {
 	VisualsRoot->SetVisibility(bIsOnField, true);
+	RefreshMeshVisibility();
 }
 
 void UUnitVisualsComponent::ClearAllMeshComponents()
@@ -68,7 +71,13 @@ void UUnitVisualsComponent::ClearAllMeshComponents()
 		}
 	}
 	SpawnedMeshComponents.Empty();
-	PrimarySkeletalMesh = nullptr;
+	for (int32 i = Rigs.Num() - 1; i >= 0; --i)
+	{
+		Rigs[i].RigRoot->DestroyComponent();
+	}
+	Rigs.Empty();
+	AnchorRigIndex = INDEX_NONE;
+	VisualTags.Reset();
 }
 void UUnitVisualsComponent::SwapVisualDefinition(UUnitVisualDefinition* NewDefinition)
 {
@@ -78,220 +87,345 @@ void UUnitVisualsComponent::SwapVisualDefinition(UUnitVisualDefinition* NewDefin
 
 void UUnitVisualsComponent::InitializeFromDefinition(UUnitVisualDefinition* Definition)
 {
-	if (!Definition)
-	{
-		UE_LOG(LogTemp, Error, TEXT("UUnitVisualsComponent: Cannot initialize from null UnitVisualDefinition"));
-		return;
-	}
-	AnimationSet = Definition->AnimationSet;
-	if (Definition->MeshComponents.Num() == 0)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("UUnitVisualsComponent: No mesh components defined in UnitVisualDefinition"));
-		return;
-	}
+	checkf(Definition, TEXT("UUnitVisualsComponent: '%s' initialized with null UnitVisualDefinition"), *GetOwner()->GetName());
+	checkf(!Definition->Rigs.IsEmpty(), TEXT("UUnitVisualsComponent: '%s' has no rigs"), *Definition->GetName());
 	if (!VisualsRoot)
 	{
 		VisualsRoot = NewObject<USceneComponent>(GetOwner(), USceneComponent::StaticClass(), TEXT("VisualsRoot"));
-		if (VisualsRoot)
-		{
-			VisualsRoot->SetupAttachment(this);
-			VisualsRoot->SetMobility(EComponentMobility::Movable);
-			VisualsRoot->RegisterComponent();
-		}
+		VisualsRoot->SetupAttachment(this);
+		VisualsRoot->SetMobility(EComponentMobility::Movable);
+		VisualsRoot->RegisterComponent();
 	}
-	for (const FUnitMeshDescriptor& MeshDesc : Definition->MeshComponents)
+
+	VisualTags = Definition->DefaultVisualTags;
+
+	TArray<const FUnitRigSlot*> Pending;
+	for (const FUnitRigSlot& Slot : Definition->Rigs)
 	{
-		if (MeshDesc.MeshType == EUnitMeshType::Skeletal)
-		{
-			CreateMeshComponent(MeshDesc, Definition);
-		}
+		Pending.Add(&Slot);
 	}
-	if (PrimarySkeletalMesh && Definition->AnimationClass)
+	while (!Pending.IsEmpty())
 	{
-		PrimarySkeletalMesh->SetAnimInstanceClass(Definition->AnimationClass);
-		PrimarySkeletalMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
-		PrimarySkeletalMesh->InitAnim(true);
-	}
-	if (PrimarySkeletalMesh)
-	{
-		for (USceneComponent* Component : SpawnedMeshComponents)
+		const int32 PendingBefore = Pending.Num();
+		for (int32 i = 0; i < Pending.Num();)
 		{
-			USkeletalMeshComponent* SkelMesh = Cast<USkeletalMeshComponent>(Component);
-			if (SkelMesh && SkelMesh != PrimarySkeletalMesh)
+			const FUnitRigSlot& Slot = *Pending[i];
+			if (Slot.ParentRigId.IsNone())
 			{
-				SkelMesh->SetLeaderPoseComponent(PrimarySkeletalMesh);
-#if WITH_EDITOR
-				SkelMesh->TickAnimation(0.0f, false);
-#endif
+				BuildRig(Slot, nullptr);
 			}
+			else if (const FUnitRigInstance* Parent = Rigs.FindByPredicate(
+				[&Slot](const FUnitRigInstance& Rig) { return Rig.RigId == Slot.ParentRigId; }))
+			{
+				BuildRig(Slot, Parent->PrimaryMesh);
+			}
+			else
+			{
+				++i;
+				continue;
+			}
+			Pending.RemoveAt(i);
 		}
+		checkf(Pending.Num() < PendingBefore, TEXT("UUnitVisualsComponent: '%s' has missing or cyclic rig parents"), *Definition->GetName());
 	}
-	for (const FUnitMeshDescriptor& MeshDesc : Definition->MeshComponents)
-	{
-		if (MeshDesc.MeshType == EUnitMeshType::Static)
-		{
-			CreateMeshComponent(MeshDesc, Definition);
-		}
-	}
+
+	AnchorRigIndex = Rigs.IndexOfByPredicate(
+		[Definition](const FUnitRigInstance& Rig) { return Rig.RigId == Definition->AnchorRigId; });
+	checkf(AnchorRigIndex != INDEX_NONE, TEXT("UUnitVisualsComponent: '%s' anchor rig '%s' not found"),
+		*Definition->GetName(), *Definition->AnchorRigId.ToString());
+	RefreshMeshVisibility();
 }
-void UUnitVisualsComponent::CreateMeshComponent(const FUnitMeshDescriptor& Descriptor, UUnitVisualDefinition* Definition)
+
+void UUnitVisualsComponent::BuildRig(const FUnitRigSlot& Slot, USkeletalMeshComponent* ParentMesh)
 {
-	USceneComponent* NewMeshComponent = nullptr;
-	UPrimitiveComponent* PrimitiveComp = nullptr;
-	if (Descriptor.MeshType == EUnitMeshType::Skeletal)
+	const UUnitRigDefinition* RigDefinition = Slot.Rig;
+	checkf(RigDefinition, TEXT("UUnitVisualsComponent: rig slot '%s' has no Rig"), *Slot.RigId.ToString());
+
+	FUnitRigInstance& Rig = Rigs.AddDefaulted_GetRef();
+	Rig.RigId = Slot.RigId;
+	Rig.Definition = RigDefinition;
+
+	Rig.RigRoot = NewObject<USceneComponent>(GetOwner(), USceneComponent::StaticClass(),
+		MakeUniqueObjectName(GetOwner(), USceneComponent::StaticClass(), *FString::Printf(TEXT("Rig_%s"), *Slot.RigId.ToString())));
+	Rig.RigRoot->SetMobility(EComponentMobility::Movable);
+	if (ParentMesh)
 	{
-		if (!Descriptor.SkeletalMesh.IsNull())
-		{
-			USkeletalMeshComponent* SkelMeshComp = NewObject<USkeletalMeshComponent>(
-				GetOwner(),
-				USkeletalMeshComponent::StaticClass(),
-				MakeUniqueObjectName(GetOwner(), USkeletalMeshComponent::StaticClass(), TEXT("SkeletalMesh"))
-			);
-			if (SkelMeshComp)
-			{
-				USkeletalMesh* LoadedMesh = Descriptor.SkeletalMesh.LoadSynchronous();
-				if (LoadedMesh)
-				{
-					SkelMeshComp->SetSkeletalMesh(LoadedMesh);
-					SkelMeshComp->SetComponentTickEnabled(true);
-					SkelMeshComp->PrimaryComponentTick.bCanEverTick = true;
-					SkelMeshComp->SetMobility(EComponentMobility::Movable);
-#if WITH_EDITOR
-					SkelMeshComp->SetUpdateAnimationInEditor(true);
-#endif
-					NewMeshComponent = SkelMeshComp;
-					PrimitiveComp = SkelMeshComp;
-					if (Descriptor.bIsPrimaryMesh && !PrimarySkeletalMesh)
-					{
-						PrimarySkeletalMesh = SkelMeshComp;
-					}
-				}
-			}
-		}
-	}
-	else if (Descriptor.MeshType == EUnitMeshType::Static)
-	{
-		if (!Descriptor.StaticMesh.IsNull())
-		{
-			UStaticMeshComponent* StaticMeshComp = NewObject<UStaticMeshComponent>(
-				GetOwner(),
-				UStaticMeshComponent::StaticClass(),
-				MakeUniqueObjectName(GetOwner(), UStaticMeshComponent::StaticClass(), TEXT("StaticMesh"))
-			);
-			if (StaticMeshComp)
-			{
-				UStaticMesh* LoadedMesh = Descriptor.StaticMesh.LoadSynchronous();
-				if (LoadedMesh)
-				{
-					StaticMeshComp->SetStaticMesh(LoadedMesh);
-					StaticMeshComp->SetMobility(EComponentMobility::Movable);
-					NewMeshComponent = StaticMeshComp;
-					PrimitiveComp = StaticMeshComp;
-				}
-			}
-		}
-	}
-	if (!NewMeshComponent)
-	{
-		return;
-	}
-	if (Descriptor.ParentSocket != NAME_None && PrimarySkeletalMesh)
-	{
-		FAttachmentTransformRules AttachRules = Descriptor.RelativeTransform.Equals(FTransform::Identity)
-			? FAttachmentTransformRules::SnapToTargetIncludingScale
-			: FAttachmentTransformRules::KeepRelativeTransform;
-		NewMeshComponent->AttachToComponent(PrimarySkeletalMesh, AttachRules, Descriptor.ParentSocket);
-		if (!Descriptor.RelativeTransform.Equals(FTransform::Identity))
-		{
-			NewMeshComponent->SetRelativeTransform(Descriptor.RelativeTransform);
-		}
+		checkf(Slot.ParentSocket.IsNone() || ParentMesh->DoesSocketExist(Slot.ParentSocket),
+			TEXT("UUnitVisualsComponent: rig '%s' parent socket '%s' missing"), *Slot.RigId.ToString(), *Slot.ParentSocket.ToString());
+		Rig.RigRoot->SetupAttachment(ParentMesh, Slot.ParentSocket);
 	}
 	else
 	{
-		NewMeshComponent->AttachToComponent(VisualsRoot, FAttachmentTransformRules::KeepRelativeTransform);
-		NewMeshComponent->SetRelativeTransform(Descriptor.RelativeTransform);
+		Rig.RigRoot->SetupAttachment(VisualsRoot);
 	}
-	NewMeshComponent->RegisterComponent();
-	SpawnedMeshComponents.Add(NewMeshComponent);
-	if (PrimitiveComp)
+	Rig.RigRoot->SetRelativeTransform(Slot.RelativeTransform);
+	Rig.RigRoot->RegisterComponent();
+
+	// Primary first: followers and socket-attached meshes need it
+	const FUnitMeshDescriptor* PrimaryDescriptor = RigDefinition->Meshes.FindByPredicate(
+		[](const FUnitMeshDescriptor& Descriptor) { return Descriptor.bIsPrimaryMesh; });
+	checkf(PrimaryDescriptor, TEXT("UUnitVisualsComponent: rig '%s' has no primary mesh"), *RigDefinition->GetName());
+	Rig.PrimaryMesh = CastChecked<USkeletalMeshComponent>(CreateMeshComponent(*PrimaryDescriptor, Rig.RigRoot, nullptr));
+	Rig.PrimaryMesh->SetAnimInstanceClass(RigDefinition->AnimationClass);
+	Rig.PrimaryMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	Rig.PrimaryMesh->InitAnim(true);
+	if (ParentMesh)
 	{
-		SetupCollisionForMesh(PrimitiveComp);
-		for (int32 i = 0; i < Descriptor.MaterialOverrides.Num(); ++i)
+		Rig.PrimaryMesh->AddTickPrerequisiteComponent(ParentMesh);
+	}
+
+	for (const FUnitMeshDescriptor& Descriptor : RigDefinition->Meshes)
+	{
+		if (&Descriptor == PrimaryDescriptor)
 		{
-			if (!Descriptor.MaterialOverrides[i].IsNull())
-			{
-				UMaterialInterface* Material = Descriptor.MaterialOverrides[i].LoadSynchronous();
-				if (Material)
-				{
-					PrimitiveComp->SetMaterial(i, Material);
-				}
-			}
+			continue;
+		}
+		UMeshComponent* Mesh = CreateMeshComponent(Descriptor, Rig.RigRoot, Rig.PrimaryMesh);
+		if (!Descriptor.VisibleWhen.IsEmpty())
+		{
+			Rig.ConditionalMeshes.Add({Mesh, Descriptor.VisibleWhen});
+		}
+		if (USkeletalMeshComponent* Follower = Cast<USkeletalMeshComponent>(Mesh))
+		{
+			Follower->SetLeaderPoseComponent(Rig.PrimaryMesh);
+#if WITH_EDITOR
+			Follower->TickAnimation(0.0f, false);
+#endif
 		}
 	}
 }
+
+UMeshComponent* UUnitVisualsComponent::CreateMeshComponent(const FUnitMeshDescriptor& Descriptor, USceneComponent* RigRoot,
+	USkeletalMeshComponent* RigPrimaryMesh)
+{
+	UMeshComponent* NewMeshComponent = nullptr;
+	if (Descriptor.MeshType == EUnitMeshType::Skeletal)
+	{
+		USkeletalMesh* LoadedMesh = Descriptor.SkeletalMesh.LoadSynchronous();
+		checkf(LoadedMesh, TEXT("UUnitVisualsComponent: skeletal mesh '%s' failed to load"), *Descriptor.SkeletalMesh.ToString());
+		USkeletalMeshComponent* SkelMeshComp = NewObject<USkeletalMeshComponent>(GetOwner(), USkeletalMeshComponent::StaticClass(),
+			MakeUniqueObjectName(GetOwner(), USkeletalMeshComponent::StaticClass(), TEXT("SkeletalMesh")));
+		SkelMeshComp->SetSkeletalMesh(LoadedMesh);
+		SkelMeshComp->SetComponentTickEnabled(true);
+		SkelMeshComp->PrimaryComponentTick.bCanEverTick = true;
+#if WITH_EDITOR
+		SkelMeshComp->SetUpdateAnimationInEditor(true);
+#endif
+		NewMeshComponent = SkelMeshComp;
+	}
+	else
+	{
+		UStaticMesh* LoadedMesh = Descriptor.StaticMesh.LoadSynchronous();
+		checkf(LoadedMesh, TEXT("UUnitVisualsComponent: static mesh '%s' failed to load"), *Descriptor.StaticMesh.ToString());
+		UStaticMeshComponent* StaticMeshComp = NewObject<UStaticMeshComponent>(GetOwner(), UStaticMeshComponent::StaticClass(),
+			MakeUniqueObjectName(GetOwner(), UStaticMeshComponent::StaticClass(), TEXT("StaticMesh")));
+		StaticMeshComp->SetStaticMesh(LoadedMesh);
+		NewMeshComponent = StaticMeshComp;
+	}
+	NewMeshComponent->SetMobility(EComponentMobility::Movable);
+
+	const bool bOnPrimarySocket = !Descriptor.ParentSocket.IsNone() && RigPrimaryMesh;
+	NewMeshComponent->AttachToComponent(bOnPrimarySocket ? static_cast<USceneComponent*>(RigPrimaryMesh) : RigRoot,
+		FAttachmentTransformRules::KeepRelativeTransform, bOnPrimarySocket ? Descriptor.ParentSocket : NAME_None);
+	NewMeshComponent->SetRelativeTransform(Descriptor.RelativeTransform);
+	NewMeshComponent->RegisterComponent();
+	SpawnedMeshComponents.Add(NewMeshComponent);
+
+	SetupCollisionForMesh(NewMeshComponent);
+	for (int32 i = 0; i < Descriptor.MaterialOverrides.Num(); ++i)
+	{
+		if (UMaterialInterface* Material = Descriptor.MaterialOverrides[i].LoadSynchronous())
+		{
+			NewMeshComponent->SetMaterial(i, Material);
+		}
+	}
+	return NewMeshComponent;
+}
 void UUnitVisualsComponent::SetupCollisionForMesh(UPrimitiveComponent* MeshComponent)
 {
-	if (MeshComponent)
-	{
-		MeshComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-		MeshComponent->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
-		MeshComponent->SetCollisionResponseToChannel(ECC_TacPick, ECR_Overlap);
-	}
+	MeshComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	MeshComponent->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	MeshComponent->SetCollisionResponseToChannel(ECC_TacPick, ECR_Overlap);
 }
-void UUnitVisualsComponent::AttachWeaponMesh(UStaticMesh* WeaponMesh, FName SocketName)
+
+const FUnitRigInstance& UUnitVisualsComponent::GetAnchorRig() const
 {
-	if (!WeaponMesh || !PrimarySkeletalMesh)
-	{
-		return;
-	}
-	UStaticMeshComponent* WeaponMeshComp = NewObject<UStaticMeshComponent>(
-		GetOwner(),
-		UStaticMeshComponent::StaticClass(),
-		MakeUniqueObjectName(GetOwner(), UStaticMeshComponent::StaticClass(), TEXT("WeaponMesh"))
-	);
-	if (WeaponMeshComp)
-	{
-		WeaponMeshComp->SetStaticMesh(WeaponMesh);
-		WeaponMeshComp->SetMobility(EComponentMobility::Movable);
-		WeaponMeshComp->RegisterComponent();
-		WeaponMeshComp->AttachToComponent(PrimarySkeletalMesh, FAttachmentTransformRules::KeepRelativeTransform, SocketName);
-		SetupCollisionForMesh(WeaponMeshComp);
-		SpawnedMeshComponents.Add(WeaponMeshComp);
-	}
+	checkf(Rigs.IsValidIndex(AnchorRigIndex), TEXT("UUnitVisualsComponent: %s has no anchor rig"), *GetOwner()->GetName());
+	return Rigs[AnchorRigIndex];
 }
-void UUnitVisualsComponent::DetachWeaponMesh(UMeshComponent* WeaponMeshComponent)
+
+FVector UUnitVisualsComponent::GetAnchorSocketLocation(FName SocketName) const
 {
-	if (WeaponMeshComponent)
+	const USkeletalMeshComponent* AnchorMesh = GetAnchorRig().PrimaryMesh;
+	checkf(AnchorMesh->DoesSocketExist(SocketName), TEXT("UUnitVisualsComponent: socket '%s' missing on anchor rig of %s"),
+		*SocketName.ToString(), *GetOwner()->GetName());
+	return AnchorMesh->GetSocketLocation(SocketName);
+}
+
+namespace
+{
+	UAnimMontage* FindMontage(const UUnitAnimationSet* AnimationSet, FGameplayTag Tag, bool bAllowParentFallback)
 	{
-		SpawnedMeshComponents.Remove(WeaponMeshComponent);
-		WeaponMeshComponent->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
-		WeaponMeshComponent->DestroyComponent();
+		if (!AnimationSet)
+		{
+			return nullptr;
+		}
+		for (FGameplayTag Current = Tag; Current.IsValid(); Current = bAllowParentFallback ? Current.RequestDirectParent() : FGameplayTag())
+		{
+			if (const TObjectPtr<UAnimMontage>* Found = AnimationSet->Montages.Find(Current))
+			{
+				return Found->Get();
+			}
+		}
+		return nullptr;
 	}
 }
 
-UAnimMontage* UUnitVisualsComponent::ResolveAnimation(FGameplayTag Tag) const
+bool UUnitVisualsComponent::HasMontage(FGameplayTag Tag) const
 {
-	if (!AnimationSet || !Tag.IsValid()) return nullptr;
-	FGameplayTag Current = Tag;
-	while (Current.IsValid())
+	if (!Tag.IsValid())
 	{
-		if (TObjectPtr<UAnimMontage>* Found = AnimationSet->Montages.Find(Current))
-			return Found->Get();
-		Current = Current.RequestDirectParent();
+		return false;
 	}
-	return nullptr;
+	for (int32 Index = 0; Index < Rigs.Num(); ++Index)
+	{
+		if (FindMontage(Rigs[Index].Definition->AnimationSet, Tag, Index == AnchorRigIndex))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+TArray<FMontageTarget> UUnitVisualsComponent::ResolveMontages(FGameplayTag Tag) const
+{
+	TArray<FMontageTarget> Matches;
+	if (!Tag.IsValid())
+	{
+		return Matches;
+	}
+	for (int32 Index = 0; Index < Rigs.Num(); ++Index)
+	{
+		const FUnitRigInstance& Rig = Rigs[Index];
+		UAnimMontage* Montage = FindMontage(Rig.Definition->AnimationSet, Tag, Index == AnchorRigIndex);
+		if (!Montage)
+		{
+			continue;
+		}
+		const bool bAnchor = Index == AnchorRigIndex;
+		const FMontageTarget Match{Rig.PrimaryMesh->GetAnimInstance(), Montage, bAnchor};
+		if (bAnchor)
+		{
+			Matches.Insert(Match, 0);
+		}
+		else
+		{
+			Matches.Add(Match);
+		}
+	}
+	return Matches;
+}
+
+bool UUnitVisualsComponent::ChangeVisualTag(FGameplayTag Tag, bool bActive)
+{
+	checkf(Tag.IsValid(), TEXT("UUnitVisualsComponent: invalid visual tag"));
+	if (VisualTags.HasTagExact(Tag) == bActive)
+	{
+		return false;
+	}
+	if (bActive)
+	{
+		VisualTags.AddTag(Tag);
+	}
+	else
+	{
+		VisualTags.RemoveTag(Tag);
+	}
+	return true;
+}
+
+void UUnitVisualsComponent::SetVisualTag(FGameplayTag Tag, bool bActive)
+{
+	if (ChangeVisualTag(Tag, bActive))
+	{
+		RefreshMeshVisibility();
+	}
+}
+
+void UUnitVisualsComponent::ApplyVisualChange(const FVisualStateChange& Change)
+{
+	bool bChanged = false;
+	for (const FGameplayTag& Tag : Change.Remove)
+	{
+		bChanged |= ChangeVisualTag(Tag, false);
+	}
+	for (const FGameplayTag& Tag : Change.Add)
+	{
+		bChanged |= ChangeVisualTag(Tag, true);
+	}
+	if (bChanged)
+	{
+		RefreshMeshVisibility();
+	}
+}
+
+void UUnitVisualsComponent::RefreshMeshVisibility()
+{
+	// A hidden root means the unit is off the field: its meshes must stay hidden whatever the state says
+	if (!VisualsRoot->IsVisible())
+	{
+		return;
+	}
+	for (const FUnitRigInstance& Rig : Rigs)
+	{
+		for (const FConditionalMesh& Conditional : Rig.ConditionalMeshes)
+		{
+			// A hidden mesh must not keep blocking visibility traces or picks
+			const bool bShown = VisualTags.HasAll(Conditional.VisibleWhen);
+			Conditional.Mesh->SetVisibility(bShown, true);
+			Conditional.Mesh->SetCollisionEnabled(bShown ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+		}
+	}
+}
+
+FUnitCueReaction UUnitVisualsComponent::ResolveCue(FGameplayTag Cue) const
+{
+	TArray<const UUnitRigDefinition*, TInlineAllocator<4>> RigDefs;
+	for (const FUnitRigInstance& Rig : Rigs)
+	{
+		RigDefs.Add(Rig.Definition);
+	}
+	return UnitCue::Merge(RigDefs, Cue);
+}
+
+FGameplayTag UUnitVisualsComponent::ResolveTransition(FGameplayTag State) const
+{
+	for (const FUnitRigInstance& Rig : Rigs)
+	{
+		if (const FGameplayTag* Transition = Rig.Definition->StateTransitions.Find(State))
+		{
+			return *Transition;
+		}
+	}
+	return FGameplayTag();
 }
 
 void UUnitVisualsComponent::SetIsDead(bool bDead)
 {
-	UUnitAnimInstance* AnimInstance = Cast<UUnitAnimInstance>(PrimarySkeletalMesh->GetAnimInstance());
-	checkf(AnimInstance, TEXT("UUnitVisualsComponent::SetIsDead: unit's AnimBP must be parented to UUnitAnimInstance"));
-	AnimInstance->SetIsDead(bDead);
+	for (const FUnitRigInstance& Rig : Rigs)
+	{
+		UUnitAnimInstance* AnimInstance = Cast<UUnitAnimInstance>(Rig.PrimaryMesh->GetAnimInstance());
+		checkf(AnimInstance, TEXT("UUnitVisualsComponent::SetIsDead: rig '%s' AnimBP must be parented to UUnitAnimInstance"), *Rig.RigId.ToString());
+		AnimInstance->SetIsDead(bDead);
+	}
 }
 
 void UUnitVisualsComponent::SetIsMoving(bool bMoving)
 {
-	UUnitAnimInstance* AnimInstance = Cast<UUnitAnimInstance>(PrimarySkeletalMesh->GetAnimInstance());
-	checkf(AnimInstance, TEXT("UUnitVisualsComponent::SetIsMoving: unit's AnimBP must be parented to UUnitAnimInstance"));
-	AnimInstance->SetIsMoving(bMoving);
+	for (const FUnitRigInstance& Rig : Rigs)
+	{
+		UUnitAnimInstance* AnimInstance = Cast<UUnitAnimInstance>(Rig.PrimaryMesh->GetAnimInstance());
+		checkf(AnimInstance, TEXT("UUnitVisualsComponent::SetIsMoving: rig '%s' AnimBP must be parented to UUnitAnimInstance"), *Rig.RigId.ToString());
+		AnimInstance->SetIsMoving(bMoving);
+	}
 }

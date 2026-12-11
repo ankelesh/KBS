@@ -3,6 +3,7 @@
 #include "Components/TextBlock.h"
 #include "Components/ScrollBox.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
+#include "Components/Border.h"
 #include "UI/Tactical/HUD/TacticalHudContext.h"
 #include "UI/Tactical/ViewModels/CombatLogViewModel.h"
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
@@ -18,12 +19,16 @@ void UCombatLogPanel::Init(const FTacticalHudContext& Context)
 {
 	HudVisual = Context.Visual;
 
+	Frame->SetBrush(HudVisual->CombatLog.FrameBrush);
+
 	FSlateFontInfo Font = LogText->GetFont();
 	Font.Size = HudVisual->CombatLog.FontSize;
 	LogText->SetFont(Font);
 	FSlateFontInfo CaptionFont = ToggleCaption->GetFont();
 	CaptionFont.Size = HudVisual->CombatLog.FontSize;
 	ToggleCaption->SetFont(CaptionFont);
+	HudVisual->PanelText.ApplyTo(*LogText);
+	HudVisual->PanelText.ApplyTo(*ToggleCaption);
 
 	SetCollapsed(HudVisual->CombatLog.bCollapsedByDefault);
 

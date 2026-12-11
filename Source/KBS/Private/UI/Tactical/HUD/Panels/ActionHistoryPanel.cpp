@@ -5,7 +5,9 @@
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
+#include "Components/Border.h"
 #include "Components/PanelWidget.h"
+#include "Components/TextBlock.h"
 
 void UActionHistoryPanel::NativeConstruct()
 {
@@ -24,6 +26,8 @@ void UActionHistoryPanel::NativeDestruct()
 void UActionHistoryPanel::Init(const FTacticalHudContext& Context)
 {
 	Style = Context.Visual->ActionHistory;
+	HistoryCard->SetBrush(Context.Visual->MechanicCardBrush);
+	Context.Visual->PanelText.ApplyTo(*HistoryHeader);
 	Battle = Context.ViewModels->GetBattle();
 	BattleBindings.Reset();
 	BattleBindings.Bind(Battle, UBattleViewModel::FFieldNotificationClassDescriptor::CurrentUnit, this, &ThisClass::HandleCurrentUnitChanged);

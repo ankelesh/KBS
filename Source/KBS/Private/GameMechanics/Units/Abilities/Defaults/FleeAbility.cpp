@@ -79,7 +79,8 @@ void UFleeAbility::Depart()
 {
 	const bool bFleeMode = GetFleeConfig()->DepartureMode == EDepartureMode::Flee;
 	const FUnitStatusContainer& Status = Owner->GetStats().Status;
-	const bool bWillLeave = Status.CanAct() && Status.CanMove() && (!bFleeMode || Status.IsFleeing());
+	const bool bWillLeave = Status.CanAct() && Status.CanMove() && !Status.IsFlankDelayed()
+		&& (!bFleeMode || Status.IsFleeing());
 
 	const FTacCoordinates LastFieldCoords = Owner->GetGridMetadata().Coords;
 

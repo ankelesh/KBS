@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "UObject/NoExportTypes.h"
+#include "GameplayTagContainer.h"
 #include "Presentation/Core/PresentationSequencePlayer.h"
 #include "Presentation/Core/PresentationSequenceAction.h"
 #include "MontagePlaybackHelper.generated.h"
@@ -13,16 +14,32 @@ class UAnimMontage;
 class UAnimInstance;
 struct FBranchingPointNotifyPayload;
 
+// Montage played alongside the waited-on one (e.g. the mount's rig), fire-and-forget. Runtime state of the helper.
+USTRUCT()
+struct FCompanionMontage
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TObjectPtr<UAnimInstance> AnimInstance;
+
+	UPROPERTY()
+	TObjectPtr<UAnimMontage> Montage;
+};
+
+// Presentation data only. The actor must have a component implementing IMontageSource: the montage and anim instances are
+// resolved from MontageTag when playback starts.
 USTRUCT(BlueprintType)
 struct FMontageActionContext
 {
 	GENERATED_BODY()
 
+	// Owns a component implementing IMontageSource; also the SFX/VFX attach point and world context
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Montage")
 	TObjectPtr<AActor> Actor;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Montage")
-	TObjectPtr<UAnimMontage> Montage;
+	FGameplayTag MontageTag;
 
 	// If set, fires OnFinished when this notify name is hit; montage keeps playing until natural end
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Montage")
@@ -85,6 +102,16 @@ private:
 
 	UPROPERTY()
 	FMontageActionContext Context;
+
+	// Resolved from Context.MontageTag in Play()
+	UPROPERTY()
+	TObjectPtr<UAnimInstance> PlayedInstance;
+
+	UPROPERTY()
+	TObjectPtr<UAnimMontage> PlayedMontage;
+
+	UPROPERTY()
+	TArray<FCompanionMontage> Companions;
 
 	UPROPERTY()
 	TObjectPtr<UAudioComponent> ActiveSFX;

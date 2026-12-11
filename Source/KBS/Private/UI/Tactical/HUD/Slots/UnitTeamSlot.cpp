@@ -26,6 +26,7 @@ void UUnitTeamSlot::SetStyle(const UHudVisualDefinition* InHudVisual)
 	checkf(HudVisual->EffectSemaphore.Icon && Status.DefendingIcon && Status.WaitingIcon,
 		TEXT("UUnitTeamSlot: indicator icons are not set in the HUD visual definition"));
 
+	HudVisual->UnitNameText.ApplyTo(*Name);
 	PortraitMaterial = UnitPortrait::Bind(Portrait, HudVisual, this);
 	EffectSemaphore->SetBrushFromTexture(HudVisual->EffectSemaphore.Icon);
 	DefendingIcon->SetBrushFromTexture(Status.DefendingIcon);

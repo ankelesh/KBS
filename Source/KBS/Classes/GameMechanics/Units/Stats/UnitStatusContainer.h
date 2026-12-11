@@ -41,7 +41,7 @@ struct FUnitStatusContainer
 	void ClearStatus(EUnitStatus Status);
 	void ClearAll();
 
-	// Query API
+	// Query API. Flank delay is not part of these: abilities gate it themselves (UUnitAbility::PassesFlankGate)
 	bool CanAct() const;
 	bool CanMove() const;
 	bool CanUseSpellbook() const;

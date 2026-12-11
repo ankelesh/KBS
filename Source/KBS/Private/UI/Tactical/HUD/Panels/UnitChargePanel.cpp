@@ -4,6 +4,8 @@
 #include "UI/Tactical/ViewModels/BattleViewModel.h"
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
+#include "UI/Common/HUD/HudVisualDefinition.h"
+#include "Components/Border.h"
 #include "Components/HorizontalBox.h"
 
 void UUnitChargePanel::NativeConstruct()
@@ -22,6 +24,9 @@ void UUnitChargePanel::NativeDestruct()
 
 void UUnitChargePanel::Init(const FTacticalHudContext& Context)
 {
+	ChargeCard->SetBrush(Context.Visual->MechanicCardBrush);
+	TextStyle = Context.Visual->PanelText;
+	TextStyle.ApplyTo(*ChargesHeader);
 	Battle = Context.ViewModels->GetBattle();
 	BattleBindings.Reset();
 	BattleBindings.Bind(Battle, UBattleViewModel::FFieldNotificationClassDescriptor::CurrentUnit, this, &ThisClass::HandleCurrentUnitChanged);
@@ -70,7 +75,7 @@ void UUnitChargePanel::HandleChargesChanged()
 	ChargeSlots.HideAll();
 	for (const FUnitChargeView* Charge : Shown)
 	{
-		ChargeSlots.Acquire<UUnitChargeSlot>().Setup(*Charge);
+		ChargeSlots.Acquire<UUnitChargeSlot>().Setup(*Charge, TextStyle);
 	}
 	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 }

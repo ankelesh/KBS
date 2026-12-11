@@ -49,7 +49,8 @@ void UUnitDetailsPopup::NativeDestruct()
 void UUnitDetailsPopup::SetStyle(UHudVisualDefinition* Visual)
 {
 	HudVisual = Visual;
-	Card->SetBrushColor(Visual->PanelBackground);
+	Card->SetBrush(Visual->DetailsCardBrush);
+	Visual->UnitNameText.ApplyTo(*UnitNameText);
 	ArmourRow->SetStyle(Visual->Armour);
 	Statline->SetStyle(Visual->Statline);
 }

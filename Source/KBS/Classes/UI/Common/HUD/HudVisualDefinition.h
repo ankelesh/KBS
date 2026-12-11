@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "Styling/SlateBrush.h"
 #include "UI/Common/Widgets/MedallionTypes.h"
 #include "UI/Common/Widgets/ArmourTypes.h"
 #include "UI/Common/Widgets/WeaponBadgeTypes.h"
@@ -9,6 +10,7 @@
 #include "UI/Common/Widgets/UnitIndicatorTypes.h"
 #include "UI/Common/Widgets/TurnQueueTypes.h"
 #include "UI/Common/Widgets/ActionHistoryTypes.h"
+#include "UI/Common/Widgets/HudTextStyle.h"
 #include "HudVisualDefinition.generated.h"
 
 class UMaterialInterface;
@@ -32,6 +34,9 @@ struct FCombatLogStyle
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FText ExpandCaption = NSLOCTEXT("KBS", "CombatLogExpand", "Combat log v");
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FSlateBrush FrameBrush;
 };
 
 USTRUCT(BlueprintType)
@@ -42,6 +47,9 @@ struct FAbilityTipStyle
 	// The player can still toggle the card with its button
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	bool bCollapsedByDefault = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FSlateBrush CardBrush;
 };
 
 USTRUCT(BlueprintType)
@@ -55,6 +63,16 @@ struct FTeamPanelStyle
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FText EnemyTeamName = NSLOCTEXT("KBS", "TeamPanelEnemies", "Enemies");
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FSlateBrush FrameBrush;
+
+	// Enemy / ally tab buttons; hovered and pressed states reuse these
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FSlateBrush TabBrush;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FSlateBrush TabCheckedBrush;
 };
 
 // HUD look: shared values in the body, per-panel values in their own structs.
@@ -65,13 +83,33 @@ class KBS_API UHudVisualDefinition : public UPrimaryDataAsset
 	GENERATED_BODY()
 
 public:
-	// Background of the unit info cards
+	// Background of the unit info cards (current / hovered unit)
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Panel")
-	FLinearColor PanelBackground = FLinearColor(0.4f, 0.4f, 0.43f, 0.95f);
+	FSlateBrush InfoCardBrush;
+
+	// Background of the unit details popup
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Panel")
+	FSlateBrush DetailsCardBrush;
+
+	// Background of the small mechanic cards (charges, action history) shown over the current unit's medallion
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Panel")
+	FSlateBrush MechanicCardBrush;
+
+	// Background of the modal popups (spellbook, battle result)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Panel")
+	FSlateBrush PopupCardBrush;
 
 	// Square crop of the portrait used by team and turn queue slots (same params as the medallion material: "Portrait", "Center" (RG), "Radius")
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Panel")
 	TObjectPtr<UMaterialInterface> SquarePortraitMaterial = nullptr;
+
+	// Text of panels and cards (log, tips, charges, history, team panel)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text")
+	FHudTextStyle PanelText;
+
+	// Unit names in info cards, team lists and the details popup
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text")
+	FHudTextStyle UnitNameText;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Medallion")
 	FMedallionStyle Medallion;

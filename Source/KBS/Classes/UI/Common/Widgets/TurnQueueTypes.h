@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Styling/SlateBrush.h"
 #include "TurnQueueTypes.generated.h"
 
 // Look and defaults of the turn queue panel. Lives in the HUD visual definition.
@@ -12,6 +13,10 @@ struct KBS_API FTurnQueueStyle
 	// Whether the queue starts collapsed; the player toggles it with the turn counter button
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	bool bCollapsedByDefault = false;
+
+	// Card behind the turn number and collapse glyph
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FSlateBrush TurnLabelBrush;
 
 	// Frame of the unit whose turn it is
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)

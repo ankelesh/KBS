@@ -60,7 +60,7 @@ FAbilityExecutionResult UAutoAttackAbility::Execute(FTacCoordinates TargetCell)
 
 	// Select weapon for primary target
 	UWeapon* Weapon = FDamageCalculation::SelectWeaponForTarget(Owner, ResolvedTargets.ClickedTarget, true, GetExcludedWeapon());
-	check(Weapon);
+	if (!Weapon) return FAbilityExecutionResult::MakeFail();
 
 	// Execute attack through combat subsystem
 	TArray<AUnit*> AllTargets = ResolvedTargets.GetAllTargets();
@@ -95,7 +95,10 @@ bool UAutoAttackAbility::CanExecute(FTacCoordinates TargetCell) const
 
 	UTacGridTargetingService* TargetingService = GetTargetingService();
 	check(TargetingService);
-	return TargetingService->HasValidTargetAtCell(Owner, TargetCell, GetTargeting());
+	if (!TargetingService->HasValidTargetAtCell(Owner, TargetCell, GetTargeting())) return false;
+
+	AUnit* Target = TargetingService->ResolveTargetsFromClick(Owner, TargetCell, GetTargeting()).ClickedTarget;
+	return Target && FDamageCalculation::SelectWeaponForTarget(Owner, Target, true, GetExcludedWeapon());
 }
 
 bool UAutoAttackAbility::CanExecute() const

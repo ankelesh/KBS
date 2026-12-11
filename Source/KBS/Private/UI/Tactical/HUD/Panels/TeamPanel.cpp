@@ -5,6 +5,7 @@
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
+#include "Components/Border.h"
 #include "Components/WidgetSwitcher.h"
 #include "Components/CheckBox.h"
 #include "Components/TextBlock.h"
@@ -45,6 +46,19 @@ void UTeamPanel::Init(const FTacticalHudContext& Context)
 	ViewModels = Context.ViewModels;
 	Battle = ViewModels->GetBattle();
 
+	PanelBackground->SetBrush(HudVisual->TeamPanel.FrameBrush);
+	for (UCheckBox* Toggle : {EnemyToggle.Get(), AllyToggle.Get()})
+	{
+		FCheckBoxStyle TabStyle = Toggle->GetWidgetStyle();
+		const FSlateBrush& Tab = HudVisual->TeamPanel.TabBrush;
+		const FSlateBrush& Checked = HudVisual->TeamPanel.TabCheckedBrush;
+		TabStyle.SetUncheckedImage(Tab).SetUncheckedHoveredImage(Tab).SetUncheckedPressedImage(Tab)
+			.SetCheckedImage(Checked).SetCheckedHoveredImage(Checked).SetCheckedPressedImage(Checked);
+		Toggle->SetWidgetStyle(TabStyle);
+	}
+
+	HudVisual->PanelText.ApplyTo(*AllyNameText);
+	HudVisual->PanelText.ApplyTo(*EnemyNameText);
 	AllyNameText->SetText(HudVisual->TeamPanel.AllyTeamName);
 	EnemyNameText->SetText(HudVisual->TeamPanel.EnemyTeamName);
 

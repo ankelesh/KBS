@@ -9,7 +9,9 @@
 
 class UActionHistorySlot;
 class UBattleViewModel;
+class UBorder;
 class UPanelWidget;
+class UTextBlock;
 class UUnitViewModel;
 struct FActionHistoryDisplay;
 struct FActionHistoryEntry;
@@ -29,6 +31,12 @@ public:
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
+
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UBorder> HistoryCard;
+
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UTextBlock> HistoryHeader;
 
 	// Holds one slot per sequence step, created on demand
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))

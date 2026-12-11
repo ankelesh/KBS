@@ -5,6 +5,9 @@
 #include "AbilityTipPanel.generated.h"
 
 class UAbilityViewModel;
+class UBorder;
+struct FSlateBrush;
+struct FHudTextStyle;
 class UButton;
 class UTextBlock;
 class UWidget;
@@ -17,6 +20,8 @@ class KBS_API UAbilityTipPanel : public UUserWidget
 	GENERATED_BODY()
 
 public:
+	void SetStyle(const FSlateBrush& CardBrush, const FHudTextStyle& TextStyle);
+
 	void ShowAbility(const UAbilityViewModel* Ability);
 
 	UFUNCTION(BlueprintCallable, Category = "Ability Tip")
@@ -37,10 +42,16 @@ protected:
 	virtual void NativeDestruct() override;
 
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
+	TObjectPtr<UBorder> TipRoot;
+
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	TObjectPtr<UTextBlock> AbilityNameText;
 
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	TObjectPtr<UButton> MinimizeButton;
+
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
+	TObjectPtr<UTextBlock> MinimizeGlyph;
 
 	// Collapsed while minimized; hosts the description and targeting texts
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))

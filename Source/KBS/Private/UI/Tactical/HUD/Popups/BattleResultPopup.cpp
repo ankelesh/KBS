@@ -1,6 +1,8 @@
 #include "UI/Tactical/HUD/Popups/BattleResultPopup.h"
 #include "UI/Tactical/ViewModels/BattleViewModel.h"
 #include "KbsGameInstance.h"
+#include "UI/Common/HUD/HudVisualDefinition.h"
+#include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "Kismet/GameplayStatics.h"
@@ -12,6 +14,11 @@ void UBattleResultPopup::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	SetIsFocusable(true);
 	ReturnButton->OnClicked.AddDynamic(this, &UBattleResultPopup::LeaveBattle);
+}
+
+void UBattleResultPopup::SetStyle(const UHudVisualDefinition* Visual)
+{
+	CardFrame->SetBrush(Visual->PopupCardBrush);
 }
 
 void UBattleResultPopup::Setup(const FBattleResultView& Result)

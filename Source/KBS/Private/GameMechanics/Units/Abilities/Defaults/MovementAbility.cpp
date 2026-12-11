@@ -67,7 +67,7 @@ bool UMovementAbility::CanExecute(FTacCoordinates TargetCell) const
 	check(Owner);
 	if (RemainingUses <= 0) return false;
 	if (!CanActByContext()) return false;
-	if (!Owner->GetStats().Status.CanMove()) return false;
+	if (!Owner->GetStats().Status.CanMove() || !PassesFlankGate()) return false;
 	UTacGridTargetingService* TargetingService = GetTargetingService();
 	check(TargetingService);
 	return TargetingService->HasValidTargetAtCell(Owner, TargetCell, GetTargeting());
@@ -78,7 +78,7 @@ bool UMovementAbility::CanExecute() const
 	check(Owner);
 	if (!RemainingUses) return false;
 	if (!CanActByContext()) return false;
-	if (!Owner->GetStats().Status.CanMove()) return false;
+	if (!Owner->GetStats().Status.CanMove() || !PassesFlankGate()) return false;
 	UTacGridTargetingService* TargetingService = GetTargetingService();
 	check(TargetingService);
 	return TargetingService->HasAnyValidTargets(Owner, GetTargeting());

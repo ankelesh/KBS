@@ -224,7 +224,38 @@ void UAbilityInventoryComponent::EnsureValidAbility()
 		return;
 	}
 
-	EquipAbility(GetDefaultAbility(EDefaultAbilitySlot::Attack));
+	UUnitAbility* Attack = GetDefaultAbility(EDefaultAbilitySlot::Attack);
+	if (IsAbilityAvailable(Attack))
+	{
+		EquipAbility(Attack);
+		return;
+	}
+	for (const TObjectPtr<UUnitAbility>& Ability : DefaultAbilities)
+	{
+		if (IsAbilityAvailable(Ability))
+		{
+			EquipAbility(Ability);
+			return;
+		}
+	}
+	for (const TObjectPtr<UUnitAbility>& Ability : AvailableActiveAbilities)
+	{
+		if (IsAbilityAvailable(Ability))
+		{
+			EquipAbility(Ability);
+			return;
+		}
+	}
+	for (const TObjectPtr<UUnitAbility>& Ability : SpellbookAbilities)
+	{
+		if (IsAbilityAvailable(Ability))
+		{
+			EquipAbility(Ability);
+			return;
+		}
+	}
+	// Nothing available: keep the old fallback, the turn ends through HasAnyAbilityAvailable
+	EquipAbility(Attack);
 }
 
 bool UAbilityInventoryComponent::HasAnyAbilityAvailable() const
@@ -248,6 +279,14 @@ bool UAbilityInventoryComponent::HasAnyAbilityAvailable() const
 
 	// Check other active abilities
 	for (const TObjectPtr<UUnitAbility>& Ability : AvailableActiveAbilities)
+	{
+		if (IsAbilityAvailable(Ability))
+		{
+			return true;
+		}
+	}
+
+	for (const TObjectPtr<UUnitAbility>& Ability : SpellbookAbilities)
 	{
 		if (IsAbilityAvailable(Ability))
 		{

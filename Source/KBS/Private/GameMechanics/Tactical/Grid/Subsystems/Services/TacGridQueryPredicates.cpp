@@ -11,7 +11,8 @@ namespace TargetingPredicates
 		return !Mover.IsMultiCell() && !Occupant.IsMultiCell()
 			&& !Occupant.IsEnemy(Mover)
 			&& Occupant.Coords.Layer == Mover.Coords.Layer
-			&& OccupantStatus.CanMove();
+			&& OccupantStatus.CanMove()
+			&& !OccupantStatus.IsFlankDelayed();
 	}
 
 	bool MovePredicate(const AUnit* SourceUnit, const AUnit* Occupant, const FTacCoordinates& Cell)

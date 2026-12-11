@@ -59,7 +59,8 @@ void UUnitInfoPanel::Init(const FTacticalHudContext& Context)
 	HudVisual = Context.Visual;
 	Battle = Context.ViewModels->GetBattle();
 
-	InfoCard->SetBrushColor(HudVisual->PanelBackground);
+	InfoCard->SetBrush(HudVisual->InfoCardBrush);
+	HudVisual->UnitNameText.ApplyTo(*UnitNameText);
 	Medallion->SetStyle(HudVisual->Medallion);
 	ArmourRow->SetStyle(HudVisual->Armour);
 	Statline->SetStyle(HudVisual->Statline);

@@ -12,6 +12,7 @@ class UBattleViewModel;
 class UTacHudViewModelSubsystem;
 class UUnitViewModel;
 class UHudVisualDefinition;
+class UBorder;
 class UWidgetSwitcher;
 class UCheckBox;
 class UTextBlock;
@@ -48,6 +49,9 @@ protected:
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Team Panel|Events")
 	void BP_OnTeamSwapped(ETeamSide NewSide);
+
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
+	TObjectPtr<UBorder> PanelBackground;
 
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	TObjectPtr<UWidgetSwitcher> TeamSwitcher;

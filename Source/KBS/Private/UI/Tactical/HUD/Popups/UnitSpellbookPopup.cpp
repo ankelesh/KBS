@@ -3,10 +3,18 @@
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "UI/Tactical/HUD/Slots/ActiveAbilitySlot.h"
 #include "UI/Tactical/HUD/Panels/AbilityTipPanel.h"
+#include "UI/Common/HUD/HudVisualDefinition.h"
 #include "Components/Button.h"
+#include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "Components/UniformGridPanel.h"
 #include "Components/UniformGridSlot.h"
+
+void UUnitSpellbookPopup::SetStyle(const UHudVisualDefinition* Visual)
+{
+	Background->SetBrush(Visual->PopupCardBrush);
+	TipPanel->SetStyle(Visual->AbilityTip.CardBrush, Visual->PanelText);
+}
 
 void UUnitSpellbookPopup::NativeConstruct()
 {

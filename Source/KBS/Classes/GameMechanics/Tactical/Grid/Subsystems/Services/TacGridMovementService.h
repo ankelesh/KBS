@@ -29,6 +29,7 @@ public:
 	// Contract: only the active mover of MoveUnit is delayed, and only on a ground-to-ground move into a flank cell
 	// by a pattern other than AnyToAny: the delay is for units unable to travel that far in one move.
 	// Swapped units, moves from or to the air layer, TeleportUnit and PushUnitToCell never incur flank delay.
+	// Any move, teleport or push onto a non-flank cell clears the delay.
 	static bool IncursFlankDelay(FTacCoordinates From, FTacCoordinates To, EMovementPattern Pattern);
 	// make visuals without actual movement
 	FTacMovementVisualData MakeMovementVisual(AUnit* UnitToMove, FTacCoordinates Where);

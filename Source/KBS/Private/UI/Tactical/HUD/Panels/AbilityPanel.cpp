@@ -57,6 +57,7 @@ void UAbilityPanel::NativeDestruct()
 
 void UAbilityPanel::Init(const FTacticalHudContext& Context)
 {
+	TipPanel->SetStyle(Context.Visual->AbilityTip.CardBrush, Context.Visual->PanelText);
 	TipPanel->SetMinimized(Context.Visual->AbilityTip.bCollapsedByDefault);
 
 	// Init reruns when the HUD is re-constructed

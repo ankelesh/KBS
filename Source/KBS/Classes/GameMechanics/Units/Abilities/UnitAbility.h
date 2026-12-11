@@ -48,6 +48,7 @@ public:
 	virtual bool IsSelfCast() const;
 	virtual bool IsPassive() const;
 	virtual bool HasExplicitUses() const { return false; }
+	virtual bool IsUsableWhileFlanking() const;
 	virtual TMap<FTacCoordinates, FPreviewHitResult> DamagePreview(FTacCoordinates TargetCell) const {return {};};
 	// Default: RestoreUses(). Override to change or suppress (e.g. abilities that restore on round end).
 	virtual void HandleTurnEnd();
@@ -95,7 +96,10 @@ protected:
 	// Behavior
 	virtual EAbilityTurnReleasePolicy DecideTurnRelease() const;
 	bool CanActByContext() const;
+	// Owner can act and the flank gate passes
 	bool OwnerCanAct() const;
+	// Not flank-delayed, or usable while flanking
+	bool PassesFlankGate() const;
 	void SetCompletionTag() const;
 	// Records a change of one of the owner's charge resources (Delta < 0 = spent) with its current value.
 	// No-op for an invalid tag so callers can pass "free" costs through.

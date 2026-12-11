@@ -46,6 +46,9 @@ public:
 	TArray<TSubclassOf<UBattleEffect>> BattleEffects;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability")
 	bool bIsPassive = false;
+	// Allows use while the owner is flank-delayed; the ability stays usable off the flank too
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability")
+	bool bUsableWhileFlanking = false;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability")
 	EAbilityTurnReleasePolicy DefaultReleasePolicy = EAbilityTurnReleasePolicy::Released;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability")

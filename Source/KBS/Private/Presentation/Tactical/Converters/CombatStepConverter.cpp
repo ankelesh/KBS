@@ -11,6 +11,8 @@
 #include "GameMechanics/Units/Components/UnitVisualsComponent.h"
 #include "GameplayTypes/Tags/Visual/UnitVisualTags.h"
 #include "Presentation/Tactical/Actions/FloatingTextPresentationAction.h"
+#include "Presentation/Tactical/Converters/VisualCueActions.h"
+#include "Presentation/Tactical/Actions/TacticalMontagePresentationAction.h"
 #include "Presentation/Core/Actions/MontagePresentationAction.h"
 #include "Presentation/Core/Actions/MovePresentationAction.h"
 #include "GameplayTypes/TacticalMovementConstants.h"
@@ -18,33 +20,22 @@
 #include "Math/RandomStream.h"
 #include "NiagaraSystem.h"
 #include "Sound/SoundBase.h"
-#include "Components/SkeletalMeshComponent.h"
 
 namespace
 {
-	bool ResolveMontageContext(AUnit* Actor, FGameplayTag Tag, FName EarlyExitNotifyName, FMontageActionContext& OutContext)
+	FAoEReactionStep MakeReactionStep(AUnit* Actor, FGameplayTag Tag, float Timeout, bool bMarksActorDead)
 	{
-		if (!Tag.IsValid())
-		{
-			return false;
-		}
-
-		UAnimMontage* Montage = Actor->GetVisualsComponent()->ResolveAnimation(Tag);
-		if (!Montage)
-		{
-			return false;
-		}
-
-		OutContext.Actor = Actor;
-		OutContext.Montage = Montage;
-		OutContext.EarlyExitNotifyName = EarlyExitNotifyName;
-		return true;
+		FAoEReactionStep Step;
+		Step.Context.Actor = Actor;
+		Step.Context.MontageTag = Tag;
+		Step.TimeoutDuration = Timeout;
+		Step.bMarksActorDead = bMarksActorDead;
+		return Step;
 	}
 
 	UMontagePresentationAction* MakeMontageAction(AUnit* Actor, FGameplayTag Tag, FName EarlyExitNotifyName = NAME_None)
 	{
-		FMontageActionContext Context;
-		if (!ResolveMontageContext(Actor, Tag, EarlyExitNotifyName, Context))
+		if (!Actor->GetVisualsComponent()->HasMontage(Tag))
 		{
 			if (CVarDumpSequence.GetValueOnGameThread())
 			{
@@ -55,8 +46,10 @@ namespace
 			return nullptr;
 		}
 
-		UMontagePresentationAction* Action = NewObject<UMontagePresentationAction>();
-		Action->Context = Context;
+		UTacticalMontagePresentationAction* Action = NewObject<UTacticalMontagePresentationAction>();
+		Action->Context.Actor = Actor;
+		Action->Context.MontageTag = Tag;
+		Action->Context.EarlyExitNotifyName = EarlyExitNotifyName;
 		return Action;
 	}
 
@@ -163,10 +156,7 @@ namespace
 			return nullptr;
 		}
 		AActor* WorldContextActor = *FoundAttacker;
-		USkeletalMeshComponent* AttackerMesh = (*FoundAttacker)->GetVisualsComponent()->GetPrimarySkeletalMesh();
-		checkf(AttackerMesh->DoesSocketExist(Delivery.MuzzleSocket),
-			TEXT("Delivery MuzzleSocket '%s' missing on attacker mesh"), *Delivery.MuzzleSocket.ToString());
-		const FVector AttackerPos = AttackerMesh->GetSocketLocation(Delivery.MuzzleSocket);
+		const FVector AttackerPos = (*FoundAttacker)->GetVisualsComponent()->GetAnchorSocketLocation(Delivery.MuzzleSocket);
 
 		UNiagaraSystem* TrailVFX  = Delivery.TrailVFX.Get();
 		UNiagaraSystem* ImpactVFX = Delivery.ImpactVFX.Get();
@@ -285,10 +275,7 @@ void TacticalLogConverters::ConvertCombatStep(const FTacLogCombatStep& Step,
 			bAttackerTurned = true;
 		}
 
-		if (UMontagePresentationAction* SwingAction = MakeMontageAction(*FoundAttacker, Step.WeaponAnimTag, ImpactNotify))
-		{
-			OutActions.Add(SwingAction);
-		}
+		AppendVisualCueActions(*FoundAttacker, Step.WeaponAnimTag, ImpactNotify, OutActions);
 	}
 
 	// Phase 2: Delivery (projectile or per-target VFX).
@@ -319,19 +306,16 @@ void TacticalLogConverters::ConvertCombatStep(const FTacLogCombatStep& Step,
 		// Phase 4: Reaction chain entry for this target.
 		FAoEReactionChain Chain;
 
-		if (FMontageActionContext ReactionContext; ResolveMontageContext(Target, TAG_ANIM_HIT_REACTION, NAME_None, ReactionContext))
+		if (Target->GetVisualsComponent()->HasMontage(TAG_ANIM_HIT_REACTION))
 		{
-			Chain.Steps.Add(FAoEReactionStep{ReactionContext, HitReactionTimeout});
+			Chain.Steps.Add(MakeReactionStep(Target, TAG_ANIM_HIT_REACTION, HitReactionTimeout, false));
 		}
 
-		if (Hit.bKilledTarget)
+		if (Hit.bKilledTarget && Target->GetVisualsComponent()->HasMontage(TAG_ANIM_DEATH))
 		{
-			if (FMontageActionContext DeathContext; ResolveMontageContext(Target, TAG_ANIM_DEATH, NAME_None, DeathContext))
-			{
-				// bMarksActorDead pushes bIsDead to the AnimBP once the montage finishes, so the
-				// state machine holds the dead pose. Timeout is a safety net for errored assets.
-				Chain.Steps.Add(FAoEReactionStep{DeathContext, DeathTimeout, /*bMarksActorDead=*/true});
-			}
+			// bMarksActorDead pushes bIsDead to the AnimBP once the montage finishes, so the
+			// state machine holds the dead pose. Timeout is a safety net for errored assets.
+			Chain.Steps.Add(MakeReactionStep(Target, TAG_ANIM_DEATH, DeathTimeout, true));
 		}
 
 		if (!Chain.Steps.IsEmpty())

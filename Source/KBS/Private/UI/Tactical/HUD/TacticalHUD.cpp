@@ -54,6 +54,7 @@ void UTacticalHUD::NativeConstruct()
 	UnitDetailsPopup->OnCloseRequired.AddDynamic(this, &UTacticalHUD::OnUnitDetailsPopupCloseRequested);
 	UnitDetailsPopup->SetVisibility(ESlateVisibility::Collapsed);
 
+	SpellbookPopup->SetStyle(GetHudVisual());
 	SpellbookPopup->OnCloseRequired.AddDynamic(this, &UTacticalHUD::OnSpellbookPopupCloseRequested);
 	SpellbookPopup->OnAbilityRequested.AddUObject(this, &UTacticalHUD::HandleAbilityRequested);
 	SpellbookPopup->SetVisibility(ESlateVisibility::Collapsed);
@@ -113,6 +114,7 @@ void UTacticalHUD::HandleBattleResultChanged()
 	checkf(!BattleResultPopup, TEXT("UTacticalHUD: battle result shown twice"));
 	BattleResultPopup = CreateWidget<UBattleResultPopup>(GetOwningPlayer(), BattleResultPopupClass);
 	BattleResultPopup->AddToViewport(BattleResultZOrder);
+	BattleResultPopup->SetStyle(GetHudVisual());
 	BattleResultPopup->Setup(Result);
 	ShowPopup(BattleResultPopup);
 }

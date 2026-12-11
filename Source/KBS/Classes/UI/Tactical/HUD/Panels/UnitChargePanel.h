@@ -5,11 +5,14 @@
 #include "GameplayTagContainer.h"
 #include "UI/Common/ViewModels/ViewModelBindings.h"
 #include "UI/Common/Widgets/WidgetSlotPool.h"
+#include "UI/Common/Widgets/HudTextStyle.h"
 #include "UnitChargePanel.generated.h"
 
 class UBattleViewModel;
 class UUnitChargeSlot;
 class UUnitViewModel;
+class UBorder;
+class UTextBlock;
 class UHorizontalBox;
 struct FTacticalHudContext;
 
@@ -27,6 +30,12 @@ protected:
 	virtual void NativeDestruct() override;
 
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
+	TObjectPtr<UBorder> ChargeCard;
+
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
+	TObjectPtr<UTextBlock> ChargesHeader;
+
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	TObjectPtr<UHorizontalBox> ChargeSlotContainer;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Widget Classes")
@@ -40,6 +49,8 @@ protected:
 private:
 	void HandleCurrentUnitChanged();
 	void HandleChargesChanged();
+
+	FHudTextStyle TextStyle;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UBattleViewModel> Battle = nullptr;

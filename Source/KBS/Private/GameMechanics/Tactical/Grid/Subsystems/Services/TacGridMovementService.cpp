@@ -10,6 +10,16 @@
 #include "GameplayTypes/TacticalMovementConstants.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
 
+namespace
+{
+	void ClearFlankDelayOffFlank(AUnit* Unit, FTacCoordinates NewCell)
+	{
+		if (!NewCell.IsFlankCell())
+		{
+			Unit->GetStats().Status.SetFlankDelay(0);
+		}
+	}
+}
 
 UTacGridMovementService::UTacGridMovementService()
 {
@@ -227,6 +237,7 @@ bool UTacGridMovementService::PushUnitToCell(AUnit* UnitToMove, FTacCoordinates 
 		UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: Failed to push unit to cell"));
 		return false;
 	}
+	ClearFlankDelayOffFlank(UnitToMove, EffectiveTarget);
 
 	UE_LOG(LogTacGrid, Log, TEXT("PushUnitToCell: %s [%d,%d]->[%d,%d]"), *UnitToMove->GetLogName(), CurrentPos.Row, CurrentPos.Col, EffectiveTarget.Row, EffectiveTarget.Col);
 	return true;
@@ -247,6 +258,7 @@ bool UTacGridMovementService::TeleportUnit(AUnit* UnitToMove, FTacCoordinates Wh
 		UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: Failed to execute teleport"));
 		return false;
 	}
+	ClearFlankDelayOffFlank(UnitToMove, EffectiveTarget);
 	UnitToMove->HandleMoved(FTacMovementVisualData{});
 
 	UE_LOG(LogTacGrid, Log, TEXT("TeleportUnit: %s [%d,%d]->[%d,%d]"), *UnitToMove->GetLogName(), CurrentPos.Row, CurrentPos.Col, EffectiveTarget.Row, EffectiveTarget.Col);
@@ -331,11 +343,12 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where, EMove
 		// Only pushing on from an entrance costs the rear delay. Reaching the rear straight from beside the
 		// entrance is the same manoeuvre as taking the entrance itself.
 		const int32 Delay = Unit->GetFlankArrivalDelay(FFlankCellDefinitions::IsEntranceCell(CurrentPos));
-		if (Delay > 0)
-		{
-			Unit->GetStats().Status.SetFlankDelay(Delay);
-			UE_LOG(LogTacGrid, Log, TEXT("MoveUnit: %s got it's flank delay: %d"), *Unit->GetLogName(), Delay);
-		}
+		Unit->GetStats().Status.SetFlankDelay(Delay);
+		UE_LOG(LogTacGrid, Log, TEXT("MoveUnit: %s got it's flank delay: %d"), *Unit->GetLogName(), Delay);
+	}
+	else
+	{
+		ClearFlankDelayOffFlank(Unit, EffectiveTarget);
 	}
 
 	const FString SwapSuffix = bIsSwap ? FString::Printf(TEXT(" (swap with %s)"), *TargetOccupant->GetLogName()) : TEXT("");

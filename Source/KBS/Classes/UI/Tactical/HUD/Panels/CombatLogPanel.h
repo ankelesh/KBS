@@ -5,6 +5,7 @@
 #include "UI/Common/ViewModels/ViewModelBindings.h"
 #include "CombatLogPanel.generated.h"
 
+class UBorder;
 class UButton;
 class UTextBlock;
 class UScrollBox;
@@ -24,6 +25,9 @@ public:
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
+
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UBorder> Frame;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UButton> ToggleButton;

@@ -11,6 +11,7 @@ void UMedallionWidget::SetStyle(const FMedallionStyle& NewStyle)
 	Style = NewStyle;
 	PortraitMaterial = UMaterialInstanceDynamic::Create(Style.PortraitMaterial, this);
 	PortraitImage->SetBrushFromMaterial(PortraitMaterial);
+	FrameImage->SetBrush(Style.FrameBrush);
 }
 
 void UMedallionWidget::ApplySetup(const FMedallionSetup& Setup)
@@ -51,6 +52,10 @@ void UMedallionWidget::ApplyAct(const FMedallionSetup& Setup) const
 		Glyph = Style.CanActGlyph;
 		Color = Style.CanActColor;
 		break;
+	case EMedallionActState::Flanking:
+		Glyph = Style.FlankingGlyph;
+		Color = Style.FlankingColor;
+		break;
 	default:
 		checkNoEntry();
 	}
@@ -62,9 +67,9 @@ void UMedallionWidget::ApplyAct(const FMedallionSetup& Setup) const
 	}
 	ActGlyph->SetVisibility(Glyph ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 
-	const bool bDelayed = Setup.FlankDelay > 0;
-	FlankDelayText->SetText(bDelayed ? FText::AsNumber(Setup.FlankDelay) : FText::GetEmpty());
-	FlankDelayText->SetVisibility(bDelayed ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	const bool bFlanking = Setup.ActState == EMedallionActState::Flanking;
+	FlankDelayText->SetText(bFlanking ? FText::AsNumber(Setup.FlankDelay) : FText::GetEmpty());
+	FlankDelayText->SetVisibility(bFlanking ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 }
 
 void UMedallionWidget::ApplyHealth(const FMedallionSetup& Setup) const

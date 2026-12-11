@@ -1,7 +1,18 @@
 #include "UI/Tactical/HUD/Panels/AbilityTipPanel.h"
 #include "UI/Tactical/ViewModels/AbilityViewModel.h"
+#include "UI/Common/Widgets/HudTextStyle.h"
+#include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
+
+void UAbilityTipPanel::SetStyle(const FSlateBrush& CardBrush, const FHudTextStyle& TextStyle)
+{
+	TipRoot->SetBrush(CardBrush);
+	for (UTextBlock* Text : {AbilityNameText.Get(), MinimizeGlyph.Get(), DescriptionText.Get(), TargetingText.Get()})
+	{
+		TextStyle.ApplyTo(*Text);
+	}
+}
 
 void UAbilityTipPanel::NativeConstruct()
 {

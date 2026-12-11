@@ -4,6 +4,10 @@
 
 EMedallionActState UnitActState::Resolve(const AUnit* Unit, const EUnitTurnState TurnState)
 {
+	if (Unit->GetStats().Status.IsFlankDelayed())
+	{
+		return EMedallionActState::Flanking;
+	}
 	if (!Unit->GetStats().Status.CanAct())
 	{
 		return EMedallionActState::CannotAct;

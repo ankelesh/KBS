@@ -7,6 +7,8 @@
 #include "UnitSpellbookPopup.generated.h"
 
 class UAbilityViewModel;
+class UHudVisualDefinition;
+class UImage;
 class UActiveAbilitySlot;
 class UAbilityTipPanel;
 class UUnitViewModel;
@@ -32,6 +34,8 @@ public:
 	// An ability was chosen; the popup asks to close right after
 	FOnAbilityRequested OnAbilityRequested;
 
+	void SetStyle(const UHudVisualDefinition* Visual);
+
 	// Regenerates the slots from the unit's current spellbook
 	void SetupFromUnit(const UUnitViewModel* Unit);
 
@@ -43,6 +47,9 @@ protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
+	TObjectPtr<UImage> Background;
 
 	// Slots are placed row-major, Columns per row
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))

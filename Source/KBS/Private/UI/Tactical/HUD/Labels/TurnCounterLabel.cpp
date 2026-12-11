@@ -1,5 +1,6 @@
 #include "UI/Tactical/HUD/Labels/TurnCounterLabel.h"
 #include "Components/TextBlock.h"
+#include "Components/Border.h"
 #include "Components/Button.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
 #include "UI/Tactical/ViewModels/BattleViewModel.h"
@@ -22,6 +23,7 @@ void UTurnCounterLabel::SetStyle(const UHudVisualDefinition* InHudVisual)
 {
 	checkf(InHudVisual, TEXT("UTurnCounterLabel: HUD visual definition is null"));
 	HudVisual = InHudVisual;
+	TurnBorder->SetBrush(HudVisual->TurnQueue.TurnLabelBrush);
 	Explanation->SetText(HudVisual->TurnQueue.TurnCaption);
 }
 
