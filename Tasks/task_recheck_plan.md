@@ -12,8 +12,7 @@ Pricing, reach and delay ticking were replaced by `flank_mechanics_plan.md` (don
 - [ ] Step 5: no other code relies on "flanking = cannot act" (grep `CanAct`, `CanMove`, `OwnerCanAct`; `UnitActState.cpp` already checks `IsFlankDelayed`).
 
 ### Runtime checks (PIE or tests; the plan's "Проверка" list)
-No ability asset has `bUsableWhileFlanking` yet, so the checks that need one cannot be run with current data.
-- [ ] Ability with `bUsableWhileFlanking`: usable on and off the flank, the player gets the turn.
+The only ability with `bUsableWhileFlanking` is `DA_unitFlankAutoAttackAbility` (horse archer), confirmed in PIE 2026-12-12; checks that need another kind of ability cannot be run yet.
 - [ ] Only allowed ability is in the spellbook: unit gets the turn, no crash.
 - [ ] Allowed melee ability on the flank: no targets.
 - [ ] Unit with melee + ranged on the flank: ranged hits the neighbour, ranged hits a flanking neighbour.

@@ -141,3 +141,56 @@ bool FFlankAirCellDamageTest::RunTest(const FString& Parameters)
     }
     return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+    FFlankDelayedAttackerTest,
+    "KBS.Grid.Flank.DelayedAttacker",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter
+)
+
+bool FFlankDelayedAttackerTest::RunTest(const FString& Parameters)
+{
+    using namespace KbsFlankLayerTest;
+
+    // Melee hits harder than the bow, so it wins whenever it is allowed
+    constexpr int32 MeleeDamage = 2 * WeaponDamage;
+    const FBoards Boards = { .Ground = {{
+        { {},  {},  {},  {},  {} },
+        { {},  {},  {},  {},  {} },
+        { {},  {},  {},  {},  {} },
+        { M,   E,   {},  {},  {} },
+        { {},  {},  {},  {},  {} },
+    }} };
+
+    struct FCase
+    {
+        const TCHAR* Name;
+        int32 Delay;
+        int32 ExpectedDamage;
+    };
+    const FCase Cases[] = {
+        { TEXT("Arrived: melee with the flank bonus"), 0, MeleeDamage * FlankDamage / WeaponDamage },
+        { TEXT("Delayed: bow only, no flank bonus"), 1, WeaponDamage },
+    };
+
+    for (const auto& [Name, Delay, ExpectedDamage] : Cases)
+    {
+        const FBoardFixture Fixture(Boards);
+        AUnit& Attacker = Fixture.GetMover();
+        AUnit& Target = UnitAt(Fixture, FTacCoordinates(3, 1, ETacGridLayer::Ground));
+
+        FWeaponData Melee = MakeWeapon(ETargetReach::ClosestEnemies);
+        Melee.InlineDescriptor.BaseStats.BaseMagnitude.InitFromBase(MeleeDamage);
+        UUnitDefinition* Definition = NewObject<UUnitDefinition>();
+        Definition->DefaultWeapons = { Melee, MakeWeapon(ETargetReach::AnyEnemy) };
+        Attacker.SetUnitDefinition(Definition);
+        Attacker.GetStats().Status.SetFlankDelay(Delay);
+
+        UWeapon* Weapon = FDamageCalculation::SelectWeaponForTarget(&Attacker, &Target, true);
+        if (!TestNotNull(FString::Printf(TEXT("%s: weapon selected"), Name), Weapon))
+            continue;
+        TestEqual(Name,
+            FDamageCalculation::CalculateDamage(&Attacker, Weapon->GetDescriptor(), &Target).Damage, ExpectedDamage);
+    }
+    return true;
+}
