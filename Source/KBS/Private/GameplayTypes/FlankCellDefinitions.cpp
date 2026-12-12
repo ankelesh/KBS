@@ -1,4 +1,5 @@
 #include "GameplayTypes/FlankCellDefinitions.h"
+#include "GameplayTypes/FlankRules.h"
 
 const TArray<int32> FFlankCellDefinitions::CenterColumns = {1, 2, 3};
 const FTacCoordinates FFlankCellDefinitions::AttackerLeftEntranceCell(FlankEntranceBottom, FlankColRight,
@@ -92,7 +93,7 @@ FTacCoordinates FFlankCellDefinitions::GetAdjacentNormalCell(FTacCoordinates Cel
 
 FTacCoordinates FFlankCellDefinitions::GetEntranceBlockedCell(FTacCoordinates Cell)
 {
-	if (IsEntranceCell(Cell))
+	if (IsEntranceCell(Cell) && FFlankRules::IsFlankPosition(Cell))
 	{
 		const int32 RearRow = (Cell.Row == FlankEntranceTop) ? FlankRearTop : FlankRearBottom;
 		return GetAdjacentNormalCell(FTacCoordinates(RearRow, Cell.Col, Cell.Layer));

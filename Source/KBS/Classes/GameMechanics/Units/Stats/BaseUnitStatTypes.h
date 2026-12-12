@@ -196,7 +196,7 @@ struct FDamageSourceSetModifier
 
 // DamageSource set stat - modifiers can only add sources, never remove from base
 USTRUCT(BlueprintType)
-struct FDamageSourceSetStat
+struct KBS_API FDamageSourceSetStat
 {
 	GENERATED_BODY()
 

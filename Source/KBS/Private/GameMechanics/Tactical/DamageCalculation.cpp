@@ -4,6 +4,7 @@
 #include "GameMechanics/Units/Combat/CombatDescriptor.h"
 #include "GameMechanics/Units/BattleEffects/BattleEffect.h"
 #include "GameMechanics/Units/Stats/UnitStats.h"
+#include "GameplayTypes/FlankRules.h"
 
 
 float FDamageCalculation::CalculateHitChance(AUnit* Attacker, UCombatDescriptor* Descriptor, AUnit* Target)
@@ -62,7 +63,9 @@ FDamageResult FDamageCalculation::CalculateDamage(AUnit* Attacker, UCombatDescri
 {
 	if (!Attacker || !Descriptor || !Target)
 		return FDamageResult();
-	const bool bOnFlank = Attacker->GetGridMetadata().bOnFlank && !Attacker->GetStats().Status.IsFlankDelayed();
+	const FUnitGridMetadata& AttackerCell = Attacker->GetGridMetadata();
+	const bool bOnFlank = AttackerCell.bOnFlank && FFlankRules::IsFlankPosition(AttackerCell.Coords)
+		&& !Attacker->GetStats().Status.IsFlankDelayed();
 	return CalculateDamageInternal(Descriptor, Target, bOnFlank);
 }
 

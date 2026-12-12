@@ -98,7 +98,8 @@ struct KBS_API FUnitGridMetadata
 		for (const FTacCoordinates& A : MyCells)
 			for (const FTacCoordinates& B : OtherCells)
 				MinDist = FMath::Min(MinDist, A.DistanceTo(B));
-		return MinDist;
+		// The other layer is never at melee distance, even straight above or below
+		return Coords.Layer == Other.Coords.Layer ? MinDist : FMath::Max(MinDist, 2);
 	}
 
 	bool IsSameTeam(const FUnitGridMetadata& Other) const { return Team == Other.Team; }

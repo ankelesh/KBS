@@ -6,6 +6,7 @@
 #include "GameMechanics/Units/Unit.h"
 #include "GameplayTypes/GridCoordinates.h"
 #include "GameplayTypes/FlankCellDefinitions.h"
+#include "GameplayTypes/FlankRules.h"
 #include "GameplayTypes/TargetingDescriptor.h"
 #include "GameplayTypes/TacticalMovementConstants.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
@@ -14,7 +15,7 @@ namespace
 {
 	void ClearFlankDelayOffFlank(AUnit* Unit, FTacCoordinates NewCell)
 	{
-		if (!NewCell.IsFlankCell())
+		if (!FFlankRules::IsFlankPosition(NewCell))
 		{
 			Unit->GetStats().Status.SetFlankDelay(0);
 		}

@@ -2,6 +2,7 @@
 #include "GameMechanics/Units/Abilities/UnitAbilityDefinition.h"
 #include "GameMechanics/Units/Unit.h"
 #include "GameplayTypes/CombatTypes.h"
+#include "GameplayTypes/FlankRules.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacCombatSubsystem.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacLogSubsystem.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/Logs/TacLogAbilitySteps.h"
@@ -87,7 +88,7 @@ bool UServeAndProtectPassive::IsStandingBehindOwner(const AUnit* Unit) const
 {
 	const FUnitGridMetadata& OwnerMeta = Owner->GetGridMetadata();
 	const FUnitGridMetadata& UnitMeta = Unit->GetGridMetadata();
-	if (Unit == Owner || !OwnerMeta.IsOnField() || OwnerMeta.bOnFlank || !UnitMeta.IsOnField()
+	if (Unit == Owner || !OwnerMeta.IsOnField() || FFlankRules::IsFlankPosition(OwnerMeta.Coords) || !UnitMeta.IsOnField()
 		|| !OwnerMeta.IsAlly(UnitMeta))
 		return false;
 
