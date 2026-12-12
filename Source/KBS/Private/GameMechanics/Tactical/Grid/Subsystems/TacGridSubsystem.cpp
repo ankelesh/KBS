@@ -5,6 +5,7 @@ DEFINE_LOG_CATEGORY(LogTacGrid);
 #include "GameMechanics/Tactical/Grid/Subsystems/Services/TacGridTargetingService.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacTurnSubsystem.h"
 #include "GameMechanics/Units/UnitDefinition.h"
+#include "GameMechanics/Units/Abilities/AbilityInventoryComponent.h"
 #include "GameMechanics/Tactical/Grid/Components/GridDataManager.h"
 #include "GameMechanics/Tactical/Grid/TacBattleGrid.h"
 #include "GameMechanics/Tactical/Grid/Components/GridHighlightComponent.h"
@@ -46,6 +47,10 @@ void UTacGridSubsystem::RegisterManager(UGridDataManager* InDataManager)
 	GridMovementService->Initialize(InDataManager);
 	GridTargetingService = NewObject<UTacGridTargetingService>(this);
 	GridTargetingService->Initialize(InDataManager);
+	for (AUnit* Unit : DataManager->GetUnits(EUnitQuerySource::OnField | EUnitQuerySource::OffField))
+	{
+		Unit->GetAbilityInventory()->EnsureValidAbility();
+	}
 	UE_LOG(LogTacGrid, Log, TEXT("RegisterManager: grid '%s' ready"), *Grid->GetName());
 	UTacSubsystemControl* Control = GetWorld()->GetSubsystem<UTacSubsystemControl>();
 	checkf(Control, TEXT("TacGridSubsystem: TacSubsystemControl is nullptr"));

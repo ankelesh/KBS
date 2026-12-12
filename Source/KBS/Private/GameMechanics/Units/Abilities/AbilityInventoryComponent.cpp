@@ -50,7 +50,7 @@ void UAbilityInventoryComponent::InitializeFromDefinition(const UUnitDefinition*
 		if (!NewAbility) continue;
 		AddSpellbookAbility(NewAbility);
 	}
-	EnsureValidAbility();
+	// Active ability is chosen by EnsureValidAbility once the grid services exist (UTacGridSubsystem::RegisterManager)
 	// Passives are already subscribed individually inside AddPassiveAbility().
 	// RegisterPassives() is reserved for re-registration after an explicit Unregister cycle.
 }
