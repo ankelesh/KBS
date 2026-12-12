@@ -11,10 +11,10 @@ class UTexture2D;
 UENUM(BlueprintType)
 enum class EMedallionActState : uint8
 {
-	CannotAct UMETA(DisplayName = "Cannot Act"),   // blocked by statuses
+	CannotAct UMETA(DisplayName = "Cannot Act"),   // blocked by statuses, or delayed and unable to move
 	Acted     UMETA(DisplayName = "Acted"),        // already acted this turn
 	CanAct    UMETA(DisplayName = "Can Act"),      // will act or is acting now
-	Flanking  UMETA(DisplayName = "Flanking"),     // flank-delayed; outranks every other state
+	Flanking  UMETA(DisplayName = "Flanking"),     // delay ticking, nothing usable while flanking
 };
 
 // Everything the medallion displays. The owning panel fills it; the medallion reads nothing else.
@@ -41,7 +41,7 @@ struct KBS_API FMedallionSetup
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Act")
 	EMedallionActState ActState = EMedallionActState::CanAct;
 
-	// Flank delay turns left; shown only in the Flanking state
+	// Flank delay turns left; shown whenever above 0, in any state
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Act")
 	int32 FlankDelay = 0;
 

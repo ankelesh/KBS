@@ -50,6 +50,7 @@ void UUnitViewModel::Bind(AUnit* InUnit, const bool bInAlly)
 	Unit->OnUnitDied.AddDynamic(this, &UUnitViewModel::HandleDied);
 	Unit->OnUnitStatusChanged.AddDynamic(this, &UUnitViewModel::HandleStatusChanged);
 	Unit->OnUnitStatsModified.AddDynamic(this, &UUnitViewModel::HandleStatsModified);
+	Unit->OnUnitMoved.AddDynamic(this, &UUnitViewModel::HandleMoved);
 	Unit->EffectManager->OnActiveEffectsChanged.AddDynamic(this, &UUnitViewModel::HandleEffectsChanged);
 
 	UAbilityInventoryComponent* Inventory = Unit->GetAbilityInventory();
@@ -179,6 +180,13 @@ void UUnitViewModel::HandleStatsModified(AUnit*, FUnitCoreStats&)
 	RefreshHealth();
 	RefreshDefense();
 	RefreshStatline();
+}
+
+void UUnitViewModel::HandleMoved(AUnit*, const FTacMovementVisualData&)
+{
+	RefreshStatline();
+	RefreshAbilities();
+	RefreshActState();
 }
 
 // Effects change stats, statuses and weapons without raising their own events

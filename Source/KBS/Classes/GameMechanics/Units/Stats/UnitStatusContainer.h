@@ -16,7 +16,7 @@ enum class EUnitStatus : uint8
 };
 
 USTRUCT(BlueprintType)
-struct FUnitStatusContainer
+struct KBS_API FUnitStatusContainer
 {
 	GENERATED_BODY()
 
@@ -30,10 +30,11 @@ struct FUnitStatusContainer
 	void SetDead() {bDead = true;}
 	void SetFlankDelay(int32 Turns) { FlankDelay = FMath::Max(0, Turns); bFlankDelayJustPaid = false; }
 	void AddFlankDelay(int32 Turns) { FlankDelay += Turns; bFlankDelayJustPaid = true; }
-	// The turn a delay is paid in is not one of the skipped turns, so it does not tick
+	// The turn a delay is paid in is not one of the skipped turns, so it does not tick.
+	// Nor does a turn spent unable to move (paralyzed, pinned): the flanker is not approaching
 	void TickFlankDelay()
 	{
-		if (!bFlankDelayJustPaid && FlankDelay > 0) --FlankDelay;
+		if (!bFlankDelayJustPaid && CanMove() && FlankDelay > 0) --FlankDelay;
 		bFlankDelayJustPaid = false;
 	}
 	void BlockTurn(FGuid const& EffectId) { TurnBlockedModifiers.Add(EffectId); }

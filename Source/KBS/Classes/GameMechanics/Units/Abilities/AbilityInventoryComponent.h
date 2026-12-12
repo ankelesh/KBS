@@ -51,6 +51,8 @@ public:
 	const TArray<TObjectPtr<UUnitAbility>>& GetOptionalAbilities() const { return AvailableActiveAbilities; }
 	// Statuses (blocked, fleeing, disoriented, silenced) first, then the ability's own CanExecute
 	bool IsAbilityAvailable(UUnitAbility* Ability) const;
+	// What the kit allows while flank-delayed, not whether it can fire now: reads config only, no CanExecute
+	bool HasAbilityUsableWhileFlanking() const;
 	UFUNCTION(BlueprintPure, Category = "Abilities")
 	TArray<UUnitAbility*> GetPassiveAbilities() const;
 	UFUNCTION(BlueprintCallable, Category = "Abilities|Display")

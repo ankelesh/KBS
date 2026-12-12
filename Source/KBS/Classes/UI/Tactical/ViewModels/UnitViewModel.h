@@ -15,6 +15,7 @@
 #include "UnitViewModel.generated.h"
 
 class AUnit;
+struct FTacMovementVisualData;
 class UUnitActionHistoryComponent;
 class UUnitChargeComponent;
 class UTexture2D;
@@ -204,6 +205,9 @@ private:
 	void HandleStatusChanged(AUnit* InUnit, EUnitStatus Status);
 	UFUNCTION()
 	void HandleStatsModified(AUnit* InUnit, FUnitCoreStats& Stats);
+	// A move can add or clear the flank delay, which gates abilities and raises no event of its own
+	UFUNCTION()
+	void HandleMoved(AUnit* InUnit, const FTacMovementVisualData& MovementData);
 	UFUNCTION()
 	void HandleEffectsChanged();
 	UFUNCTION()

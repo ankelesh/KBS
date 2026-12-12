@@ -77,9 +77,17 @@ void UMedallionWidget::ApplyAct(const FMedallionSetup& Setup) const
 	}
 	ActGlyph->SetVisibility(Glyph ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 
-	const bool bFlanking = Setup.ActState == EMedallionActState::Flanking;
-	FlankDelayText->SetText(bFlanking ? FText::AsNumber(Setup.FlankDelay) : FText::GetEmpty());
-	FlankDelayText->SetVisibility(bFlanking ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	const bool bDelayed = Setup.FlankDelay > 0;
+	FlankDelayText->SetText(bDelayed ? FText::AsNumber(Setup.FlankDelay) : FText::GetEmpty());
+	FlankDelayText->SetVisibility(bDelayed ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+
+	// In the Flanking state ActGlyph already is the flank icon
+	const bool bShowFlankGlyph = bDelayed && Setup.ActState != EMedallionActState::Flanking && Style.FlankingGlyph;
+	if (bShowFlankGlyph)
+	{
+		FlankGlyph->SetBrushFromTexture(Style.FlankingGlyph);
+	}
+	FlankGlyph->SetVisibility(bShowFlankGlyph ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 }
 
 void UMedallionWidget::ApplyHealth(const FMedallionSetup& Setup) const

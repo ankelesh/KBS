@@ -297,6 +297,14 @@ bool UAbilityInventoryComponent::HasAnyAbilityAvailable() const
 	return false;
 }
 
+bool UAbilityInventoryComponent::HasAbilityUsableWhileFlanking() const
+{
+	auto IsUsable = [](const UUnitAbility* Ability) { return Ability->IsUsableWhileFlanking(); };
+	return DefaultAbilities.ContainsByPredicate(IsUsable)
+		|| AvailableActiveAbilities.ContainsByPredicate(IsUsable)
+		|| SpellbookAbilities.ContainsByPredicate(IsUsable);
+}
+
 // Spellbook methods
 TArray<UUnitAbility*> UAbilityInventoryComponent::GetSpellbookAbilities() const
 {

@@ -111,5 +111,19 @@ bool FFlankDelayCounterTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("The turn the delay is paid in does not count"), Status.FlankTurnsLeft(), 1);
     Status.TickFlankDelay();
     TestEqual(TEXT("The skipped turn does"), Status.FlankTurnsLeft(), 0);
+
+    const FGuid Paralyze = FGuid::NewGuid();
+    Status.SetFlankDelay(1);
+    Status.BlockTurn(Paralyze);
+    Status.TickFlankDelay();
+    TestEqual(TEXT("A blocked turn does not count"), Status.FlankTurnsLeft(), 1);
+    Status.RemoveStatus(EUnitStatus::TurnBlocked, Paralyze);
+    const FGuid Pin = FGuid::NewGuid();
+    Status.Pin(Pin);
+    Status.TickFlankDelay();
+    TestEqual(TEXT("A pinned turn does not count"), Status.FlankTurnsLeft(), 1);
+    Status.RemoveStatus(EUnitStatus::Pinned, Pin);
+    Status.TickFlankDelay();
+    TestEqual(TEXT("The next free turn does"), Status.FlankTurnsLeft(), 0);
     return true;
 }
