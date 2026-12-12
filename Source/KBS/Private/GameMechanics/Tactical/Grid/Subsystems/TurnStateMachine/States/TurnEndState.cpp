@@ -8,7 +8,8 @@ void FTurnEndState::Enter()
 	if (AUnit* Unit = GetTurnOrder()->GetCurrentUnit())
 	{
 		UE_LOG(LogKBSTurn, Log, TEXT("Turn end:   %s"), *Unit->GetLogName());
-		Unit->HandleTurnEnd();
+		// A unit that waited is Queued again
+		Unit->HandleTurnEnd(GetTurnOrder()->GetTurnState(Unit) != EUnitTurnState::Queued);
 	}
 	else
 	{

@@ -296,10 +296,10 @@ void AUnit::HandleTurnStart(bool Emits)
 	if (Emits) OnUnitTurnStart.Broadcast(this);
 }
 
-void AUnit::HandleTurnEnd(bool Emits)
+void AUnit::HandleTurnEnd(bool bTurnSpent, bool Emits)
 {
 	if (IsDead()) return;
-	BaseStats.Status.TickFlankDelay();
+	if (bTurnSpent) BaseStats.Status.TickFlankDelay();
 	if (Emits) OnUnitTurnEnd.Broadcast(this);
 }
 

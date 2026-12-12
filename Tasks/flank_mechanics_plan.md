@@ -106,6 +106,7 @@ Done 2026-12-12: 88 of 88 tests pass, confirmed in PIE. The old helpers and the 
 - Check the orientation/visual path for rear -> entrance, which has never run.
 
 ### 5. Wait does not tick (D5)
+Done 2026-12-12: 89 of 89 tests pass, confirmed in PIE. No ability asset is usable while flanking, so a delayed unit cannot choose Wait today; this only matters once one is flagged.
 - `FTurnEndState::Enter`: skip the flank tick when the unit was requeued by Wait. Keep the other turn-end handling (per-turn uses, broadcasts).
 - Test: a delayed unit that waits keeps its value.
 

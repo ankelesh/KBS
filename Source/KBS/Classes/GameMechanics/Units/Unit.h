@@ -146,8 +146,9 @@ public:
 	// --- Incoming Event Handlers ---
 	UFUNCTION()
 	void HandleTurnStart(bool Emits = true);
+	// bTurnSpent is false when the unit only put its turn off (Wait), which leaves the flank delay untouched
 	UFUNCTION()
-	void HandleTurnEnd(bool Emits = true);
+	void HandleTurnEnd(bool bTurnSpent = true, bool Emits = true);
 	UFUNCTION()
 	void HandleAttacked(AUnit* Attacker, bool Emits = true);
 	UFUNCTION()

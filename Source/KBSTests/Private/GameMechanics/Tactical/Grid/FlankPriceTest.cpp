@@ -1,4 +1,5 @@
 #include "GameMechanics/Units/Stats/UnitStatusContainer.h"
+#include "MovementBoardFixture.h"
 #include "GameplayTypes/FlankRules.h"
 #include "Misc/AutomationTest.h"
 
@@ -71,6 +72,29 @@ bool FFlankPriceTest::RunTest(const FString& Parameters)
         FFlankRules::EntryPrice(Case->From, Case->To, Case->Pattern, Case->CaseOrdinary, Case->CaseExtra),
         Case->Expected);
     return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFlankDelayWaitTest, "KBS.Grid.Flank.DelayWait",
+                                 EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FFlankDelayWaitTest::RunTest(const FString& Parameters)
+{
+	using namespace KbsMovementTest;
+	const FBoardFixture Fixture({ .Ground = {{
+		{ {},  {},  {},  {},  {} },
+		{ {},  {},  {},  {},  {} },
+		{ {},  {},  {},  {},  {} },
+		{ M,   {},  {},  {},  {} },
+		{ {},  {},  {},  {},  {} },
+	}} });
+	AUnit& Unit = Fixture.GetMover();
+	Unit.GetStats().Status.SetFlankDelay(2);
+
+	Unit.HandleTurnEnd(false);
+	TestEqual(TEXT("Waiting keeps the delay"), Unit.GetStats().Status.FlankTurnsLeft(), 2);
+	Unit.HandleTurnEnd();
+	TestEqual(TEXT("A spent turn ticks it"), Unit.GetStats().Status.FlankTurnsLeft(), 1);
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
