@@ -4,8 +4,16 @@
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 
+void UBattleEffectSlotSnapshot::SetStyle(const FEffectSlotStyle& NewStyle)
+{
+	Style = NewStyle;
+	bStyled = true;
+}
+
 void UBattleEffectSlotSnapshot::SetupFromBadge(const FEffectBadgeSetup& Badge)
 {
+	checkf(bStyled, TEXT("UBattleEffectSlotSnapshot: SetStyle must precede SetupFromBadge"));
+
 	// Pooled slots are reused without Clear, so an icon-less effect must hide the previous icon
 	if (EffectIcon)
 	{
@@ -22,11 +30,11 @@ void UBattleEffectSlotSnapshot::SetupFromBadge(const FEffectBadgeSetup& Badge)
 
 	if (EffectFrameBorder)
 	{
-		FLinearColor FrameColor = NeutralFrameColor;
+		FLinearColor FrameColor = Style.NeutralFrameColor;
 		switch (Badge.Polarity)
 		{
-			case EEffectPolarity::Positive: FrameColor = PositiveFrameColor; break;
-			case EEffectPolarity::Negative: FrameColor = NegativeFrameColor; break;
+			case EEffectPolarity::Positive: FrameColor = Style.PositiveFrameColor; break;
+			case EEffectPolarity::Negative: FrameColor = Style.NegativeFrameColor; break;
 			case EEffectPolarity::Neutral: break;
 		}
 		EffectFrameBorder->SetBrushColor(FrameColor);

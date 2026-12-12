@@ -25,8 +25,11 @@ void UUnitInfoPanel::NativeConstruct()
 	DetailsButton->OnClicked.AddDynamic(this, &UUnitInfoPanel::OnDetailsClicked);
 	PassiveSlots.Init(*this, PassiveAbilitySlotClass, *PassiveContainer, nullptr,
 		[](UUserWidget& Hidden) { CastChecked<UPassiveAbilitySlot>(&Hidden)->Unfollow(); });
-	EffectSlots.Init(*this, BattleEffectSlotSnapshotClass, *EffectContainer);
 	// Slots are created on refresh, after Init set Theme and HudVisual
+	EffectSlots.Init(*this, BattleEffectSlotSnapshotClass, *EffectContainer, [this](UUserWidget& Effect, int32)
+	{
+		CastChecked<UBattleEffectSlotSnapshot>(&Effect)->SetStyle(Theme->EffectSlot);
+	});
 	WeaponBadges.Init(*this, WeaponBadgeClass, *WeaponContainer, [this](UUserWidget& Badge, int32)
 	{
 		CastChecked<UWeaponBadgeWidget>(&Badge)->SetStyle(Theme->Weapon, Theme->DamageSources, HudVisual->WeaponConfig);
@@ -64,7 +67,7 @@ void UUnitInfoPanel::Init(const FTacticalHudContext& Context)
 
 	InfoCard->SetBrush(Theme->InfoCardBrush);
 	Theme->UnitNameText.ApplyTo(*UnitNameText);
-	Medallion->SetStyle(Theme->Medallion, Theme->ActStateColors, HudVisual->MedallionConfig);
+	Medallion->SetStyle(Theme->Medallion, Theme->ActStateColors, Theme->EffectSlot, HudVisual->MedallionConfig);
 	ArmourRow->SetStyle(Theme->Armour, Theme->DamageSources, HudVisual->ArmourConfig);
 	Statline->SetStyle(Theme->Statline);
 

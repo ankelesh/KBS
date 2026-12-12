@@ -11,6 +11,7 @@
 #include "UI/Common/Widgets/TurnQueueTypes.h"
 #include "UI/Common/Widgets/ActionHistoryTypes.h"
 #include "UI/Common/Widgets/HudTextStyle.h"
+#include "UI/Common/Widgets/EffectBadgeSetup.h"
 #include "TacticalHudTheme.generated.h"
 
 class UMaterialInterface;
@@ -51,6 +52,21 @@ struct FTeamPanelStyle
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FSlateBrush TabCheckedBrush;
+};
+
+// Selection frame of clickable ability slots
+USTRUCT(BlueprintType)
+struct FAbilitySlotStyle
+{
+	GENERATED_BODY()
+
+	// Frame of the equipped ability
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FLinearColor SelectedColor = FLinearColor::Transparent;
+
+	// Frame of the other enabled abilities
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FLinearColor DefaultColor = FLinearColor::Transparent;
 };
 
 // HUD look: colours, brushes, textures, materials and sizes. Referenced by UHudVisualDefinition.
@@ -131,4 +147,10 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability Tip")
 	FAbilityTipStyle AbilityTip;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability Slot")
+	FAbilitySlotStyle AbilitySlot;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effect Slot")
+	FEffectSlotStyle EffectSlot;
 };

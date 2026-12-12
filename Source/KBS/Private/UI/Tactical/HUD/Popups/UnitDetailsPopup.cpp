@@ -50,6 +50,7 @@ void UUnitDetailsPopup::NativeDestruct()
 void UUnitDetailsPopup::SetStyle(const UTacticalHudTheme* Theme, const UHudVisualDefinition* Visual)
 {
 	HudVisual = Visual;
+	HudTheme = Theme;
 	Card->SetBrush(Theme->DetailsCardBrush);
 	Theme->UnitNameText.ApplyTo(*UnitNameText);
 	ArmourRow->SetStyle(Theme->Armour, Theme->DamageSources, Visual->ArmourConfig);
@@ -100,7 +101,9 @@ void UUnitDetailsPopup::SetupFromUnit(const UUnitViewModel* Unit)
 
 	for (const FWeaponDetailsView& Weapon : Unit->GetWeaponDetails())
 	{
-		WeaponSlots.Acquire<UWeaponSlot>().ApplySetup(Weapon);
+		UWeaponSlot& WeaponSlot = WeaponSlots.Acquire<UWeaponSlot>();
+		WeaponSlot.SetStyle(HudTheme->EffectSlot);
+		WeaponSlot.ApplySetup(Weapon);
 	}
 	for (const UAbilityViewModel* Ability : Unit->GetOptionalAbilities())
 	{
@@ -112,7 +115,9 @@ void UUnitDetailsPopup::SetupFromUnit(const UUnitViewModel* Unit)
 	}
 	for (const FEffectBadgeSetup& Effect : Unit->GetEffectBadges())
 	{
-		EffectSlots.Acquire<UBattleEffectSlotSnapshot>().SetupFromBadge(Effect);
+		UBattleEffectSlotSnapshot& EffectSlot = EffectSlots.Acquire<UBattleEffectSlotSnapshot>();
+		EffectSlot.SetStyle(HudTheme->EffectSlot);
+		EffectSlot.SetupFromBadge(Effect);
 	}
 }
 

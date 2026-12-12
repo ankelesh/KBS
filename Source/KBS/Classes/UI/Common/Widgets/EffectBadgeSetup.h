@@ -6,6 +6,22 @@
 
 class UTexture2D;
 
+// Frame colours of effect badges by polarity
+USTRUCT(BlueprintType)
+struct KBS_API FEffectSlotStyle
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FLinearColor PositiveFrameColor = FLinearColor(0.0f, 0.8f, 0.0f, 1.0f);
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FLinearColor NegativeFrameColor = FLinearColor(0.8f, 0.0f, 0.0f, 1.0f);
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FLinearColor NeutralFrameColor = FLinearColor(0.5f, 0.5f, 0.5f, 1.0f);
+};
+
 // Plain data for one effect badge (UBattleEffectSlotSnapshot). Used by the effect list and the medallion sockets.
 USTRUCT(BlueprintType)
 struct KBS_API FEffectBadgeSetup

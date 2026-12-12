@@ -61,6 +61,11 @@ void UAbilityPanel::Init(const FTacticalHudContext& Context)
 	TipPanel->SetStyle(Context.Theme->AbilityTip.CardBrush, Context.Theme->PanelText);
 	TipPanel->SetMinimized(Context.Visual->AbilityTipConfig.bCollapsedByDefault);
 
+	for (UActiveAbilitySlot* DefaultSlot : GetDefaultSlots())
+	{
+		DefaultSlot->SetStyle(Context.Theme->AbilitySlot);
+	}
+
 	// Init reruns when the HUD is re-constructed
 	ActiveAbilitySlotsContainer->ClearChildren();
 	ActiveAbilitySlots.Reset(MAX_ACTIVE_ABILITY_SLOTS);
@@ -68,6 +73,7 @@ void UAbilityPanel::Init(const FTacticalHudContext& Context)
 	{
 		UActiveAbilitySlot* AASlot = CreateWidget<UActiveAbilitySlot>(this, ActiveAbilitySlotClass);
 		ActiveAbilitySlotsContainer->AddChild(AASlot);
+		AASlot->SetStyle(Context.Theme->AbilitySlot);
 		BindSlot(AASlot);
 		AASlot->SetHotkeyLabel(FText::GetEmpty());
 		ActiveAbilitySlots.Add(AASlot);

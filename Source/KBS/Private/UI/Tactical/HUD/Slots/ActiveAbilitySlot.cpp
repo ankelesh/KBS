@@ -5,6 +5,7 @@
 #include "Components/TextBlock.h"
 #include "Components/Button.h"
 #include "UI/Tactical/ViewModels/AbilityViewModel.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 namespace
@@ -54,6 +55,12 @@ void UActiveAbilitySlot::OnSlotButtonHovered()
 void UActiveAbilitySlot::OnSlotButtonUnhovered()
 {
 	OnHoverChanged.Broadcast(nullptr);
+}
+
+void UActiveAbilitySlot::SetStyle(const FAbilitySlotStyle& Style)
+{
+	SelectedColor = Style.SelectedColor;
+	DefaultColor = Style.DefaultColor;
 }
 
 void UActiveAbilitySlot::SetAbility(UAbilityViewModel* NewAbility)

@@ -148,4 +148,8 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
+
+	// Pooled slots are prefilled before SetStyle, so they are styled when filled
+	UPROPERTY(Transient)
+	TObjectPtr<const UTacticalHudTheme> HudTheme = nullptr;
 };

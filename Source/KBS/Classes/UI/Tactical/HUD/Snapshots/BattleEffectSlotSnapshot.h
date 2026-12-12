@@ -17,6 +17,9 @@ class KBS_API UBattleEffectSlotSnapshot : public UUserWidget
 	GENERATED_BODY()
 
 public:
+	// Must precede SetupFromBadge
+	void SetStyle(const FEffectSlotStyle& NewStyle);
+
 	// Setup from plain data (shared with medallion sockets)
 	UFUNCTION(BlueprintCallable, Category = "Battle Effect Slot Snapshot")
 	void SetupFromBadge(const FEffectBadgeSetup& Badge);
@@ -36,16 +39,9 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	class UTextBlock* DurationText;
 
-	// Frame colors by effect type
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visuals")
-	FLinearColor PositiveFrameColor = FLinearColor(0.0f, 0.8f, 0.0f, 1.0f);
+private:
+	UPROPERTY(Transient)
+	FEffectSlotStyle Style;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visuals")
-	FLinearColor NegativeFrameColor = FLinearColor(0.8f, 0.0f, 0.0f, 1.0f);
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visuals")
-	FLinearColor NeutralFrameColor = FLinearColor(0.5f, 0.5f, 0.5f, 1.0f);
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visuals")
-	FLinearColor ImmutableFrameColor = FLinearColor(0.8f, 0.6f, 0.0f, 1.0f);
+	bool bStyled = false;
 };

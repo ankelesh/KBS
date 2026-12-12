@@ -7,6 +7,7 @@
 #include "ActiveAbilitySlot.generated.h"
 
 class UAbilityViewModel;
+struct FAbilitySlotStyle;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FActiveAbilitySlotOnClicked, UAbilityViewModel*);
 // Ability is the shown ability on hover start, nullptr when the pointer leaves
@@ -28,6 +29,9 @@ class KBS_API UActiveAbilitySlot : public UUserWidget
 public:
 	FActiveAbilitySlotOnClicked OnClicked;
 	FActiveAbilitySlotOnHoverChanged OnHoverChanged;
+
+	// Must precede SetAbility
+	void SetStyle(const FAbilitySlotStyle& Style);
 
 	// Null hides the slot
 	void SetAbility(UAbilityViewModel* NewAbility);
@@ -74,9 +78,10 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Display")
 	bool bExpandedView = false;
 
+	// Selection frame colours from the theme, applied to SelectionBorder by the Blueprint
 	UPROPERTY(BlueprintReadWrite)
 	FLinearColor SelectedColor;
-		
+
 	UPROPERTY(BlueprintReadWrite)
 	FLinearColor DefaultColor;
 

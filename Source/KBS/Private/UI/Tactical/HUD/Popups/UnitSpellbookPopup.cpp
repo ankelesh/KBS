@@ -12,6 +12,7 @@
 
 void UUnitSpellbookPopup::SetStyle(const UTacticalHudTheme* Theme)
 {
+	HudTheme = Theme;
 	Background->SetBrush(Theme->PopupCardBrush);
 	TipPanel->SetStyle(Theme->AbilityTip.CardBrush, Theme->PanelText);
 }
@@ -77,7 +78,9 @@ void UUnitSpellbookPopup::PopulateAbilities(const UUnitViewModel* Unit)
 {
 	for (UAbilityViewModel* Ability : Unit->GetSpellbook())
 	{
-		AbilitySlots.Acquire<UActiveAbilitySlot>().SetAbility(Ability);
+		UActiveAbilitySlot& AbilitySlot = AbilitySlots.Acquire<UActiveAbilitySlot>();
+		AbilitySlot.SetStyle(HudTheme->AbilitySlot);
+		AbilitySlot.SetAbility(Ability);
 	}
 }
 

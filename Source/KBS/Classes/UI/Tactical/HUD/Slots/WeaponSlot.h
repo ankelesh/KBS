@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/Common/Widgets/EffectBadgeSetup.h"
 #include "WeaponSlot.generated.h"
 
 
@@ -17,6 +18,9 @@ class KBS_API UWeaponSlot : public UUserWidget
 	GENERATED_BODY()
 
 public:
+	// Look of the effect badges; must precede ApplySetup when the weapon has effects
+	void SetStyle(const FEffectSlotStyle& NewEffectStyle) { EffectStyle = NewEffectStyle; }
+
 	void ApplySetup(const FWeaponDetailsView& Weapon);
 
 protected:
@@ -42,6 +46,9 @@ protected:
 	TSubclassOf<class UBattleEffectSlotSnapshot> EffectSlotClass;
 
 private:
+	UPROPERTY(Transient)
+	FEffectSlotStyle EffectStyle;
+
 	// Store created effect slots for cleanup
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<class UBattleEffectSlotSnapshot>> CreatedEffectSlots;

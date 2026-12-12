@@ -87,6 +87,10 @@ protected:
 	FText DefaultTitleText = NSLOCTEXT("KBS", "SpellbookTitle", "Spellbook");
 
 private:
+	// Pooled slots are prefilled before SetStyle, so they are styled when filled
+	UPROPERTY(Transient)
+	TObjectPtr<const UTacticalHudTheme> HudTheme = nullptr;
+
 	void PopulateAbilities(const UUnitViewModel* Unit);
 
 	UFUNCTION()

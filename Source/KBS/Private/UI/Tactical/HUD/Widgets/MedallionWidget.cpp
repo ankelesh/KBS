@@ -5,7 +5,7 @@
 #include "UI/Common/HUD/UnitPortrait.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
-void UMedallionWidget::SetStyle(const FMedallionStyle& NewStyle, const FActStateColors& NewActColors, const FMedallionConfig& NewConfig)
+void UMedallionWidget::SetStyle(const FMedallionStyle& NewStyle, const FActStateColors& NewActColors, const FEffectSlotStyle& BadgeStyle, const FMedallionConfig& NewConfig)
 {
 	checkf(NewStyle.PortraitMaterial, TEXT("UMedallionWidget: Style.PortraitMaterial is required"));
 	Style = NewStyle;
@@ -14,6 +14,8 @@ void UMedallionWidget::SetStyle(const FMedallionStyle& NewStyle, const FActState
 	PortraitMaterial = UMaterialInstanceDynamic::Create(Style.PortraitMaterial, this);
 	PortraitImage->SetBrushFromMaterial(PortraitMaterial);
 	FrameImage->SetBrush(Style.FrameBrush);
+	BuffBadge->SetStyle(BadgeStyle);
+	DebuffBadge->SetStyle(BadgeStyle);
 }
 
 void UMedallionWidget::SetMirrored(const bool bMirrored)
