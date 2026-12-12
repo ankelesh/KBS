@@ -44,8 +44,8 @@ namespace KbsMovementTest
         FBoard& Get(ETacGridLayer Layer) { return Layer == ETacGridLayer::Ground ? Ground : Air; }
     };
 
-    // Deliberately different, so a case shows which of the two was applied
-    inline constexpr int32 EntranceDelay = 2;
+    // Deliberately different, so a case shows which was applied; both above the air discounts
+    inline constexpr int32 EntranceDelay = 5;
     inline constexpr int32 RearDelay = 3;
 
     enum class EAllyStatus : uint8 { Free, Pinned, TurnBlocked, FlankDelayed };

@@ -1,4 +1,5 @@
 #include "MovementBoardFixture.h"
+#include "GameplayTypes/CombatConstants.h"
 
 namespace KbsMovementTest
 {
@@ -10,6 +11,7 @@ namespace KbsMovementTest
         FBoards Before; // the commanded cell is marked To / ToA
         FBoards After;
         int32 ExpectedFlankDelay = 0; // turns
+        int32 InitialFlankDelay = 0;
     };
 
     static const FMoveCase MoveCases[] =
@@ -51,7 +53,7 @@ namespace KbsMovementTest
             }} },
         },
         {
-            .Name = TEXT("Flank_Orthogonal_Delayed"),
+            .Name = TEXT("Flank_Neighbour_ToEntrance_Free"),
             .Pattern = EMovementPattern::Orthogonal,
             .Before = { .Ground = {{
                 { {},  {},  {},  {},  {} },
@@ -67,16 +69,15 @@ namespace KbsMovementTest
                 { M,   {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
             }} },
-            .ExpectedFlankDelay = EntranceDelay,
         },
         {
-            .Name = TEXT("Flank_Linear_Delayed"),
+            .Name = TEXT("Flank_Linear_OtherRow_Delayed"),
             .Pattern = EMovementPattern::Linear,
             .Before = { .Ground = {{
                 { {},  {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
-                { {},  {},  {},  {},  {} },
-                { {},  {},  {},  M,   To },
+                { {},  {},  {},  M,   {} },
+                { {},  {},  {},  {},  To },
                 { {},  {},  {},  {},  {} },
             }} },
             .After = { .Ground = {{
@@ -108,7 +109,7 @@ namespace KbsMovementTest
             .ExpectedFlankDelay = RearDelay,
         },
         {
-            .Name = TEXT("Flank_RearToEntrance_Delayed"),
+            .Name = TEXT("Flank_RearToEntrance_Free"),
             .Pattern = EMovementPattern::Orthogonal,
             .Before = { .Ground = {{
                 { {},  {},  {},  {},  {} },
@@ -124,7 +125,6 @@ namespace KbsMovementTest
                 { M,   {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
             }} },
-            .ExpectedFlankDelay = EntranceDelay,
         },
         {
             .Name = TEXT("Flank_AnyToAny_NotDelayed"),
@@ -233,7 +233,6 @@ namespace KbsMovementTest
                 { M2,  {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
             }} },
-            .ExpectedFlankDelay = EntranceDelay,
         },
         {
             .Name = TEXT("TwoCell_UnfoldsLeavingFlank"),
@@ -279,7 +278,7 @@ namespace KbsMovementTest
             }} },
         },
         {
-            .Name = TEXT("CrossLayer_LandingInFlank_NotDelayed"),
+            .Name = TEXT("CrossLayer_LandingInFlank_Discounted"),
             .Pattern = EMovementPattern::Orthogonal,
             .MovementLayer = EMovementLayer::CrossLayer,
             .Before = { .Ground = {{
@@ -302,6 +301,7 @@ namespace KbsMovementTest
                 { M,   {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
             }} },
+            .ExpectedFlankDelay = EntranceDelay - AIR_ENTRY_ORDINARY_DISCOUNT,
         },
         {
             .Name = TEXT("CrossLayer_TakeOffIntoFlank_NotDelayed"),
@@ -329,7 +329,7 @@ namespace KbsMovementTest
             }} },
         },
         {
-            .Name = TEXT("Flank_BesideEntrance_ToRear_Delayed"),
+            .Name = TEXT("Flank_OtherRow_ToRear_Delayed"),
             .Pattern = EMovementPattern::Orthogonal,
             .Before = { .Ground = {{
                 { {},  {},  {},  {},  {} },
@@ -345,7 +345,7 @@ namespace KbsMovementTest
                 { {},  {},  {},  {},  {} },
                 { M,   {},  {},  {},  {} },
             }} },
-            .ExpectedFlankDelay = EntranceDelay,
+            .ExpectedFlankDelay = EntranceDelay + RearDelay,
         },
         {
             .Name = TEXT("Flank_EntranceFromFarEndOfSideColumn_Delayed"),
@@ -367,7 +367,7 @@ namespace KbsMovementTest
             .ExpectedFlankDelay = EntranceDelay,
         },
         {
-            .Name = TEXT("Air_DescendsIntoFlank_NotDelayed"),
+            .Name = TEXT("Air_DescendsIntoFlank_Discounted"),
             .Pattern = EMovementPattern::Orthogonal,
             .MovementLayer = EMovementLayer::Air,
             .Before = { .Ground = {{
@@ -390,6 +390,64 @@ namespace KbsMovementTest
                 { M,   {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
             }} },
+            .ExpectedFlankDelay = EntranceDelay - AIR_ENTRY_ORDINARY_DISCOUNT,
+        },
+        {
+            .Name = TEXT("Flank_EntranceToRear_AddsToRemaining"),
+            .Pattern = EMovementPattern::Orthogonal,
+            .Before = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { M,   {},  {},  {},  {} },
+                { To,  {},  {},  {},  {} },
+            }} },
+            .After = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { M,   {},  {},  {},  {} },
+            }} },
+            .ExpectedFlankDelay = 1 + RearDelay,
+            .InitialFlankDelay = 1,
+        },
+        {
+            .Name = TEXT("TwoCell_ExtraCellBesideEntrance_Free"),
+            .Pattern = EMovementPattern::Orthogonal,
+            .Before = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { To,  M2,  {},  {},  {} },
+                { {},  M2,  {},  {},  {} },
+            }} },
+            .After = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { M2,  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+            }} },
+        },
+        {
+            .Name = TEXT("TwoCell_OtherRow_ToEntrance_Delayed"),
+            .Pattern = EMovementPattern::Orthogonal,
+            .Before = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  M2,  {},  {},  {} },
+                { {},  M2,  {},  {},  {} },
+                { To,  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+            }} },
+            .After = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { M2,  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+            }} },
+            .ExpectedFlankDelay = EntranceDelay,
         },
     };
 }
@@ -428,6 +486,7 @@ bool FMovementMoveTest::RunTest(const FString& Parameters)
 
     const FBoardFixture Fixture(Case->Before);
     AUnit& Mover = Fixture.GetMover();
+    Mover.GetStats().Status.SetFlankDelay(Case->InitialFlankDelay);
 
     FTargetingDescriptor Targeting;
     Targeting.Strategy = ETargetingStrategy::Movement;

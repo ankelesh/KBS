@@ -181,8 +181,6 @@ public:
 	const TArray<TObjectPtr<UWeapon>>& GetWeapons() const { return Weapons; }
 	float GetMovementSpeed() const;
 
-	int32 GetFlankDelay(FTacCoordinates From) const;
-
 	UFUNCTION(BlueprintCallable)
 	ETeamSide GetTeamSide() const { return GridMetadata.Team; }
 

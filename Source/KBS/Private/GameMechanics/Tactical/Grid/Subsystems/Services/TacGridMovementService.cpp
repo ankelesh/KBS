@@ -4,8 +4,8 @@
 #include "GameMechanics/Tactical/Grid/Components/GridDataManager.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/Services/TacGridQueryPredicates.h"
 #include "GameMechanics/Units/Unit.h"
+#include "GameMechanics/Units/UnitDefinition.h"
 #include "GameplayTypes/GridCoordinates.h"
-#include "GameplayTypes/FlankCellDefinitions.h"
 #include "GameplayTypes/FlankRules.h"
 #include "GameplayTypes/TargetingDescriptor.h"
 #include "GameplayTypes/TacticalMovementConstants.h"
@@ -19,6 +19,18 @@ namespace
 		{
 			Unit->GetStats().Status.SetFlankDelay(0);
 		}
+	}
+
+	// A two-cell unit is as close to the target as its nearest cell
+	int32 FlankEntryPrice(const AUnit& Unit, const FUnitGridMetadata& From, FTacCoordinates To, EMovementPattern Pattern)
+	{
+		const UUnitDefinition* Definition = Unit.GetUnitDefinition();
+		const auto PriceFrom = [&](const FTacCoordinates& Cell)
+		{
+			return FFlankRules::EntryPrice(Cell, To, Pattern, Definition->FlankArrivalDelay, Definition->FlankAdvanceDelay);
+		};
+		const int32 Price = PriceFrom(From.Coords);
+		return From.HasExtraCell() ? FMath::Min(Price, PriceFrom(From.ExtraCell)) : Price;
 	}
 }
 
@@ -266,11 +278,6 @@ bool UTacGridMovementService::TeleportUnit(AUnit* UnitToMove, FTacCoordinates Wh
 	return true;
 }
 
-bool UTacGridMovementService::IncursFlankDelay(FTacCoordinates From, FTacCoordinates To, EMovementPattern Pattern)
-{
-	return Pattern != EMovementPattern::AnyToAny && To.IsFlankCell() && From.Layer == ETacGridLayer::Ground && To.Layer == ETacGridLayer::Ground;
-}
-
 bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where, EMovementPattern Pattern, AUnit** OutSwappedUnit)
 {
 	if (OutSwappedUnit)
@@ -314,6 +321,9 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where, EMove
 		SwappedVisuals = BuildVisualData(BuildPathSegments(TargetOccupant, CurrentPos), CurrentPos, TargetOccupant->GetTeamSide(), bCurrentIsFlank, false);
 	}
 
+	// Priced from where the unit stands, so before the grid changes
+	const int32 FlankPrice = FlankEntryPrice(*Unit, Unit->GetGridMetadata(), EffectiveTarget, Pattern);
+
 	// ===== GRID MUTATION PHASE =====
 	if (bIsSwap)
 	{
@@ -336,15 +346,13 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where, EMove
 		}
 	}
 
-	if (IncursFlankDelay(CurrentPos, EffectiveTarget, Pattern))
+	ClearFlankDelayOffFlank(Unit, EffectiveTarget);
+	if (FlankPrice > 0)
 	{
-		const int32 Delay = Unit->GetFlankDelay(CurrentPos);
-		Unit->GetStats().Status.SetFlankDelay(Delay);
-		UE_LOG(LogTacGrid, Log, TEXT("MoveUnit: %s got flank delay: %d"), *Unit->GetLogName(), Delay);
-	}
-	else
-	{
-		ClearFlankDelayOffFlank(Unit, EffectiveTarget);
+		FUnitStatusContainer& Status = Unit->GetStats().Status;
+		Status.SetFlankDelay(Status.FlankTurnsLeft() + FlankPrice);
+		UE_LOG(LogTacGrid, Log, TEXT("MoveUnit: %s pays %d flank delay, %d left"), *Unit->GetLogName(), FlankPrice,
+		       Status.FlankTurnsLeft());
 	}
 
 	Unit->HandleMoved(UnitVisuals);

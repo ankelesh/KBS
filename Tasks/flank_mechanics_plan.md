@@ -62,6 +62,14 @@ Each step builds, is confirmed in PIE and gets one commit with this file updated
 - Read `FlankArrivalDelay` / `FlankAdvanceDelay` from all unit definitions (`ue-asset-tools`, read only). Compare with spec section 12: infantry 3/3, cavalry 2/3, fast 2/2.
 - List which abilities use `FlyChangeLayer` / `RestrictedFlyChangeLayer` and their `DefaultReleasePolicy` (decides whether a landing attack exists).
 
+Read 2026-12-12:
+- All 35 unit definitions have `O` = 3, `E` = 3; none carry the cavalry (2/3) or fast (2/2) values of spec section 12.
+- `DA_unitChangeLayerAbility` is the only `FlyChangeLayer` ability (`Released`, so no attack on the landing turn). Users: `DA_empire_archmage`, `DA_quemin_recruit`, `DA_quemin_tianti_warden`, `DA_quemin_warrior`. No ability uses `RestrictedFlyChangeLayer`.
+- With these values a landing costs 0 at the entrance and 1 at the rear.
+- Decided: `DA_empire_horse_archer`, `DA_empire_ratnik`, `DA_empire_vityaz` are standard cavalry (2/3). Assets updated.
+- Decided: `DA_empire_emperors_lightning` is fast cavalry (2/2); moved with its definitions to `Units/Empire/Cavalry/`.
+- Decided: a two-cell unit moves for free if either of its cells neighbours the target (step 3: take the lowest price over its cells).
+
 ### 1. Layer bugs (B1, B2), independent of pricing
 Done 2026-12-12: 64 of 65 tests pass (`Flank_RearToEntrance_Delayed` fails until step 4), confirmed in PIE.
 - Tests first: air melee against ground and ground melee against air (target search, weapon selection, reaction attack); damage from an air flank cell.
@@ -76,10 +84,15 @@ Done 2026-12-12: 64 of 65 tests pass (`Flank_RearToEntrance_Delayed` fails until
 - Table test covering every row above, no board. Nothing calls it yet.
 
 ### 3. Movement uses the new price (D1, D3)
+Done 2026-12-12: 83 of 84 tests pass (`Flank_RearToEntrance_Free` waits for step 4), prices confirmed in PIE. The same-row rear move test moves to step 4: that cell is not offered until D2.
 - `UTacGridMovementService::MoveUnit`: add `EntryPrice` to the remaining delay, clear off a flank position.
 - Delete `IncursFlankDelay` and `AUnit::GetFlankDelay`.
 - Update the contract comment in `TacGridMovementService.h` and the comments in `UnitDefinition.h`.
 - `MovementMoveTest`: re-derive every flank case (`Flank_BesideEntrance_ToRear_Delayed` becomes `O + E`). Add the same-row rear, and landing with `O`/`E` above the discounts (otherwise the result is 0).
+
+### 3a. A delay of N skips N turns (decided 2026-12-12, after step 3 PIE)
+- The turn in which a delay is paid does not tick it, for ground and air alike. Overrides spec rules 6.4 and 6.6 and "A delay of 1 expires on the turn of entry" above.
+- A rear landing (price 1) then costs one skipped turn: landing cost + 1, as flier balance assumes.
 
 ### 4. Reachable flank cells (D2, D4, B3)
 - `FFlankRules::ReachableFlankCells(From, Team)` replaces `GetAvailableFlankCell` + the logic in `AppendFlankCells`:
