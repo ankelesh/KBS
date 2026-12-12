@@ -28,3 +28,31 @@ int32 FFlankRules::EntryPrice(const FTacCoordinates& From, const FTacCoordinates
 		return 0;
 	return bToEntrance ? Ordinary : Ordinary + Extra;
 }
+
+TArray<FTacCoordinates, TInlineAllocator<2>> FFlankRules::ReachableFlankCells(const FTacCoordinates& From,
+                                                                              ETeamSide Team)
+{
+	using F = FFlankCellDefinitions;
+	TArray<FTacCoordinates, TInlineAllocator<2>> Cells;
+
+	// From a flank cell: entrance <-> rear on the same side
+	if (From.IsFlankCell())
+	{
+		const bool bTop = From.Row < F::CenterRow;
+		const int32 Row = F::IsEntranceCell(From)
+			                  ? (bTop ? F::FlankRearTop : F::FlankRearBottom)
+			                  : (bTop ? F::FlankEntranceTop : F::FlankEntranceBottom);
+		Cells.Emplace(Row, From.Col, From.Layer);
+		return Cells;
+	}
+
+	// From any row of the neighbouring lane column: the team's entrance and rear
+	if (From.Col == F::EntranceLeftClosestCol || From.Col == F::EntranceRightClosestCol)
+	{
+		const int32 Col = From.Col == F::EntranceLeftClosestCol ? F::FlankColLeft : F::FlankColRight;
+		const bool bAttacker = Team == ETeamSide::Attacker;
+		Cells.Emplace(bAttacker ? F::FlankEntranceBottom : F::FlankEntranceTop, Col, From.Layer);
+		Cells.Emplace(bAttacker ? F::FlankRearBottom : F::FlankRearTop, Col, From.Layer);
+	}
+	return Cells;
+}

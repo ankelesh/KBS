@@ -11,6 +11,7 @@
 #include "GameplayTypes/DamageTypes.h"
 #include "GameplayTypes/TargetingDescriptor.h"
 #include "GameplayTypes/FlankCellDefinitions.h"
+#include "GameplayTypes/FlankRules.h"
 #include "GameplayTypes/CombatTypes.h"
 
 using namespace TargetingPredicates;
@@ -517,18 +518,11 @@ void UTacGridTargetingService::AppendShiftedFootprint(const FUnitGridMetadata& M
 void UTacGridTargetingService::AppendFlankCells(const FUnitGridMetadata& Metadata,
                                                 TArray<FTacCoordinates>& OutCells) const
 {
-	const FTacCoordinates Flank = FFlankCellDefinitions::GetAvailableFlankCell(Metadata.Coords, Metadata.Team);
-	if (!Flank.IsValidCell() || DataManager->IsCellOccupied(Flank))
-		return;
-	OutCells.AddUnique(Flank);
-
-	const bool bBesideEntrance = !Metadata.Coords.IsFlankCell() && Metadata.Coords.Row == Flank.Row
-		&& FFlankCellDefinitions::IsEntranceCell(Flank);
-	if (!bBesideEntrance)
-		return;
-	const FTacCoordinates Rear = FFlankCellDefinitions::GetAvailableFlankCell(Flank, Metadata.Team);
-	if (Rear.IsValidCell() && !DataManager->IsCellOccupied(Rear))
-		OutCells.AddUnique(Rear);
+	for (const FTacCoordinates& Cell : FFlankRules::ReachableFlankCells(Metadata.Coords, Metadata.Team))
+	{
+		if (!DataManager->IsCellOccupied(Cell))
+			OutCells.AddUnique(Cell);
+	}
 }
 
 bool UTacGridTargetingService::TestMovementCell(AUnit* Unit, FTacCoordinates Cell,

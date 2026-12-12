@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "GameplayTypes/GridCoordinates.h"
 #include "GameplayTypes/TargetingDescriptor.h"
+#include "GameplayTypes/TeamConstants.h"
 
 struct KBS_API FFlankRules
 {
@@ -12,4 +13,7 @@ struct KBS_API FFlankRules
 	// an orthogonal neighbour is reached for free, a landing is discounted. Teleport, swap and push never ask.
 	static int32 EntryPrice(const FTacCoordinates& From, const FTacCoordinates& To, EMovementPattern Pattern,
 	                        int32 Ordinary, int32 Extra);
+
+	// Flank cells an orthogonal or linear move can reach, on the mover's layer. Occupancy is the caller's business.
+	static TArray<FTacCoordinates, TInlineAllocator<2>> ReachableFlankCells(const FTacCoordinates& From, ETeamSide Team);
 };

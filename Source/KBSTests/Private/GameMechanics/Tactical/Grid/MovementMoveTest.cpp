@@ -109,7 +109,7 @@ namespace KbsMovementTest
             .ExpectedFlankDelay = RearDelay,
         },
         {
-            .Name = TEXT("Flank_RearToEntrance_Free"),
+            .Name = TEXT("Flank_RearToEntrance_KeepsDelay"),
             .Pattern = EMovementPattern::Orthogonal,
             .Before = { .Ground = {{
                 { {},  {},  {},  {},  {} },
@@ -125,6 +125,8 @@ namespace KbsMovementTest
                 { M,   {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
             }} },
+            .ExpectedFlankDelay = 2,
+            .InitialFlankDelay = 2,
         },
         {
             .Name = TEXT("Flank_AnyToAny_NotDelayed"),
@@ -367,30 +369,67 @@ namespace KbsMovementTest
             .ExpectedFlankDelay = EntranceDelay,
         },
         {
-            .Name = TEXT("Air_DescendsIntoFlank_Discounted"),
+            .Name = TEXT("Air_FlankColumn_NotDelayed"),
             .Pattern = EMovementPattern::Orthogonal,
             .MovementLayer = EMovementLayer::Air,
-            .Before = { .Ground = {{
+            .Before = { .Air = {{
                 { {},  {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
-                { To,  {},  {},  {},  {} },
-                { {},  {},  {},  {},  {} },
-            }}, .Air = {{
-                { {},  {},  {},  {},  {} },
-                { {},  {},  {},  {},  {} },
-                { {},  {},  {},  {},  {} },
-                { {},  M,   {},  {},  {} },
+                { To,  M,   {},  {},  {} },
                 { {},  {},  {},  {},  {} },
             }} },
-            .After = { .Ground = {{
+            .After = { .Air = {{
                 { {},  {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
                 { M,   {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
             }} },
-            .ExpectedFlankDelay = EntranceDelay - AIR_ENTRY_ORDINARY_DISCOUNT,
+        },
+        {
+            .Name = TEXT("CrossLayer_LandingInRear_Discounted"),
+            .Pattern = EMovementPattern::Orthogonal,
+            .MovementLayer = EMovementLayer::CrossLayer,
+            .Before = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { To,  {},  {},  {},  {} },
+            }}, .Air = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  M,   {},  {},  {} },
+            }} },
+            .After = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { M,   {},  {},  {},  {} },
+            }} },
+            .ExpectedFlankDelay = RearDelay - AIR_ENTRY_EXTRA_DISCOUNT,
+        },
+        {
+            .Name = TEXT("Flank_Neighbour_ToRear_Free"),
+            .Pattern = EMovementPattern::Orthogonal,
+            .Before = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { To,  M,   {},  {},  {} },
+            }} },
+            .After = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { M,   {},  {},  {},  {} },
+            }} },
         },
         {
             .Name = TEXT("Flank_EntranceToRear_AddsToRemaining"),

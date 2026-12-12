@@ -96,6 +96,7 @@ Done 2026-12-12: 83 of 84 tests pass (`Flank_RearToEntrance_Free` waits for step
 - Done 2026-12-12, confirmed in PIE.
 
 ### 4. Reachable flank cells (D2, D4, B3)
+Done 2026-12-12: 88 of 88 tests pass, confirmed in PIE. The old helpers and the flank cell constants are deleted.
 - `FFlankRules::ReachableFlankCells(From, Team)` replaces `GetAvailableFlankCell` + the logic in `AppendFlankCells`:
   - neighbouring lane column -> own entrance and rear, each filtered by occupancy separately;
   - entrance -> rear, rear -> entrance;

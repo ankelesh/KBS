@@ -313,7 +313,7 @@ namespace KbsMovementTest
                 { {},  {},  X,   {},  {} },
             }} },
         },
-        // Beside a free entrance the rear is offered too: stopping in the entrance first would waste a move
+        // The rear is offered beside the entrance: stopping there first would waste a move
         {
             .Name = TEXT("Flank_LeftSide"),
             .Pattern = EMovementPattern::Orthogonal,
@@ -368,7 +368,7 @@ namespace KbsMovementTest
                 { X,   X,   {},  {},  {} },
             }} },
         },
-        // The flank entrance is offered from the whole side column, however far the mover is
+        // Entrance and rear are offered from the whole side column, however far the mover is
         {
             .Name = TEXT("Flank_ReachedFromAnyRowOfSideColumn"),
             .Pattern = EMovementPattern::Orthogonal,
@@ -384,7 +384,7 @@ namespace KbsMovementTest
                 { {},  X,   {},  {},  {} },
                 { {},  {},  {},  {},  {} },
                 { X,   {},  {},  {},  {} },
-                { {},  {},  {},  {},  {} },
+                { X,   {},  {},  {},  {} },
             }} },
         },
         {
@@ -402,7 +402,7 @@ namespace KbsMovementTest
                 { {},  {},  {},  {},  {} },
                 { {},  X,   {},  {},  {} },
                 { {},  {},  X,   {},  {} },
-                { {},  X,   {},  {},  {} },
+                { X,   X,   {},  {},  {} },
             }} },
         },
         {
@@ -514,9 +514,9 @@ namespace KbsMovementTest
                 { X,   X,   {},  {},  {} },
             }} },
         },
-        // A flying unit near the flank may descend into it
+        // A move within the air layer never lands
         {
-            .Name = TEXT("Air_CanDescendIntoFlank"),
+            .Name = TEXT("Air_FlankColumnStaysInAir"),
             .Pattern = EMovementPattern::Orthogonal,
             .MovementLayer = EMovementLayer::Air,
             .Setup = { .Air = {{
@@ -526,17 +526,29 @@ namespace KbsMovementTest
                 { {},  M,   {},  {},  {} },
                 { {},  {},  {},  {},  {} },
             }} },
+            .Expected = { .Air = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  X,   {},  {},  {} },
+                { X,   {},  X,   {},  {} },
+                { X,   X,   {},  {},  {} },
+            }} },
+        },
+        {
+            .Name = TEXT("Flank_RearToEntrance"),
+            .Pattern = EMovementPattern::Orthogonal,
+            .Setup = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { M,   {},  {},  {},  {} },
+            }} },
             .Expected = { .Ground = {{
                 { {},  {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
                 { {},  {},  {},  {},  {} },
                 { X,   {},  {},  {},  {} },
-                { X,   {},  {},  {},  {} },
-            }}, .Air = {{
-                { {},  {},  {},  {},  {} },
-                { {},  {},  {},  {},  {} },
-                { {},  X,   {},  {},  {} },
-                { {},  {},  X,   {},  {} },
                 { {},  X,   {},  {},  {} },
             }} },
         },
