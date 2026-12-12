@@ -40,6 +40,9 @@ protected:
 	virtual void NativeDestruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
+	// Mirrors the medallion horizontally (sockets, portrait); the info column and all text stay as they are
+	virtual bool IsMirrored() const { return false; }
+
 	// Battle VM field that notifies when GetShownUnit changes
 	virtual UE::FieldNotification::FFieldId GetShownUnitField() const
 		PURE_VIRTUAL(UUnitInfoPanel::GetShownUnitField, return UE::FieldNotification::FFieldId(););

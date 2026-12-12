@@ -27,34 +27,32 @@ struct KBS_API FEffectSemaphoreStyle
 {
 	GENERATED_BODY()
 
+	// Full-colour icons, drawn untinted
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	TObjectPtr<UTexture2D> Icon = nullptr;
+	TObjectPtr<UTexture2D> PositiveIcon = nullptr;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	FLinearColor PositiveColor = FLinearColor(0.25f, 0.65f, 0.25f, 1.0f);
+	TObjectPtr<UTexture2D> NegativeIcon = nullptr;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	FLinearColor NegativeColor = FLinearColor(0.75f, 0.2f, 0.2f, 1.0f);
+	TObjectPtr<UTexture2D> MixedIcon = nullptr;
 
-	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	FLinearColor MixedColor = FLinearColor(0.85f, 0.7f, 0.15f, 1.0f);
-
-	// Unset when there are no effects of either polarity (the semaphore is absent)
-	TOptional<FLinearColor> ColorFor(const bool bHasPositive, const bool bHasNegative) const
+	// Null when there are no effects of either polarity (the semaphore is absent)
+	UTexture2D* IconFor(const bool bHasPositive, const bool bHasNegative) const
 	{
 		if (bHasPositive && bHasNegative)
 		{
-			return MixedColor;
+			return MixedIcon;
 		}
 		if (bHasPositive)
 		{
-			return PositiveColor;
+			return PositiveIcon;
 		}
 		if (bHasNegative)
 		{
-			return NegativeColor;
+			return NegativeIcon;
 		}
-		return {};
+		return nullptr;
 	}
 };
 

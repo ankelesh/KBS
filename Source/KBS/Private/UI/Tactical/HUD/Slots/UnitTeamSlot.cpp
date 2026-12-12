@@ -5,6 +5,10 @@
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 
+#define LOCTEXT_NAMESPACE "UnitTeamSlot"
+
+#define LOCTEXT_NAMESPACE "UnitTeamSlot"
+
 void UUnitTeamSlot::NativeConstruct()
 {
 	Super::NativeConstruct();
@@ -23,18 +27,24 @@ void UUnitTeamSlot::SetStyle(const UHudVisualDefinition* InHudVisual)
 	HudVisual = InHudVisual;
 
 	const FStatusIndicatorStyle& Status = HudVisual->StatusIndicators;
-	checkf(HudVisual->EffectSemaphore.Icon && Status.DefendingIcon && Status.WaitingIcon,
+	const FEffectSemaphoreStyle& Semaphore = HudVisual->EffectSemaphore;
+	checkf(Semaphore.PositiveIcon && Semaphore.NegativeIcon && Semaphore.MixedIcon
+			&& Status.DefendingIcon && Status.WaitingIcon,
 		TEXT("UUnitTeamSlot: indicator icons are not set in the HUD visual definition"));
 
 	HudVisual->UnitNameText.ApplyTo(*Name);
 	PortraitMaterial = UnitPortrait::Bind(Portrait, HudVisual, this);
-	EffectSemaphore->SetBrushFromTexture(HudVisual->EffectSemaphore.Icon);
 	DefendingIcon->SetBrushFromTexture(Status.DefendingIcon);
 	DefendingIcon->SetColorAndOpacity(Status.IconColor);
 	WaitingIcon->SetBrushFromTexture(Status.WaitingIcon);
 	WaitingIcon->SetColorAndOpacity(Status.IconColor);
 	WardDot->SetColorAndOpacity(Status.WardColor);
 	FlankDelayText->SetColorAndOpacity(FSlateColor(Status.FlankDelayColor));
+
+	DefendingIcon->SetToolTipText(LOCTEXT("DefendingTooltip", "Defending"));
+	WaitingIcon->SetToolTipText(LOCTEXT("WaitingTooltip", "Waited this turn"));
+	WardDot->SetToolTipText(LOCTEXT("WardTooltip", "Protected by wards"));
+	FlankDelayText->SetToolTipText(LOCTEXT("FlankDelayTooltip", "Turns until the flanking unit arrives"));
 }
 
 void UUnitTeamSlot::SetViewModel(UUnitViewModel* InUnit)
@@ -107,12 +117,13 @@ void UUnitTeamSlot::HandleHealthChanged()
 void UUnitTeamSlot::HandleEffectsChanged()
 {
 	const FUnitEffectSummary& Effects = Unit->GetEffects();
-	const TOptional<FLinearColor> Color = HudVisual->EffectSemaphore.ColorFor(Effects.bPositive, Effects.bNegative);
-	if (Color)
+	UTexture2D* Icon = HudVisual->EffectSemaphore.IconFor(Effects.bPositive, Effects.bNegative);
+	if (Icon)
 	{
-		EffectSemaphore->SetColorAndOpacity(*Color);
+		EffectSemaphore->SetBrushFromTexture(Icon);
+		EffectSemaphore->SetToolTipText(EffectsTooltip(Effects));
 	}
-	ShowIcon(EffectSemaphore, Color.IsSet());
+	ShowIcon(EffectSemaphore, Icon != nullptr);
 }
 
 void UUnitTeamSlot::HandleDefendingChanged()
@@ -134,10 +145,23 @@ void UUnitTeamSlot::HandleFlankChanged()
 {
 	const int32 FlankTurns = Unit->GetFlankTurns();
 	FlankDelayText->SetText(FText::AsNumber(FlankTurns));
-	FlankDelayText->SetVisibility(FlankTurns > 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	FlankDelayText->SetVisibility(FlankTurns > 0 ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 }
 
+// Icons must be hit-testable to show their tooltips
 void UUnitTeamSlot::ShowIcon(UImage* Icon, const bool bVisible)
 {
-	Icon->SetVisibility(bVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	Icon->SetVisibility(bVisible ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 }
+
+FText UUnitTeamSlot::EffectsTooltip(const FUnitEffectSummary& Effects)
+{
+	if (Effects.bPositive && Effects.bNegative)
+	{
+		return LOCTEXT("MixedEffectsTooltip", "Beneficial and harmful effects");
+	}
+	return Effects.bPositive ? LOCTEXT("PositiveEffectsTooltip", "Beneficial effects")
+	                         : LOCTEXT("NegativeEffectsTooltip", "Harmful effects");
+}
+
+#undef LOCTEXT_NAMESPACE

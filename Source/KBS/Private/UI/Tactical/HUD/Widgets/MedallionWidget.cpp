@@ -14,13 +14,23 @@ void UMedallionWidget::SetStyle(const FMedallionStyle& NewStyle)
 	FrameImage->SetBrush(Style.FrameBrush);
 }
 
+void UMedallionWidget::SetMirrored(const bool bMirrored)
+{
+	SetFlowDirectionPreference(bMirrored ? EFlowDirectionPreference::RightToLeft : EFlowDirectionPreference::Inherit);
+	const FVector2D Scale(bMirrored ? -1.f : 1.f, 1.f);
+	FrameImage->SetRenderScale(Scale);
+	PortraitImage->SetRenderScale(Scale);
+}
+
 void UMedallionWidget::ApplySetup(const FMedallionSetup& Setup)
 {
 	checkf(PortraitMaterial, TEXT("UMedallionWidget: ApplySetup before style was applied"));
 	checkf(Setup.MaxHealth > 0, TEXT("UMedallionWidget: MaxHealth must be positive"));
 
 	ApplyPortrait(Setup);
-	FrameImage->SetColorAndOpacity(Setup.bAlly ? Style.AllyFrameColor : Style.EnemyFrameColor);
+	FSlateBrush RingBrush = Style.PortraitRingBrush;
+	RingBrush.OutlineSettings.Color = FSlateColor(Setup.bAlly ? Style.AllyRingColor : Style.EnemyRingColor);
+	PortraitRing->SetBrush(RingBrush);
 	ApplyAct(Setup);
 	ApplyHealth(Setup);
 	ApplyBadge(BuffSocket, BuffBackground, BuffBadge,

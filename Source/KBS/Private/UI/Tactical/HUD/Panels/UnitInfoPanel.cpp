@@ -20,6 +20,7 @@
 void UUnitInfoPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
+	Medallion->SetMirrored(IsMirrored());
 	DetailsButton->OnClicked.AddDynamic(this, &UUnitInfoPanel::OnDetailsClicked);
 	PassiveSlots.Init(*this, PassiveAbilitySlotClass, *PassiveContainer, nullptr,
 		[](UUserWidget& Hidden) { CastChecked<UPassiveAbilitySlot>(&Hidden)->Unfollow(); });

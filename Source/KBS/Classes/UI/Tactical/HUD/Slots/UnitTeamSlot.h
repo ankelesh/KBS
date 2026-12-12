@@ -7,6 +7,7 @@
 #include "UnitTeamSlot.generated.h"
 
 class UUnitViewModel;
+struct FUnitEffectSummary;
 class UImage;
 class UTextBlock;
 class UHudVisualDefinition;
@@ -78,6 +79,7 @@ private:
 	void HandleWardsChanged();
 	void HandleFlankChanged();
 	static void ShowIcon(UImage* Icon, bool bVisible);
+	static FText EffectsTooltip(const FUnitEffectSummary& Effects);
 
 	UPROPERTY(Transient)
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;

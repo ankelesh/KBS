@@ -11,6 +11,7 @@ class KBS_API UHoveredUnitPanel : public UUnitInfoPanel
 	GENERATED_BODY()
 
 protected:
+	virtual bool IsMirrored() const override { return true; }
 	virtual UE::FieldNotification::FFieldId GetShownUnitField() const override;
 	virtual UUnitViewModel* GetShownUnit(const UBattleViewModel& InBattle) const override;
 };

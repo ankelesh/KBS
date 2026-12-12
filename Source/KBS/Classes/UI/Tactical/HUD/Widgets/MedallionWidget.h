@@ -24,6 +24,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Medallion")
 	void SetStyle(const FMedallionStyle& NewStyle);
 
+	// Swaps the corner sockets left/right (flow direction) and flips the portrait image; text is not flipped
+	void SetMirrored(bool bMirrored);
+
 	UFUNCTION(BlueprintCallable, Category = "Medallion")
 	void ApplySetup(const FMedallionSetup& Setup);
 
@@ -35,9 +38,13 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	TObjectPtr<UImage> PortraitImage;
 
-	// Ring around the portrait, tinted by team
+	// Porcelain plate behind the portrait, untinted
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	TObjectPtr<UImage> FrameImage;
+
+	// Team-coloured ring over the portrait edge, below the sockets
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
+	TObjectPtr<UImage> PortraitRing;
 
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	TObjectPtr<UImage> ActBackground;

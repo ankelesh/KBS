@@ -74,15 +74,19 @@ struct KBS_API FMedallionStyle
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Portrait")
 	TObjectPtr<UMaterialInterface> PortraitMaterial = nullptr;
 
-	// Frame art; ally / enemy colors below tint it
+	// Plate art behind the portrait; drawn untinted, team colour lives on the portrait ring
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Frame")
 	FSlateBrush FrameBrush;
 
+	// Ring drawn over the portrait edge: a RoundedBox brush with transparent fill; its outline colour is replaced by the team ring colour
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Frame")
-	FLinearColor AllyFrameColor = FLinearColor(0.02f, 0.2f, 0.05f, 1.0f);
+	FSlateBrush PortraitRingBrush;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Frame")
-	FLinearColor EnemyFrameColor = FLinearColor(0.25f, 0.02f, 0.02f, 1.0f);
+	FLinearColor AllyRingColor = FLinearColor(0.25f, 0.65f, 0.25f, 1.0f);
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Frame")
+	FLinearColor EnemyRingColor = FLinearColor(0.75f, 0.2f, 0.2f, 1.0f);
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Act")
 	TObjectPtr<UTexture2D> CannotActGlyph = nullptr;
