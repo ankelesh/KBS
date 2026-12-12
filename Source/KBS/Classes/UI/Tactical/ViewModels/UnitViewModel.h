@@ -56,7 +56,7 @@ struct FUnitEffectSummary
 	bool operator==(const FUnitEffectSummary&) const = default;
 };
 
-// A tracked action; views take icon and name of the action type from the HUD visual definition
+// A tracked action; views take the icon of the action type from the HUD theme and its name from the HUD visual definition
 USTRUCT()
 struct FActionHistoryEntry
 {

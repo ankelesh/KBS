@@ -12,6 +12,7 @@
 
 void UUnitSpellbookPopup::SetStyle(const UTacticalHudTheme* Theme)
 {
+	checkf(Theme, TEXT("UUnitSpellbookPopup: HUD theme is null"));
 	HudTheme = Theme;
 	Background->SetBrush(Theme->PopupCardBrush);
 	TipPanel->SetStyle(Theme->AbilityTip.CardBrush, Theme->PanelText);
@@ -76,6 +77,7 @@ void UUnitSpellbookPopup::Clear()
 
 void UUnitSpellbookPopup::PopulateAbilities(const UUnitViewModel* Unit)
 {
+	checkf(HudTheme, TEXT("UUnitSpellbookPopup: SetStyle must precede SetupFromUnit"));
 	for (UAbilityViewModel* Ability : Unit->GetSpellbook())
 	{
 		UActiveAbilitySlot& AbilitySlot = AbilitySlots.Acquire<UActiveAbilitySlot>();

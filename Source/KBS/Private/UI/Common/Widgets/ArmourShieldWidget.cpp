@@ -10,7 +10,7 @@ namespace
 	const FName FramedParam(TEXT("Framed"));
 }
 
-void UArmourShieldWidget::SetStyle(const FArmourStyle& Style, const FDamageSourceColors& Colors, const FArmourConfig& Config)
+void UArmourShieldWidget::Configure(const FArmourStyle& Style, const FDamageSourceColors& Colors, const FArmourConfig& Config)
 {
 	checkf(Style.ShieldMaterial, TEXT("UArmourShieldWidget: Style.ShieldMaterial is required"));
 	checkf(Config.QuarterThresholds.Num() == 3, TEXT("UArmourShieldWidget: Config.QuarterThresholds needs 3 entries"));

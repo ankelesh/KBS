@@ -5,7 +5,7 @@
 #include "UI/Common/HUD/UnitPortrait.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
-void UMedallionWidget::SetStyle(const FMedallionStyle& NewStyle, const FActStateColors& NewActColors, const FEffectSlotStyle& BadgeStyle, const FMedallionConfig& NewConfig)
+void UMedallionWidget::Configure(const FMedallionStyle& NewStyle, const FActStateColors& NewActColors, const FEffectSlotStyle& BadgeStyle, const FMedallionConfig& NewConfig)
 {
 	checkf(NewStyle.PortraitMaterial, TEXT("UMedallionWidget: Style.PortraitMaterial is required"));
 	Style = NewStyle;

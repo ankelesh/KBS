@@ -22,7 +22,7 @@ namespace
 	}
 }
 
-void UWeaponBadgeWidget::SetStyle(const FWeaponBadgeStyle& Style, const FDamageSourceColors& Colors, const FWeaponConfig& Config)
+void UWeaponBadgeWidget::Configure(const FWeaponBadgeStyle& Style, const FDamageSourceColors& Colors, const FWeaponConfig& Config)
 {
 	checkf(Style.GradientMaterial, TEXT("UWeaponBadgeWidget: GradientMaterial is required"));
 	TargetLabels = Config.TargetLabels;

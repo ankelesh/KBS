@@ -15,7 +15,7 @@ class UMaterialInstanceDynamic;
 
 // Team display of one unit, bound to its unit ViewModel.
 // Frame = act state, overlays = lost health / death, bottom icons = effects, defend, wait,
-// top corners = wards dot and flank delay. All colors and icons come from the HUD visual definition.
+// top corners = wards dot and flank delay. All colors and icons come from the HUD theme.
 UCLASS(Blueprintable)
 class KBS_API UUnitTeamSlot : public UUserWidget
 {

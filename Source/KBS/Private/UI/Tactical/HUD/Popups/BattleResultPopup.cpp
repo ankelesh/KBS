@@ -18,6 +18,7 @@ void UBattleResultPopup::NativeOnInitialized()
 
 void UBattleResultPopup::SetStyle(const UTacticalHudTheme* Theme)
 {
+	checkf(Theme, TEXT("UBattleResultPopup: HUD theme is null"));
 	CardFrame->SetBrush(Theme->PopupCardBrush);
 }
 

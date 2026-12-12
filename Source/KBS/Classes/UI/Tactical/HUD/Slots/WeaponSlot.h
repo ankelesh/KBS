@@ -18,7 +18,7 @@ class KBS_API UWeaponSlot : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	// Look of the effect badges; must precede ApplySetup when the weapon has effects
+	// Look of the effect badges; must precede ApplySetup
 	void SetStyle(const FEffectSlotStyle& NewEffectStyle) { EffectStyle = NewEffectStyle; }
 
 	void ApplySetup(const FWeaponDetailsView& Weapon);
@@ -46,8 +46,7 @@ protected:
 	TSubclassOf<class UBattleEffectSlotSnapshot> EffectSlotClass;
 
 private:
-	UPROPERTY(Transient)
-	FEffectSlotStyle EffectStyle;
+	TOptional<FEffectSlotStyle> EffectStyle;
 
 	// Store created effect slots for cleanup
 	UPROPERTY(Transient)

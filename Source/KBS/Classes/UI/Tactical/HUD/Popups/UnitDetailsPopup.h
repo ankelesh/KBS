@@ -77,14 +77,14 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	UTextBlock* MaxHealthText;
 
-	// Shared HUD bricks, styled from the HUD visual definition
+	// Shared HUD bricks, styled from the HUD theme
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UStatlineWidget> Statline;
 
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UArmourRowWidget> ArmourRow;
 
-	// Card behind the popup; coloured from the HUD visual definition
+	// Card behind the popup; coloured from the HUD theme
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))
 	TObjectPtr<UBorder> Card;
 

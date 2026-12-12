@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "Misc/DataValidation.h"
 #include "UI/Common/Widgets/MedallionTypes.h"
 #include "UI/Common/Widgets/ArmourTypes.h"
 #include "UI/Common/Widgets/WeaponBadgeTypes.h"
@@ -84,4 +85,7 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability Tip")
 	FAbilityTipConfig AbilityTipConfig;
+
+	// Theme is set; every action has a name here and an icon in the theme
+	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
 };

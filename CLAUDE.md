@@ -59,7 +59,7 @@ Never edit .uasset/.umap as files (use the editor asset tooling below)
   `Bindings.Bind(VM, UXViewModel::FFieldNotificationClassDescriptor::Field, this, &ThisClass::Handler)` (runs the handler once),
   `Bindings.Reset()` in NativeDestruct.
 - Input: widget -> panel -> command to controller/turn subsystem.
-- No hardcoded colours/fonts/outlines in widgets: drive them from the HUD definition data asset. Outlines/overlays must not cover icons (check Z-order/padding).
+- No hardcoded colours/fonts/outlines in widgets: drive them from the HUD theme data asset (behaviour and texts: the HUD definition). Outlines/overlays must not cover icons (check Z-order/padding).
 - All user-facing strings localizable (LOCTEXT/FText); add Russian entries.
 
 ## Repo & build

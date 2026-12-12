@@ -2,7 +2,7 @@
 #include "UI/Common/Widgets/ArmourShieldWidget.h"
 #include "Components/HorizontalBox.h"
 
-void UArmourRowWidget::SetStyle(const FArmourStyle& Style, const FDamageSourceColors& Colors, const FArmourConfig& Config)
+void UArmourRowWidget::Configure(const FArmourStyle& Style, const FDamageSourceColors& Colors, const FArmourConfig& Config)
 {
 	checkf(ShieldClass, TEXT("UArmourRowWidget: ShieldClass is required"));
 	ShieldContainer->ClearChildren();
@@ -11,7 +11,7 @@ void UArmourRowWidget::SetStyle(const FArmourStyle& Style, const FDamageSourceCo
 	for (int32 Index = 0; Index < Config.SlotOrder.Num(); ++Index)
 	{
 		UArmourShieldWidget* Shield = CreateWidget<UArmourShieldWidget>(this, ShieldClass);
-		Shield->SetStyle(Style, Colors, Config);
+		Shield->Configure(Style, Colors, Config);
 		ShieldContainer->AddChildToHorizontalBox(Shield);
 		Shields.Add(Shield);
 	}

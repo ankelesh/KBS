@@ -49,11 +49,12 @@ void UUnitDetailsPopup::NativeDestruct()
 
 void UUnitDetailsPopup::SetStyle(const UTacticalHudTheme* Theme, const UHudVisualDefinition* Visual)
 {
+	checkf(Theme && Visual, TEXT("UUnitDetailsPopup: HUD theme or visual definition is null"));
 	HudVisual = Visual;
 	HudTheme = Theme;
 	Card->SetBrush(Theme->DetailsCardBrush);
 	Theme->UnitNameText.ApplyTo(*UnitNameText);
-	ArmourRow->SetStyle(Theme->Armour, Theme->DamageSources, Visual->ArmourConfig);
+	ArmourRow->Configure(Theme->Armour, Theme->DamageSources, Visual->ArmourConfig);
 	Statline->SetStyle(Theme->Statline);
 }
 
@@ -99,6 +100,7 @@ void UUnitDetailsPopup::SetupFromUnit(const UUnitViewModel* Unit)
 	ArmourRow->ApplySetup(ArmourSetup::Arrange(Unit->GetArmour(), HudVisual->ArmourConfig));
 	Statline->ApplySetup(Unit->GetStatline());
 
+	checkf(HudTheme, TEXT("UUnitDetailsPopup: SetStyle must precede SetupFromUnit"));
 	for (const FWeaponDetailsView& Weapon : Unit->GetWeaponDetails())
 	{
 		UWeaponSlot& WeaponSlot = WeaponSlots.Acquire<UWeaponSlot>();

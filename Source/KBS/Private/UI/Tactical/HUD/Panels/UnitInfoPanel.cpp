@@ -32,7 +32,7 @@ void UUnitInfoPanel::NativeConstruct()
 	});
 	WeaponBadges.Init(*this, WeaponBadgeClass, *WeaponContainer, [this](UUserWidget& Badge, int32)
 	{
-		CastChecked<UWeaponBadgeWidget>(&Badge)->SetStyle(Theme->Weapon, Theme->DamageSources, HudVisual->WeaponConfig);
+		CastChecked<UWeaponBadgeWidget>(&Badge)->Configure(Theme->Weapon, Theme->DamageSources, HudVisual->WeaponConfig);
 	});
 	SetVisibility(ESlateVisibility::Hidden);
 }
@@ -67,8 +67,8 @@ void UUnitInfoPanel::Init(const FTacticalHudContext& Context)
 
 	InfoCard->SetBrush(Theme->InfoCardBrush);
 	Theme->UnitNameText.ApplyTo(*UnitNameText);
-	Medallion->SetStyle(Theme->Medallion, Theme->ActStateColors, Theme->EffectSlot, HudVisual->MedallionConfig);
-	ArmourRow->SetStyle(Theme->Armour, Theme->DamageSources, HudVisual->ArmourConfig);
+	Medallion->Configure(Theme->Medallion, Theme->ActStateColors, Theme->EffectSlot, HudVisual->MedallionConfig);
+	ArmourRow->Configure(Theme->Armour, Theme->DamageSources, HudVisual->ArmourConfig);
 	Statline->SetStyle(Theme->Statline);
 
 	BattleBindings.Reset();

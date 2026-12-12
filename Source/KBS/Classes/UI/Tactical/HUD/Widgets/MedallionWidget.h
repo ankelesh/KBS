@@ -22,7 +22,7 @@ class KBS_API UMedallionWidget : public UUserWidget
 public:
 	// Must be called once before the first ApplySetup
 	UFUNCTION(BlueprintCallable, Category = "Medallion")
-	void SetStyle(const FMedallionStyle& NewStyle, const FActStateColors& NewActColors, const FEffectSlotStyle& BadgeStyle, const FMedallionConfig& NewConfig);
+	void Configure(const FMedallionStyle& NewStyle, const FActStateColors& NewActColors, const FEffectSlotStyle& BadgeStyle, const FMedallionConfig& NewConfig);
 
 	// Swaps the corner sockets left/right (flow direction) and flips the portrait image; text is not flipped
 	void SetMirrored(bool bMirrored);

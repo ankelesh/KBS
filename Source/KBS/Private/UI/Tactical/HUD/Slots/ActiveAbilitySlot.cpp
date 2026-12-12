@@ -61,10 +61,12 @@ void UActiveAbilitySlot::SetStyle(const FAbilitySlotStyle& Style)
 {
 	SelectedColor = Style.SelectedColor;
 	DefaultColor = Style.DefaultColor;
+	bStyled = true;
 }
 
 void UActiveAbilitySlot::SetAbility(UAbilityViewModel* NewAbility)
 {
+	checkf(!NewAbility || bStyled, TEXT("UActiveAbilitySlot: SetStyle must precede SetAbility"));
 	Bindings.Reset();
 	Ability = NewAbility;
 

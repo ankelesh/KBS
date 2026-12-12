@@ -17,7 +17,7 @@ class KBS_API UArmourRowWidget : public UUserWidget
 public:
 	// Creates one shield per slot
 	UFUNCTION(BlueprintCallable, Category = "Armour Row")
-	void SetStyle(const FArmourStyle& Style, const FDamageSourceColors& Colors, const FArmourConfig& Config);
+	void Configure(const FArmourStyle& Style, const FDamageSourceColors& Colors, const FArmourConfig& Config);
 
 	UFUNCTION(BlueprintCallable, Category = "Armour Row")
 	void ApplySetup(const TArray<FArmourShieldSetup>& Setups);

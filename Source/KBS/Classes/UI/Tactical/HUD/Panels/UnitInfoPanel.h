@@ -53,7 +53,7 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	TObjectPtr<UButton> DetailsButton;
 
-	// Card behind the info rows; coloured from the HUD visual definition
+	// Card behind the info rows; coloured from the HUD theme
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	TObjectPtr<UBorder> InfoCard;
 

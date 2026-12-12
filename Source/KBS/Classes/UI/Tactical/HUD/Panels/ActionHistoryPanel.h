@@ -61,6 +61,7 @@ private:
 	void HandleHistoryChanged();
 	FActionHistoryDisplay ResolveAction(const FActionHistoryEntry& Entry) const;
 
+	UPROPERTY(Transient)
 	FActionHistoryStyle Style;
 
 	UPROPERTY(Transient)

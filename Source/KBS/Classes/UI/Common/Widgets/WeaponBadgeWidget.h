@@ -18,7 +18,7 @@ class KBS_API UWeaponBadgeWidget : public UUserWidget
 
 public:
 	UFUNCTION(BlueprintCallable, Category = "Weapon Badge")
-	void SetStyle(const FWeaponBadgeStyle& Style, const FDamageSourceColors& Colors, const FWeaponConfig& Config);
+	void Configure(const FWeaponBadgeStyle& Style, const FDamageSourceColors& Colors, const FWeaponConfig& Config);
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon Badge")
 	void ApplySetup(const FWeaponBadgeSetup& Setup);

@@ -18,6 +18,7 @@ class KBS_API UBattleEffectSlotSnapshot : public UUserWidget
 
 public:
 	// Must precede SetupFromBadge
+	UFUNCTION(BlueprintCallable, Category = "Battle Effect Slot Snapshot")
 	void SetStyle(const FEffectSlotStyle& NewStyle);
 
 	// Setup from plain data (shared with medallion sockets)

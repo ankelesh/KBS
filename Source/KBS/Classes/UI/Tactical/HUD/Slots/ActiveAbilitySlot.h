@@ -30,7 +30,7 @@ public:
 	FActiveAbilitySlotOnClicked OnClicked;
 	FActiveAbilitySlotOnHoverChanged OnHoverChanged;
 
-	// Must precede SetAbility
+	// Must precede SetAbility with an ability
 	void SetStyle(const FAbilitySlotStyle& Style);
 
 	// Null hides the slot
@@ -114,6 +114,8 @@ private:
 	TObjectPtr<UAbilityViewModel> Ability = nullptr;
 
 	FViewModelBindings Bindings;
+
+	bool bStyled = false;
 
 public:
 	// Blueprint hooks for custom visual styling (empty by default, override to add styling)

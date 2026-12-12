@@ -11,7 +11,7 @@ struct KBS_API FUnitActionHistoryCmpConfig : public FUnitComponentConfig
 {
 	GENERATED_BODY()
 
-	// Optional: what switching to the action does for this unit. Icon and name come from the HUD visual definition.
+	// Optional: what switching to the action does for this unit. The icon comes from the HUD theme, the name from the HUD visual definition.
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "History|Display")
 	TMap<FGameplayTag, FText> ActionDescriptions;
 

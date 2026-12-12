@@ -7,6 +7,7 @@
 void UWeaponSlot::ApplySetup(const FWeaponDetailsView& Weapon)
 {
 	checkf(EffectSlotClass, TEXT("UWeaponSlot: EffectSlotClass is not set in the Blueprint"));
+	checkf(EffectStyle, TEXT("UWeaponSlot: SetStyle must precede ApplySetup"));
 
 	WeaponNameText->SetText(Weapon.Name);
 	DamageText->SetText(FText::AsNumber(Weapon.Damage));
@@ -18,7 +19,7 @@ void UWeaponSlot::ApplySetup(const FWeaponDetailsView& Weapon)
 	for (const FEffectBadgeSetup& Effect : Weapon.Effects)
 	{
 		UBattleEffectSlotSnapshot* EffectSlot = CreateWidget<UBattleEffectSlotSnapshot>(this, EffectSlotClass);
-		EffectSlot->SetStyle(EffectStyle);
+		EffectSlot->SetStyle(*EffectStyle);
 		EffectSlot->SetupFromBadge(Effect);
 		EffectIconList->AddChild(EffectSlot);
 		CreatedEffectSlots.Add(EffectSlot);
