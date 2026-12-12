@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-07 15:09\n"
-"PO-Revision-Date: 2026-12-07 15:09\n"
+"POT-Creation-Date: 2026-12-11 21:16\n"
+"PO-Revision-Date: 2026-12-11 21:16\n"
 "Language-Team: \n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -720,6 +720,20 @@ msgctxt "UnitDefinition,DA_demon_infernii.UnitName"
 msgid "Infernii"
 msgstr "Инферний"
 
+#. Key:	C7022E2C4C64C4841CE5818DB0A55F3B
+#. SourceLocation:	/Game/_KBS/Data/Units/Dwarves/DA_dwarven_magma_lord.DA_dwarven_magma_lord.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Dwarves/DA_dwarven_magma_lord.DA_dwarven_magma_lord.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",C7022E2C4C64C4841CE5818DB0A55F3B"
+msgid "Fireball"
+msgstr ""
+
+#. Key:	DA_dwarven_magma_lord.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/Dwarves/DA_dwarven_magma_lord.DA_dwarven_magma_lord.UnitName
+#: /Game/_KBS/Data/Units/Dwarves/DA_dwarven_magma_lord.DA_dwarven_magma_lord.UnitName
+msgctxt "UnitDefinition,DA_dwarven_magma_lord.UnitName"
+msgid "Magma Lord"
+msgstr ""
+
 #. Key:	gunpowder
 #. SourceLocation:	/Game/_KBS/Data/Units/Dwarves/DA_dwarven_militia.DA_dwarven_militia.ComponentEntries(0).ComponentEntries.Config.StructInstance.Entries(0).Entries.DisplayName
 #: /Game/_KBS/Data/Units/Dwarves/DA_dwarven_militia.DA_dwarven_militia.ComponentEntries(0).ComponentEntries.Config.StructInstance.Entries(0).Entries.DisplayName
@@ -866,6 +880,20 @@ msgstr "Молитва"
 msgctxt "UnitDefinition,Healer.UnitName"
 msgid "Healer"
 msgstr "Целитель"
+
+#. Key:	8E307E7D474ACBBD78BE04926F403D4C
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_emperors_lightning.DA_empire_emperors_lightning.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_emperors_lightning.DA_empire_emperors_lightning.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",8E307E7D474ACBBD78BE04926F403D4C"
+msgid "Spear"
+msgstr ""
+
+#. Key:	3792ED3B4DF72BDCB914DE91A9ED21B2
+#. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_emperors_lightning.DA_empire_emperors_lightning.UnitName
+#: /Game/_KBS/Data/Units/Empire/Infantry/DA_empire_emperors_lightning.DA_empire_emperors_lightning.UnitName
+msgctxt ",3792ED3B4DF72BDCB914DE91A9ED21B2"
+msgid "Emperor's Lightning"
+msgstr ""
 
 #. Key:	5094F5584E548B819B58398F0C156178
 #. SourceLocation:	/Game/_KBS/Data/Units/Empire/Infantry/DA_empire_guardsman.DA_empire_guardsman.DefaultWeapons(0).DefaultWeapons.Name
@@ -1098,6 +1126,20 @@ msgctxt "UnitDefinition,DA_batov.UnitName"
 msgid "Batov"
 msgstr "Батов"
 
+#. Key:	DA_league_deathsinger.Weapon0
+#. SourceLocation:	/Game/_KBS/Data/Units/League/DA_league_deathsinger.DA_league_deathsinger.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/League/DA_league_deathsinger.DA_league_deathsinger.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",DA_league_deathsinger.Weapon0"
+msgid "Scream"
+msgstr ""
+
+#. Key:	DA_league_deathsinger.UnitName
+#. SourceLocation:	/Game/_KBS/Data/Units/League/DA_league_deathsinger.DA_league_deathsinger.UnitName
+#: /Game/_KBS/Data/Units/League/DA_league_deathsinger.DA_league_deathsinger.UnitName
+msgctxt "UnitDefinition,DA_league_deathsinger.UnitName"
+msgid "Deathsinger"
+msgstr ""
+
 #. Key:	A207D99B401C4EDA44340DB8216C8FE8
 #. SourceLocation:	/Game/_KBS/Data/Units/League/DA_league_warrior_of_the_past.DA_league_warrior_of_the_past.DefaultWeapons(0).DefaultWeapons.Name
 #: /Game/_KBS/Data/Units/League/DA_league_warrior_of_the_past.DA_league_warrior_of_the_past.DefaultWeapons(0).DefaultWeapons.Name
@@ -1147,12 +1189,19 @@ msgctxt "UnitDefinition,DA_unit_wolf.UnitName"
 msgid "Wolf"
 msgstr "Волк"
 
-#. Key:	RecSequencereward
+#. Key:	F3E24C454FFF6BA6DB6A8493000BBE61
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Description
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Description
+msgctxt ",F3E24C454FFF6BA6DB6A8493000BBE61"
+msgid "Grants fire damage"
+msgstr ""
+
+#. Key:	B628B57D4ABCDA948C14DC92BB1BEA8F
 #. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Name
 #: /Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Name
-msgctxt "KBS,RecSequencereward"
-msgid "Sequence reward"
-msgstr "Награда за серию"
+msgctxt ",B628B57D4ABCDA948C14DC92BB1BEA8F"
+msgid "Fiery sequence reward"
+msgstr ""
 
 #. Key:	FE40FD99493EEF84ADB8F6A2C443177C
 #. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.DefaultWeapons(0).DefaultWeapons.Name
@@ -1174,6 +1223,20 @@ msgstr "Лук"
 msgctxt "UnitDefinition,DA_quemin_recruit.UnitName"
 msgid "Recruit"
 msgstr "Новобранец"
+
+#. Key:	F114D852400F498B29D41B997554B321
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_tianti_warden.DA_quemin_tianti_warden.DefaultWeapons(0).DefaultWeapons.Name
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_tianti_warden.DA_quemin_tianti_warden.DefaultWeapons(0).DefaultWeapons.Name
+msgctxt ",F114D852400F498B29D41B997554B321"
+msgid "Spear"
+msgstr ""
+
+#. Key:	FB3853A944683DF87E1529B3661D8F87
+#. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_tianti_warden.DA_quemin_tianti_warden.UnitName
+#: /Game/_KBS/Data/Units/Quemin/DA_quemin_tianti_warden.DA_quemin_tianti_warden.UnitName
+msgctxt ",FB3853A944683DF87E1529B3661D8F87"
+msgid "Tianti Warden"
+msgstr ""
 
 #. Key:	AttackDesc
 #. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.ComponentEntries(0).ComponentEntries.Config.StructInstance.ActionDescriptions(0 - Value).ActionDescriptions
@@ -1274,57 +1337,71 @@ msgid "Defender"
 msgstr "Защитник"
 
 #. Key:	CombatLogCollapse
-#. SourceLocation:	Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(31)
-#: Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(31)
+#. SourceLocation:	Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(33)
+#: Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(33)
 msgctxt "KBS,CombatLogCollapse"
 msgid "Collapse ^"
 msgstr "Свернуть ^"
 
 #. Key:	CombatLogExpand
-#. SourceLocation:	Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(34)
-#: Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(34)
+#. SourceLocation:	Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(36)
+#: Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(36)
 msgctxt "KBS,CombatLogExpand"
 msgid "Combat log v"
 msgstr "Журнал боя v"
 
 #. Key:	TeamPanelAllies
-#. SourceLocation:	Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(54)
-#: Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(54)
+#. SourceLocation:	Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(62)
+#: Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(62)
 msgctxt "KBS,TeamPanelAllies"
 msgid "Allies"
 msgstr "Союзники"
 
 #. Key:	TeamPanelEnemies
-#. SourceLocation:	Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(57)
-#: Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(57)
+#. SourceLocation:	Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(65)
+#: Source/KBS/Classes/UI/Common/HUD/HudVisualDefinition.h(65)
 msgctxt "KBS,TeamPanelEnemies"
 msgid "Enemies"
 msgstr "Враги"
 
 #. Key:	TurnQueueTurnCaption
-#. SourceLocation:	Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(30)
-#: Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(30)
+#. SourceLocation:	Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(39)
+#: Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(39)
 msgctxt "KBS,TurnQueueTurnCaption"
 msgid "Turn"
 msgstr "Ход"
 
 #. Key:	TurnQueueCollapse
-#. SourceLocation:	Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(34)
-#: Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(34)
+#. SourceLocation:	Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(43)
+#: Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(43)
 msgctxt "KBS,TurnQueueCollapse"
 msgid "^"
 msgstr "^"
 
 #. Key:	TurnQueueExpand
-#. SourceLocation:	Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(37)
-#: Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(37)
+#. SourceLocation:	Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(46)
+#: Source/KBS/Classes/UI/Common/Widgets/TurnQueueTypes.h(46)
 msgctxt "KBS,TurnQueueExpand"
 msgid "v"
 msgstr "v"
 
+#. Key:	SpellbookTitle
+#. SourceLocation:	Source/KBS/Classes/UI/Tactical/HUD/Popups/UnitSpellbookPopup.h(87)
+#: Source/KBS/Classes/UI/Tactical/HUD/Popups/UnitSpellbookPopup.h(87)
+msgctxt "KBS,SpellbookTitle"
+msgid "Spellbook"
+msgstr ""
+
+#. Key:	AbilityUses
+#. SourceLocation:	Source/KBS/Classes/UI/Tactical/HUD/Slots/ActiveAbilitySlot.h(18)
+#: Source/KBS/Classes/UI/Tactical/HUD/Slots/ActiveAbilitySlot.h(18)
+msgctxt "KBS,AbilityUses"
+msgid "{0}/{1}"
+msgstr ""
+
 #. Key:	DisplayDescription
-#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Abilities/UnitAbility.cpp(128)
-#: Source/KBS/Private/GameMechanics/Units/Abilities/UnitAbility.cpp(128)
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Abilities/UnitAbility.cpp(133)
+#: Source/KBS/Private/GameMechanics/Units/Abilities/UnitAbility.cpp(133)
 msgctxt "UnitAbility,DisplayDescription"
 msgid "{0} - {1}"
 msgstr "{0} - {1}"
@@ -1350,12 +1427,180 @@ msgctxt "KBS,ParalysisDescription"
 msgid "The unit cannot act."
 msgstr "Отряд не может действовать."
 
+#. Key:	ReactionTagNesting
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(108)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(108)
+msgctxt "UnitRigValidation,ReactionTagNesting"
+msgid "'{0}': cue reaction {1} uses state tag '{2}', which must be nested as Visual.<Group>.<State>."
+msgstr ""
+
+#. Key:	ReactionTagUnused
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(121)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(121)
+msgctxt "UnitRigValidation,ReactionTagUnused"
+msgid "'{0}': cue reaction {1} uses tag '{2}' that no mesh of this rig shows on."
+msgstr ""
+
+#. Key:	TransitionNoMontage
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(130)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(130)
+msgctxt "UnitRigValidation,TransitionNoMontage"
+msgid "'{0}': state '{1}' transition '{2}' has no montage in this rig's animation set."
+msgstr ""
+
+#. Key:	MeshNotSet
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(37)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(37)
+msgctxt "UnitRigValidation,MeshNotSet"
+msgid "'{0}': mesh {1} has no asset set."
+msgstr ""
+
+#. Key:	PrimaryConditional
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(45)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(45)
+msgctxt "UnitRigValidation,PrimaryConditional"
+msgid "'{0}': primary mesh {1} must always be visible (VisibleWhen is set)."
+msgstr ""
+
+#. Key:	PrimaryNotSkeletal
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(49)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(49)
+msgctxt "UnitRigValidation,PrimaryNotSkeletal"
+msgid "'{0}': primary mesh {1} must be a skeletal mesh."
+msgstr ""
+
+#. Key:	SkeletonMismatch
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(61)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(61)
+msgctxt "UnitRigValidation,SkeletonMismatch"
+msgid "'{0}': skeletal mesh {1} uses a different skeleton; it follows the primary by bone name only."
+msgstr ""
+
+#. Key:	PrimaryCount
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(67)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(67)
+msgctxt "UnitRigValidation,PrimaryCount"
+msgid "'{0}': exactly one primary skeletal mesh is required (found {1})."
+msgstr ""
+
+#. Key:	NoAnimClass
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(71)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(71)
+msgctxt "UnitRigValidation,NoAnimClass"
+msgid "'{0}': AnimationClass is not set."
+msgstr ""
+
+#. Key:	ReactionNoCue
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(84)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(84)
+msgctxt "UnitRigValidation,ReactionNoCue"
+msgid "'{0}': cue reaction {1} has no cue tag."
+msgstr ""
+
+#. Key:	ReactionUngatedCue
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(91)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(91)
+msgctxt "UnitRigValidation,ReactionUngatedCue"
+msgid "'{0}': cue reaction {1} on '{2}' would be ignored: reactions apply to attack cues only."
+msgstr ""
+
+#. Key:	ReactionEmpty
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(98)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitRigDefinition.cpp(98)
+msgctxt "UnitRigValidation,ReactionEmpty"
+msgid "'{0}': cue reaction {1} requires and changes nothing."
+msgstr ""
+
+#. Key:	ReactionConflict
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(108)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(108)
+msgctxt "UnitVisualValidation,ReactionConflict"
+msgid "'{0}': cue '{1}' requires both '{2}' and '{3}' across rigs, which exclude each other."
+msgstr ""
+
+#. Key:	TransitionConflict
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(125)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(125)
+msgctxt "UnitVisualValidation,TransitionConflict"
+msgid "'{0}': rigs map state '{1}' to different transition tags ('{2}' and '{3}')."
+msgstr ""
+
 #. Key:	PortraitCropOutside
-#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(12)
-#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(12)
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(14)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(14)
 msgctxt "UnitVisualValidation,PortraitCropOutside"
 msgid "'{0}': portrait crop circle (center + radius) must lie inside the 0..1 texture space."
 msgstr "'{0}': круг обрезки портрета (центр + радиус) должен лежать внутри пространства текстуры 0..1."
+
+#. Key:	CueNoAnchorMontage
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(153)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(153)
+msgctxt "UnitVisualValidation,CueNoAnchorMontage"
+msgid "'{0}': anchor animation set has no montage for cue '{1}' (or a parent tag), so the anchor cannot drive it."
+msgstr ""
+
+#. Key:	DefaultTagConflict
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(177)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(177)
+msgctxt "UnitVisualValidation,DefaultTagConflict"
+msgid "'{0}': default visual tags '{1}' and '{2}' exclude each other."
+msgstr ""
+
+#. Key:	DefaultTagUnused
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(205)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(205)
+msgctxt "UnitVisualValidation,DefaultTagUnused"
+msgid "'{0}': default visual tag '{1}' is not used by any rig mesh or reaction."
+msgstr ""
+
+#. Key:	RigIdNone
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(33)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(33)
+msgctxt "UnitVisualValidation,RigIdNone"
+msgid "'{0}': every rig slot needs a RigId."
+msgstr ""
+
+#. Key:	RigIdDuplicate
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(38)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(38)
+msgctxt "UnitVisualValidation,RigIdDuplicate"
+msgid "'{0}': RigId '{1}' is used by more than one slot."
+msgstr ""
+
+#. Key:	RigNotSet
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(42)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(42)
+msgctxt "UnitVisualValidation,RigNotSet"
+msgid "'{0}': slot '{1}' has no Rig."
+msgstr ""
+
+#. Key:	ParentMissing
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(57)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(57)
+msgctxt "UnitVisualValidation,ParentMissing"
+msgid "'{0}': slot '{1}' refers to missing parent rig '{2}'."
+msgstr ""
+
+#. Key:	ParentCycle
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(66)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(66)
+msgctxt "UnitVisualValidation,ParentCycle"
+msgid "'{0}': slot '{1}' is part of a parent cycle."
+msgstr ""
+
+#. Key:	TooDeep
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(70)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(70)
+msgctxt "UnitVisualValidation,TooDeep"
+msgid "'{0}': slot '{1}' is nested deeper than {2} levels."
+msgstr ""
+
+#. Key:	AnchorMissing
+#. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(77)
+#: Source/KBS/Private/GameMechanics/Units/Components/UnitVisualDefinition.cpp(77)
+msgctxt "UnitVisualValidation,AnchorMissing"
+msgid "'{0}': AnchorRigId '{1}' does not name a rig slot."
+msgstr ""
 
 #. Key:	DamageSource_None
 #. SourceLocation:	Source/KBS/Private/GameplayTypes/AbilityTypesLibrary.cpp(11)
@@ -1617,22 +1862,22 @@ msgid "Empty Cell Or Enemy"
 msgstr "Пустая клетка или враг"
 
 #. Key:	Miss
-#. SourceLocation:	Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(123)
-#: Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(123)
+#. SourceLocation:	Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(116)
+#: Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(116)
 msgctxt "CombatStepConverter,Miss"
 msgid "Miss"
 msgstr "Промах"
 
 #. Key:	Immune
-#. SourceLocation:	Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(127)
-#: Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(127)
+#. SourceLocation:	Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(120)
+#: Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(120)
 msgctxt "CombatStepConverter,Immune"
 msgid "Immune"
 msgstr "Иммунитет"
 
 #. Key:	Warded
-#. SourceLocation:	Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(131)
-#: Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(131)
+#. SourceLocation:	Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(124)
+#: Source/KBS/Private/Presentation/Tactical/Converters/CombatStepConverter.cpp(124)
 msgctxt "CombatStepConverter,Warded"
 msgid "Warded"
 msgstr "Оберег"
@@ -1659,29 +1904,29 @@ msgid "Spawned"
 msgstr "Появился"
 
 #. Key:	ArmourValue
-#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(59)
-#: Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(59)
+#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(60)
+#: Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(60)
 msgctxt "Armour,ArmourValue"
 msgid "armour {0}%"
 msgstr "броня {0}%"
 
 #. Key:	Ward
-#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(62)
-#: Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(62)
+#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(63)
+#: Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(63)
 msgctxt "Armour,Ward"
 msgid "ward"
 msgstr "оберег"
 
 #. Key:	Immunity
-#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(66)
-#: Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(66)
+#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(67)
+#: Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(67)
 msgctxt "Armour,Immunity"
 msgid "immunity"
 msgstr "иммунитет"
 
 #. Key:	Tooltip
-#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(68)
-#: Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(68)
+#. SourceLocation:	Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(69)
+#: Source/KBS/Private/UI/Common/Widgets/ArmourShieldWidget.cpp(69)
 msgctxt "Armour,Tooltip"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
@@ -1778,64 +2023,113 @@ msgid "{0}  [large]"
 msgstr "{0}  [большой]"
 
 #. Key:	Draw
-#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(19)
-#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(19)
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(26)
+#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(26)
 msgctxt "BattleResultPopup,Draw"
 msgid "Draw"
 msgstr "Ничья"
 
 #. Key:	AI
-#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(22)
-#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(22)
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(29)
+#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(29)
 msgctxt "BattleResultPopup,AI"
 msgid "AI"
 msgstr "ИИ"
 
 #. Key:	You
-#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(22)
-#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(22)
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(29)
+#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(29)
 msgctxt "BattleResultPopup,You"
 msgid "you"
 msgstr "вы"
 
 #. Key:	Winner
-#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(23)
-#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(23)
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(30)
+#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(30)
 msgctxt "BattleResultPopup,Winner"
 msgid "{0} wins ({1})"
 msgstr "Победа: {0} ({1})"
 
 #. Key:	Explanation
-#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(26)
-#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(26)
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(33)
+#: Source/KBS/Private/UI/Tactical/HUD/Popups/BattleResultPopup.cpp(33)
 msgctxt "BattleResultPopup,Explanation"
 msgid "The battle is over. Leave combat to return to team setup and build another fight."
 msgstr "Бой окончен. Покиньте бой, чтобы вернуться к расстановке и собрать новый бой."
 
+#. Key:	MixedEffectsTooltip
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(160)
+#: Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(160)
+msgctxt "UnitTeamSlot,MixedEffectsTooltip"
+msgid "Beneficial and harmful effects"
+msgstr "Полезные и вредные эффекты"
+
+#. Key:	PositiveEffectsTooltip
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(162)
+#: Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(162)
+msgctxt "UnitTeamSlot,PositiveEffectsTooltip"
+msgid "Beneficial effects"
+msgstr "Полезные эффекты"
+
+#. Key:	NegativeEffectsTooltip
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(163)
+#: Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(163)
+msgctxt "UnitTeamSlot,NegativeEffectsTooltip"
+msgid "Harmful effects"
+msgstr "Вредные эффекты"
+
+#. Key:	DefendingTooltip
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(43)
+#: Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(43)
+msgctxt "UnitTeamSlot,DefendingTooltip"
+msgid "Defending"
+msgstr "В обороне"
+
+#. Key:	WaitingTooltip
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(44)
+#: Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(44)
+msgctxt "UnitTeamSlot,WaitingTooltip"
+msgid "Waited this turn"
+msgstr "Ожидал в этом ходу"
+
+#. Key:	WardTooltip
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(45)
+#: Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(45)
+msgctxt "UnitTeamSlot,WardTooltip"
+msgid "Protected by wards"
+msgstr "Защищён оберегами"
+
+#. Key:	FlankDelayTooltip
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(46)
+#: Source/KBS/Private/UI/Tactical/HUD/Slots/UnitTeamSlot.cpp(46)
+msgctxt "UnitTeamSlot,FlankDelayTooltip"
+msgid "Turns until the flanking unit arrives"
+msgstr "Ходов до прибытия обходящего отряда"
+
 #. Key:	Tooltip
-#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Snapshots/ActiveAbilitySlotSnapshot.cpp(36)
-#: Source/KBS/Private/UI/Tactical/HUD/Snapshots/ActiveAbilitySlotSnapshot.cpp(36)
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Snapshots/ActiveAbilitySlotSnapshot.cpp(38)
+#: Source/KBS/Private/UI/Tactical/HUD/Snapshots/ActiveAbilitySlotSnapshot.cpp(38)
 msgctxt "ActiveAbilitySlotSnapshot,Tooltip"
 msgid "{0}\n{1}\n{2}"
 msgstr "{0}\n{1}\n{2}"
 
 #. Key:	MaxHealth
-#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Widgets/MedallionWidget.cpp(79)
-#: Source/KBS/Private/UI/Tactical/HUD/Widgets/MedallionWidget.cpp(79)
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/HUD/Widgets/MedallionWidget.cpp(94)
+#: Source/KBS/Private/UI/Tactical/HUD/Widgets/MedallionWidget.cpp(94)
 msgctxt "Medallion,MaxHealth"
 msgid "/{0}"
 msgstr "/{0}"
 
 #. Key:	PassiveTooltip
-#. SourceLocation:	Source/KBS/Private/UI/Tactical/ViewModels/UnitViewModel.cpp(264)
-#: Source/KBS/Private/UI/Tactical/ViewModels/UnitViewModel.cpp(264)
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/ViewModels/PassiveAbilityViewModel.cpp(11)
+#: Source/KBS/Private/UI/Tactical/ViewModels/PassiveAbilityViewModel.cpp(11)
 msgctxt "UnitViewModel,PassiveTooltip"
 msgid "{0}\n{1}"
 msgstr "{0}\n{1}"
 
 #. Key:	DamageTypeSeparator
-#. SourceLocation:	Source/KBS/Private/UI/Tactical/ViewModels/UnitViewModel.cpp(297)
-#: Source/KBS/Private/UI/Tactical/ViewModels/UnitViewModel.cpp(297)
+#. SourceLocation:	Source/KBS/Private/UI/Tactical/ViewModels/UnitViewModel.cpp(321)
+#: Source/KBS/Private/UI/Tactical/ViewModels/UnitViewModel.cpp(321)
 msgctxt "UnitViewModel,DamageTypeSeparator"
 msgid " + "
 msgstr " + "
