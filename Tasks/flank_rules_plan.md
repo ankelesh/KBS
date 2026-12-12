@@ -1,5 +1,7 @@
 # KBS: unified flank rules (`FFlankRules`)
 
+**Superseded 2026-12-12 by `flank_mechanics_plan.md`** (additive pricing, air discounts). Kept for history.
+
 Supersedes the step 1 decision in `flank_refactor_plan.md` (delay depends on the cell the unit moves FROM). New rule: the price depends on the DESTINATION cell.
 
 ## Goal

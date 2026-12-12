@@ -5,26 +5,24 @@ When an item is done, delete it here; when the section is empty, move the source
 
 ## A. `flank_refactor_plan.md`
 Code for all 6 steps is present in the tree (flank gate, melee block, weapon selection, `CanAct` without `FlankDelay`, inventory fallback). Only verification is left.
+Pricing, reach and delay ticking were replaced by `flank_mechanics_plan.md` (done and confirmed in PIE 2026-12-12).
 
 ### Code spot-checks (read, no build)
-- [x] Step 1: `MoveUnit` rule confirmed 2026-12-11: the delay depends on the cell moved from (entrance -> rear = rear delay, all other flank moves = entrance delay). Plan updated; fields renamed `FlankArrivalDelay` / `FlankAdvanceDelay`, accessor is `AUnit::GetFlankDelay(From)`. Ground -> rear is offered only from the cell beside the entrance (`AppendFlankCells`).
-- [ ] Step 1: `TeleportUnit` clears the delay when leaving the flank (line ~261 looks like it does).
 - [ ] Step 4: `UAutoAttackAbility::CanExecute(TargetCell)` rejects a target with no suitable weapon (`Execute` already returns `MakeFail()` on a null weapon).
 - [ ] Step 5: no other code relies on "flanking = cannot act" (grep `CanAct`, `CanMove`, `OwnerCanAct`; `UnitActState.cpp` already checks `IsFlankDelayed`).
 
 ### Runtime checks (PIE or tests; the plan's "Проверка" list)
-- [ ] Ordinary flanking unit: no available abilities, turn is skipped.
+No ability asset has `bUsableWhileFlanking` yet, so the checks that need one cannot be run with current data.
 - [ ] Ability with `bUsableWhileFlanking`: usable on and off the flank, the player gets the turn.
 - [ ] Only allowed ability is in the spellbook: unit gets the turn, no crash.
 - [ ] Allowed melee ability on the flank: no targets.
 - [ ] Unit with melee + ranged on the flank: ranged hits the neighbour, ranged hits a flanking neighbour.
 - [ ] Allowed move from flank to centre: delay reset.
-- [ ] Different entrance / rear values: entrance -> rear gives the rear delay; ground -> entrance, ground -> rear (from beside the entrance) and rear -> entrance give the entrance delay.
 - [ ] Pinned, Silenced, Disoriented, TurnBlocked, Fleeing behave as before.
-- [ ] Optional: unit tests for `PassesFlankGate` and the targeting rules (need a world with `AUnit`, same blocker as the visual gate tests).
+- [ ] Optional: unit tests for `PassesFlankGate` and the targeting rules (`MovementBoardFixture.h` provides a world with `AUnit`).
 
 ### Do not change (from the plan)
-Tick on the move turn (N delay = N-1 skipped turns), Wait on the flank ticking twice, AI ignoring flank abilities, no new HUD indicators.
+AI ignoring flank abilities, no new HUD indicators.
 
 ## B. `unit_visual_rigs_plan.md` (phase 9 tail)
 - [ ] Tick the phase 9 checkboxes already fixed per the "fix status" block, so the list shows only real leftovers.

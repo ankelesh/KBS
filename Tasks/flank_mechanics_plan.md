@@ -111,6 +111,7 @@ Done 2026-12-12: 89 of 89 tests pass, confirmed in PIE. No ability asset is usab
 - Test: a delayed unit that waits keeps its value.
 
 ### 6. Verification and cleanup
+Done 2026-12-12: confirmed in PIE; docs updated.
 - PIE: landing with 0 delay allows the attack; with positive delay it does not, and the turn ends without a stuck state.
 - PIE: each row of the price table once; delayed rear -> entrance is refused without a flank-usable movement ability.
 - Update `task_recheck_plan.md` section A; mark `flank_rules_plan.md` superseded.
