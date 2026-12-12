@@ -55,7 +55,7 @@ struct KBS_API FArmourConfig
 	TArray<int32> QuarterThresholds = { 30, 60, 90 };
 };
 
-// Shared look of armour shields. Lives in the HUD visual definition.
+// Shared look of armour shields. Lives in the HUD theme.
 USTRUCT(BlueprintType)
 struct KBS_API FArmourStyle
 {
@@ -64,19 +64,4 @@ struct KBS_API FArmourStyle
 	// Shield material. Required params: "Fill" (0..1, bottom-up), "Color" (vector), "Framed" (0/1)
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	TObjectPtr<UMaterialInterface> ShieldMaterial = nullptr;
-
-	// Slots shown by the armour row, in display order
-	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	TArray<EDamageSource> SlotOrder = {
-		EDamageSource::Physical, EDamageSource::Fire, EDamageSource::Earth, EDamageSource::Air,
-		EDamageSource::Water, EDamageSource::Death, EDamageSource::Mind
-	};
-
-	// Must contain every source in SlotOrder; also used for weapon badges
-	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	TMap<EDamageSource, FLinearColor> SourceColors;
-
-	// Ascending armour percents; reaching each one fills one more quarter above the first (any positive armour fills one)
-	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	TArray<int32> QuarterThresholds = { 30, 60, 90 };
 };

@@ -24,17 +24,6 @@ struct FCombatLogStyle
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (ClampMin = "1"))
 	int32 FontSize = 10;
 
-	// The player toggles the log with its button
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	bool bCollapsedByDefault = false;
-
-	// Toggle captions: shown while the log is expanded / collapsed
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	FText CollapseCaption = NSLOCTEXT("KBS", "CombatLogCollapse", "Collapse ^");
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	FText ExpandCaption = NSLOCTEXT("KBS", "CombatLogExpand", "Combat log v");
-
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FSlateBrush FrameBrush;
 };
@@ -44,10 +33,6 @@ struct FAbilityTipStyle
 {
 	GENERATED_BODY()
 
-	// The player can still toggle the card with its button
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	bool bCollapsedByDefault = false;
-
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FSlateBrush CardBrush;
 };
@@ -56,13 +41,6 @@ USTRUCT(BlueprintType)
 struct FTeamPanelStyle
 {
 	GENERATED_BODY()
-
-	// Toggle captions for the player's / the opposing team
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	FText AllyTeamName = NSLOCTEXT("KBS", "TeamPanelAllies", "Allies");
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	FText EnemyTeamName = NSLOCTEXT("KBS", "TeamPanelEnemies", "Enemies");
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FSlateBrush FrameBrush;

@@ -34,7 +34,7 @@ struct KBS_API FWeaponConfig
 	TMap<ETargetReach, FText> TargetLabels;
 };
 
-// Shared look of weapon badges. Source colours come from FArmourStyle.
+// Shared look of weapon badges. Source colours come from FDamageSourceColors.
 USTRUCT(BlueprintType)
 struct KBS_API FWeaponBadgeStyle
 {
@@ -45,8 +45,4 @@ struct KBS_API FWeaponBadgeStyle
 	// Gradient material. Required params: "Count" (scalar), "Color0".."Color7" (vectors)
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	TObjectPtr<UMaterialInterface> GradientMaterial = nullptr;
-
-	// Short target label; must contain every reach used by weapons
-	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	TMap<ETargetReach, FText> TargetLabels;
 };

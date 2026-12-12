@@ -8,7 +8,7 @@
 class UHorizontalBox;
 class UArmourShieldWidget;
 
-// Row of armour shields, one per FArmourStyle::SlotOrder entry. Setups are expected in the same order.
+// Row of armour shields, one per FArmourConfig::SlotOrder entry. Setups are expected in the same order.
 UCLASS(Blueprintable)
 class KBS_API UArmourRowWidget : public UUserWidget
 {
@@ -17,7 +17,7 @@ class KBS_API UArmourRowWidget : public UUserWidget
 public:
 	// Creates one shield per slot
 	UFUNCTION(BlueprintCallable, Category = "Armour Row")
-	void SetStyle(const FArmourStyle& Style);
+	void SetStyle(const FArmourStyle& Style, const FDamageSourceColors& Colors, const FArmourConfig& Config);
 
 	UFUNCTION(BlueprintCallable, Category = "Armour Row")
 	void ApplySetup(const TArray<FArmourShieldSetup>& Setups);

@@ -22,12 +22,12 @@ namespace
 	}
 }
 
-void UWeaponBadgeWidget::SetStyle(const FWeaponBadgeStyle& NewStyle, const TMap<EDamageSource, FLinearColor>& DamageSourceColors)
+void UWeaponBadgeWidget::SetStyle(const FWeaponBadgeStyle& Style, const FDamageSourceColors& Colors, const FWeaponConfig& Config)
 {
-	checkf(NewStyle.GradientMaterial, TEXT("UWeaponBadgeWidget: GradientMaterial is required"));
-	TargetLabels = NewStyle.TargetLabels;
-	SourceColors = DamageSourceColors;
-	GradientMaterial = UMaterialInstanceDynamic::Create(NewStyle.GradientMaterial, this);
+	checkf(Style.GradientMaterial, TEXT("UWeaponBadgeWidget: GradientMaterial is required"));
+	TargetLabels = Config.TargetLabels;
+	SourceColors = Colors.Colors;
+	GradientMaterial = UMaterialInstanceDynamic::Create(Style.GradientMaterial, this);
 	BackgroundImage->SetBrushFromMaterial(GradientMaterial);
 }
 

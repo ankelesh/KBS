@@ -17,7 +17,7 @@ class KBS_API UArmourShieldWidget : public UUserWidget
 
 public:
 	UFUNCTION(BlueprintCallable, Category = "Armour Shield")
-	void SetStyle(const FArmourStyle& Style);
+	void SetStyle(const FArmourStyle& Style, const FDamageSourceColors& Colors, const FArmourConfig& Config);
 
 	UFUNCTION(BlueprintCallable, Category = "Armour Shield")
 	void ApplySetup(const FArmourShieldSetup& Setup);

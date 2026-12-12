@@ -10,12 +10,12 @@ namespace
 	const FName FramedParam(TEXT("Framed"));
 }
 
-void UArmourShieldWidget::SetStyle(const FArmourStyle& Style)
+void UArmourShieldWidget::SetStyle(const FArmourStyle& Style, const FDamageSourceColors& Colors, const FArmourConfig& Config)
 {
 	checkf(Style.ShieldMaterial, TEXT("UArmourShieldWidget: Style.ShieldMaterial is required"));
-	checkf(Style.QuarterThresholds.Num() == 3, TEXT("UArmourShieldWidget: Style.QuarterThresholds needs 3 entries"));
-	SourceColors = Style.SourceColors;
-	QuarterThresholds = Style.QuarterThresholds;
+	checkf(Config.QuarterThresholds.Num() == 3, TEXT("UArmourShieldWidget: Config.QuarterThresholds needs 3 entries"));
+	SourceColors = Colors.Colors;
+	QuarterThresholds = Config.QuarterThresholds;
 	ShieldMaterial = UMaterialInstanceDynamic::Create(Style.ShieldMaterial, this);
 	ShieldImage->SetBrushFromMaterial(ShieldMaterial);
 }

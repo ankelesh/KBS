@@ -1,5 +1,5 @@
 #include "UI/Common/HUD/UnitPortrait.h"
-#include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "GameMechanics/Units/Unit.h"
 #include "GameMechanics/Units/Components/Config/UnitVisualDefinition.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -19,10 +19,10 @@ void UnitPortrait::ApplyCrop(UMaterialInstanceDynamic* Material, UTexture2D* Por
 	Material->SetScalarParameterValue(RadiusParam, Radius);
 }
 
-UMaterialInstanceDynamic* UnitPortrait::Bind(UImage* Image, const UHudVisualDefinition* HudVisual, UObject* Outer)
+UMaterialInstanceDynamic* UnitPortrait::Bind(UImage* Image, const UTacticalHudTheme* Theme, UObject* Outer)
 {
-	checkf(HudVisual->SquarePortraitMaterial, TEXT("UnitPortrait: SquarePortraitMaterial is not set in the HUD visual definition"));
-	UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(HudVisual->SquarePortraitMaterial, Outer);
+	checkf(Theme->SquarePortraitMaterial, TEXT("UnitPortrait: SquarePortraitMaterial is not set in the HUD theme"));
+	UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(Theme->SquarePortraitMaterial, Outer);
 	Image->SetBrushFromMaterial(Material);
 	Image->SetRenderTransformPivot(FVector2D(0.5, 0.5));
 	return Material;

@@ -7,7 +7,7 @@
 #include "UnitSpellbookPopup.generated.h"
 
 class UAbilityViewModel;
-class UHudVisualDefinition;
+class UTacticalHudTheme;
 class UImage;
 class UActiveAbilitySlot;
 class UAbilityTipPanel;
@@ -34,7 +34,7 @@ public:
 	// An ability was chosen; the popup asks to close right after
 	FOnAbilityRequested OnAbilityRequested;
 
-	void SetStyle(const UHudVisualDefinition* Visual);
+	void SetStyle(const UTacticalHudTheme* Theme);
 
 	// Regenerates the slots from the unit's current spellbook
 	void SetupFromUnit(const UUnitViewModel* Unit);

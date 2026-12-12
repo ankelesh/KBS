@@ -1,5 +1,5 @@
 #include "UI/Tactical/HUD/Slots/UnitTeamSlot.h"
-#include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "UI/Common/HUD/UnitPortrait.h"
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "Components/Image.h"
@@ -21,19 +21,19 @@ void UUnitTeamSlot::NativeDestruct()
 	Super::NativeDestruct();
 }
 
-void UUnitTeamSlot::SetStyle(const UHudVisualDefinition* InHudVisual)
+void UUnitTeamSlot::SetStyle(const UTacticalHudTheme* InTheme)
 {
-	checkf(InHudVisual, TEXT("UUnitTeamSlot: HUD visual definition is null"));
-	HudVisual = InHudVisual;
+	checkf(InTheme, TEXT("UUnitTeamSlot: HUD theme is null"));
+	Theme = InTheme;
 
-	const FStatusIndicatorStyle& Status = HudVisual->StatusIndicators;
-	const FEffectSemaphoreStyle& Semaphore = HudVisual->EffectSemaphore;
+	const FStatusIndicatorStyle& Status = Theme->StatusIndicators;
+	const FEffectSemaphoreStyle& Semaphore = Theme->EffectSemaphore;
 	checkf(Semaphore.PositiveIcon && Semaphore.NegativeIcon && Semaphore.MixedIcon
 			&& Status.DefendingIcon && Status.WaitingIcon,
-		TEXT("UUnitTeamSlot: indicator icons are not set in the HUD visual definition"));
+		TEXT("UUnitTeamSlot: indicator icons are not set in the HUD theme"));
 
-	HudVisual->UnitNameText.ApplyTo(*Name);
-	PortraitMaterial = UnitPortrait::Bind(Portrait, HudVisual, this);
+	Theme->UnitNameText.ApplyTo(*Name);
+	PortraitMaterial = UnitPortrait::Bind(Portrait, Theme, this);
 	DefendingIcon->SetBrushFromTexture(Status.DefendingIcon);
 	DefendingIcon->SetColorAndOpacity(Status.IconColor);
 	WaitingIcon->SetBrushFromTexture(Status.WaitingIcon);
@@ -50,7 +50,7 @@ void UUnitTeamSlot::SetStyle(const UHudVisualDefinition* InHudVisual)
 void UUnitTeamSlot::SetViewModel(UUnitViewModel* InUnit)
 {
 	checkf(InUnit, TEXT("UUnitTeamSlot: unit ViewModel is null"));
-	checkf(HudVisual, TEXT("UUnitTeamSlot: SetStyle must precede SetViewModel"));
+	checkf(Theme, TEXT("UUnitTeamSlot: SetStyle must precede SetViewModel"));
 
 	Bindings.Reset();
 	Unit = InUnit;
@@ -89,13 +89,13 @@ void UUnitTeamSlot::HandlePortraitChanged()
 
 void UUnitTeamSlot::HandleActStateChanged()
 {
-	Frame->SetColorAndOpacity(HudVisual->Medallion.ActColor(Unit->GetActState()));
+	Frame->SetColorAndOpacity(Theme->ActStateColors.ActColor(Unit->GetActState()));
 }
 
 void UUnitTeamSlot::HandleHealthChanged()
 {
 	const FUnitHealthView& Health = Unit->GetHealth();
-	const FHealthOverlayStyle& Style = HudVisual->HealthOverlay;
+	const FHealthOverlayStyle& Style = Theme->HealthOverlay;
 
 	// Lost health grows the overlay from the bottom up
 	float OverlayFill = 1.0f;
@@ -117,7 +117,7 @@ void UUnitTeamSlot::HandleHealthChanged()
 void UUnitTeamSlot::HandleEffectsChanged()
 {
 	const FUnitEffectSummary& Effects = Unit->GetEffects();
-	UTexture2D* Icon = HudVisual->EffectSemaphore.IconFor(Effects.bPositive, Effects.bNegative);
+	UTexture2D* Icon = Theme->EffectSemaphore.IconFor(Effects.bPositive, Effects.bNegative);
 	if (Icon)
 	{
 		EffectSemaphore->SetBrushFromTexture(Icon);

@@ -3,6 +3,7 @@
 #include "Components/Border.h"
 #include "Components/Button.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "UI/Tactical/ViewModels/BattleViewModel.h"
 
 void UTurnCounterLabel::NativeConstruct()
@@ -19,18 +20,18 @@ void UTurnCounterLabel::NativeDestruct()
 	Super::NativeDestruct();
 }
 
-void UTurnCounterLabel::SetStyle(const UHudVisualDefinition* InHudVisual)
+void UTurnCounterLabel::SetStyle(const UTacticalHudTheme* Theme, const UHudVisualDefinition* InHudVisual)
 {
 	checkf(InHudVisual, TEXT("UTurnCounterLabel: HUD visual definition is null"));
 	HudVisual = InHudVisual;
-	TurnBorder->SetBrush(HudVisual->TurnQueue.TurnLabelBrush);
-	Explanation->SetText(HudVisual->TurnQueue.TurnCaption);
+	TurnBorder->SetBrush(Theme->TurnQueue.TurnLabelBrush);
+	Explanation->SetText(HudVisual->TurnQueueConfig.TurnCaption);
 }
 
 void UTurnCounterLabel::SetCollapsed(const bool bCollapsed)
 {
 	checkf(HudVisual, TEXT("UTurnCounterLabel: SetStyle must precede SetCollapsed"));
-	ToggleGlyph->SetText(bCollapsed ? HudVisual->TurnQueue.ExpandGlyph : HudVisual->TurnQueue.CollapseGlyph);
+	ToggleGlyph->SetText(bCollapsed ? HudVisual->TurnQueueConfig.ExpandGlyph : HudVisual->TurnQueueConfig.CollapseGlyph);
 }
 
 void UTurnCounterLabel::HandleToggleClicked()

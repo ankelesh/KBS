@@ -10,7 +10,7 @@ class UUnitTeamSlot;
 class UUnitViewModel;
 class UUniformGridPanel;
 class USizeBox;
-class UHudVisualDefinition;
+class UTacticalHudTheme;
 
 // Fixed grid of unit slots matching the deployable area. Units beyond it (summons) go to a separate grid below,
 // which shows one extra row and scrolls beyond that. The base grid itself never scrolls.
@@ -24,7 +24,7 @@ public:
 	FOnUnitDetailsRequested OnDetailsRequested;
 
 	// Must be called before SetTeam
-	void SetStyle(const UHudVisualDefinition* InHudVisual);
+	void SetStyle(const UTacticalHudTheme* InTheme);
 
 	// Units in team order
 	void SetTeam(const TArray<TObjectPtr<UUnitViewModel>>& Units);
@@ -68,7 +68,7 @@ private:
 	void HandleDetailsRequested(UUnitViewModel* Unit);
 
 	UPROPERTY(Transient)
-	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
+	TObjectPtr<const UTacticalHudTheme> Theme = nullptr;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UUnitTeamSlot>> Slots;

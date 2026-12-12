@@ -6,7 +6,7 @@
 class AUnit;
 class UImage;
 class UTexture2D;
-class UHudVisualDefinition;
+class UTacticalHudTheme;
 class UMaterialInstanceDynamic;
 
 // Everything a portrait image needs; the portrait itself never reads gameplay data
@@ -38,7 +38,7 @@ namespace UnitPortrait
 	KBS_API void ApplyCrop(UMaterialInstanceDynamic* Material, UTexture2D* Portrait, const FVector2D& Center, float Radius);
 
 	// Binds a fresh square-crop material instance to the image
-	KBS_API UMaterialInstanceDynamic* Bind(UImage* Image, const UHudVisualDefinition* HudVisual, UObject* Outer);
+	KBS_API UMaterialInstanceDynamic* Bind(UImage* Image, const UTacticalHudTheme* Theme, UObject* Outer);
 
 	KBS_API void Apply(UImage* Image, UMaterialInstanceDynamic* Material, const FUnitPortraitData& Data);
 }

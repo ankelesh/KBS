@@ -7,6 +7,7 @@
 
 class UBattleViewModel;
 class UHudVisualDefinition;
+class UTacticalHudTheme;
 class UButton;
 class UTextBlock;
 
@@ -23,7 +24,7 @@ public:
 	FOnTurnCounterToggleClicked OnToggleClicked;
 
 	// Must be called before SetCollapsed
-	void SetStyle(const UHudVisualDefinition* InHudVisual);
+	void SetStyle(const UTacticalHudTheme* Theme, const UHudVisualDefinition* InHudVisual);
 
 	// Switches the glyph under the turn number
 	void SetCollapsed(bool bCollapsed);

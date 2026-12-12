@@ -1,5 +1,4 @@
 #include "UI/Tactical/HUD/Tables/TeamTable.h"
-#include "UI/Common/HUD/HudVisualDefinition.h"
 #include "UI/Tactical/HUD/Slots/UnitTeamSlot.h"
 #include "Components/UniformGridPanel.h"
 #include "Components/UniformGridSlot.h"
@@ -26,15 +25,15 @@ void UTeamTable::NativeDestruct()
 	Super::NativeDestruct();
 }
 
-void UTeamTable::SetStyle(const UHudVisualDefinition* InHudVisual)
+void UTeamTable::SetStyle(const UTacticalHudTheme* InTheme)
 {
-	checkf(InHudVisual, TEXT("UTeamTable: HUD visual definition is null"));
-	HudVisual = InHudVisual;
+	checkf(InTheme, TEXT("UTeamTable: HUD theme is null"));
+	Theme = InTheme;
 }
 
 void UTeamTable::SetTeam(const TArray<TObjectPtr<UUnitViewModel>>& Units)
 {
-	checkf(HudVisual, TEXT("UTeamTable: SetStyle must precede SetTeam"));
+	checkf(Theme, TEXT("UTeamTable: SetStyle must precede SetTeam"));
 	Clear();
 
 	for (UUnitViewModel* Unit : Units)
@@ -61,7 +60,7 @@ void UTeamTable::Clear()
 void UTeamTable::AddSlot(UUnitViewModel* Unit)
 {
 	UUnitTeamSlot* TeamSlot = CreateWidget<UUnitTeamSlot>(this, SlotClass);
-	TeamSlot->SetStyle(HudVisual);
+	TeamSlot->SetStyle(Theme);
 	TeamSlot->SetViewModel(Unit);
 	TeamSlot->OnDetailsRequested.AddUObject(this, &UTeamTable::HandleDetailsRequested);
 

@@ -5,6 +5,7 @@
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "Components/Border.h"
 #include "Components/WidgetSwitcher.h"
 #include "Components/CheckBox.h"
@@ -42,25 +43,25 @@ void UTeamPanel::NativeDestruct()
 
 void UTeamPanel::Init(const FTacticalHudContext& Context)
 {
-	HudVisual = Context.Visual;
+	Theme = Context.Theme;
 	ViewModels = Context.ViewModels;
 	Battle = ViewModels->GetBattle();
 
-	PanelBackground->SetBrush(HudVisual->TeamPanel.FrameBrush);
+	PanelBackground->SetBrush(Theme->TeamPanel.FrameBrush);
 	for (UCheckBox* Toggle : {EnemyToggle.Get(), AllyToggle.Get()})
 	{
 		FCheckBoxStyle TabStyle = Toggle->GetWidgetStyle();
-		const FSlateBrush& Tab = HudVisual->TeamPanel.TabBrush;
-		const FSlateBrush& Checked = HudVisual->TeamPanel.TabCheckedBrush;
+		const FSlateBrush& Tab = Theme->TeamPanel.TabBrush;
+		const FSlateBrush& Checked = Theme->TeamPanel.TabCheckedBrush;
 		TabStyle.SetUncheckedImage(Tab).SetUncheckedHoveredImage(Tab).SetUncheckedPressedImage(Tab)
 			.SetCheckedImage(Checked).SetCheckedHoveredImage(Checked).SetCheckedPressedImage(Checked);
 		Toggle->SetWidgetStyle(TabStyle);
 	}
 
-	HudVisual->PanelText.ApplyTo(*AllyNameText);
-	HudVisual->PanelText.ApplyTo(*EnemyNameText);
-	AllyNameText->SetText(HudVisual->TeamPanel.AllyTeamName);
-	EnemyNameText->SetText(HudVisual->TeamPanel.EnemyTeamName);
+	Theme->PanelText.ApplyTo(*AllyNameText);
+	Theme->PanelText.ApplyTo(*EnemyNameText);
+	AllyNameText->SetText(Context.Visual->TeamPanelConfig.AllyTeamName);
+	EnemyNameText->SetText(Context.Visual->TeamPanelConfig.EnemyTeamName);
 
 	// Switcher index is the team side
 	TeamSwitcher->ClearChildren();
@@ -79,7 +80,7 @@ UTeamTable* UTeamPanel::CreateTable(const ETeamSide Side)
 {
 	UTeamTable* Table = CreateWidget<UTeamTable>(this, TeamTableClass);
 	TeamSwitcher->AddChild(Table);
-	Table->SetStyle(HudVisual);
+	Table->SetStyle(Theme);
 	Table->SetTeam(ViewModels->GetTeam(Side));
 	Table->OnDetailsRequested.AddUObject(this, &UTeamPanel::HandleDetailsRequested);
 	return Table;

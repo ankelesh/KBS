@@ -1,5 +1,6 @@
 #include "UI/Tactical/HUD/Panels/UnitInfoPanel.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "UI/Common/HUD/ArmourSetup.h"
 #include "UI/Common/Widgets/ArmourRowWidget.h"
 #include "UI/Common/Widgets/StatlineWidget.h"
@@ -25,10 +26,10 @@ void UUnitInfoPanel::NativeConstruct()
 	PassiveSlots.Init(*this, PassiveAbilitySlotClass, *PassiveContainer, nullptr,
 		[](UUserWidget& Hidden) { CastChecked<UPassiveAbilitySlot>(&Hidden)->Unfollow(); });
 	EffectSlots.Init(*this, BattleEffectSlotSnapshotClass, *EffectContainer);
-	// Slots are created on refresh, after Init set HudVisual
+	// Slots are created on refresh, after Init set Theme and HudVisual
 	WeaponBadges.Init(*this, WeaponBadgeClass, *WeaponContainer, [this](UUserWidget& Badge, int32)
 	{
-		CastChecked<UWeaponBadgeWidget>(&Badge)->SetStyle(HudVisual->Weapon, HudVisual->Armour.SourceColors);
+		CastChecked<UWeaponBadgeWidget>(&Badge)->SetStyle(Theme->Weapon, Theme->DamageSources, HudVisual->WeaponConfig);
 	});
 	SetVisibility(ESlateVisibility::Hidden);
 }
@@ -58,13 +59,14 @@ void UUnitInfoPanel::NativeTick(const FGeometry& MyGeometry, const float InDelta
 void UUnitInfoPanel::Init(const FTacticalHudContext& Context)
 {
 	HudVisual = Context.Visual;
+	Theme = Context.Theme;
 	Battle = Context.ViewModels->GetBattle();
 
-	InfoCard->SetBrush(HudVisual->InfoCardBrush);
-	HudVisual->UnitNameText.ApplyTo(*UnitNameText);
-	Medallion->SetStyle(HudVisual->Medallion);
-	ArmourRow->SetStyle(HudVisual->Armour);
-	Statline->SetStyle(HudVisual->Statline);
+	InfoCard->SetBrush(Theme->InfoCardBrush);
+	Theme->UnitNameText.ApplyTo(*UnitNameText);
+	Medallion->SetStyle(Theme->Medallion, Theme->ActStateColors, HudVisual->MedallionConfig);
+	ArmourRow->SetStyle(Theme->Armour, Theme->DamageSources, HudVisual->ArmourConfig);
+	Statline->SetStyle(Theme->Statline);
 
 	BattleBindings.Reset();
 	BattleBindings.Bind(Battle, GetShownUnitField(), this, &ThisClass::HandleShownUnitChanged);
@@ -163,7 +165,7 @@ void UUnitInfoPanel::RefreshPassives()
 
 void UUnitInfoPanel::RefreshArmour()
 {
-	ArmourRow->ApplySetup(ArmourSetup::Arrange(ShownUnit->GetArmour(), HudVisual->Armour));
+	ArmourRow->ApplySetup(ArmourSetup::Arrange(ShownUnit->GetArmour(), HudVisual->ArmourConfig));
 }
 
 void UUnitInfoPanel::RefreshWeapons()

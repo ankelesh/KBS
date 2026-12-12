@@ -5,10 +5,12 @@
 #include "UI/Common/HUD/UnitPortrait.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
-void UMedallionWidget::SetStyle(const FMedallionStyle& NewStyle)
+void UMedallionWidget::SetStyle(const FMedallionStyle& NewStyle, const FActStateColors& NewActColors, const FMedallionConfig& NewConfig)
 {
 	checkf(NewStyle.PortraitMaterial, TEXT("UMedallionWidget: Style.PortraitMaterial is required"));
 	Style = NewStyle;
+	ActColors = NewActColors;
+	Config = NewConfig;
 	PortraitMaterial = UMaterialInstanceDynamic::Create(Style.PortraitMaterial, this);
 	PortraitImage->SetBrushFromMaterial(PortraitMaterial);
 	FrameImage->SetBrush(Style.FrameBrush);
@@ -47,30 +49,25 @@ void UMedallionWidget::ApplyPortrait(const FMedallionSetup& Setup) const
 void UMedallionWidget::ApplyAct(const FMedallionSetup& Setup) const
 {
 	UTexture2D* Glyph = nullptr;
-	FLinearColor Color = FLinearColor::Transparent;
 	switch (Setup.ActState)
 	{
 	case EMedallionActState::CannotAct:
 		Glyph = Style.CannotActGlyph;
-		Color = Style.CannotActColor;
 		break;
 	case EMedallionActState::Acted:
 		Glyph = Style.ActedGlyph;
-		Color = Style.ActedColor;
 		break;
 	case EMedallionActState::CanAct:
 		Glyph = Style.CanActGlyph;
-		Color = Style.CanActColor;
 		break;
 	case EMedallionActState::Flanking:
 		Glyph = Style.FlankingGlyph;
-		Color = Style.FlankingColor;
 		break;
 	default:
 		checkNoEntry();
 	}
 
-	ActBackground->SetColorAndOpacity(Color);
+	ActBackground->SetColorAndOpacity(ActColors.ActColor(Setup.ActState));
 	if (Glyph)
 	{
 		ActGlyph->SetBrushFromTexture(Glyph);
@@ -93,8 +90,8 @@ void UMedallionWidget::ApplyAct(const FMedallionSetup& Setup) const
 void UMedallionWidget::ApplyHealth(const FMedallionSetup& Setup) const
 {
 	const float Ratio = static_cast<float>(Setup.CurrentHealth) / static_cast<float>(Setup.MaxHealth);
-	const FLinearColor& Color = Ratio < Style.LowHealthThreshold ? Style.LowHealthColor
-		: Ratio < Style.MediumHealthThreshold ? Style.MediumHealthColor
+	const FLinearColor& Color = Ratio < Config.LowHealthThreshold ? Style.LowHealthColor
+		: Ratio < Config.MediumHealthThreshold ? Style.MediumHealthColor
 		: Style.HighHealthColor;
 
 	HealthBackground->SetColorAndOpacity(Color);

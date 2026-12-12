@@ -8,6 +8,7 @@
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "GameplayTypes/AbilityTypes.h"
 #include "Components/HorizontalBox.h"
 #include "Components/Button.h"
@@ -57,8 +58,8 @@ void UAbilityPanel::NativeDestruct()
 
 void UAbilityPanel::Init(const FTacticalHudContext& Context)
 {
-	TipPanel->SetStyle(Context.Visual->AbilityTip.CardBrush, Context.Visual->PanelText);
-	TipPanel->SetMinimized(Context.Visual->AbilityTip.bCollapsedByDefault);
+	TipPanel->SetStyle(Context.Theme->AbilityTip.CardBrush, Context.Theme->PanelText);
+	TipPanel->SetMinimized(Context.Visual->AbilityTipConfig.bCollapsedByDefault);
 
 	// Init reruns when the HUD is re-constructed
 	ActiveAbilitySlotsContainer->ClearChildren();

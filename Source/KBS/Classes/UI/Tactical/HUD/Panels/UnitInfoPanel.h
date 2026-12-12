@@ -9,6 +9,7 @@
 #include "UnitInfoPanel.generated.h"
 
 class UHudVisualDefinition;
+class UTacticalHudTheme;
 class UBattleViewModel;
 class UUnitViewModel;
 class UMedallionWidget;
@@ -104,6 +105,9 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
+
+	UPROPERTY(Transient)
+	TObjectPtr<const UTacticalHudTheme> Theme = nullptr;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UBattleViewModel> Battle = nullptr;

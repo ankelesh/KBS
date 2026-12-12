@@ -3,6 +3,7 @@
 #include "Components/TextBlock.h"
 #include "Components/ScrollBox.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "Components/Border.h"
 #include "UI/Tactical/HUD/TacticalHudContext.h"
 #include "UI/Tactical/ViewModels/CombatLogViewModel.h"
@@ -19,18 +20,18 @@ void UCombatLogPanel::Init(const FTacticalHudContext& Context)
 {
 	HudVisual = Context.Visual;
 
-	Frame->SetBrush(HudVisual->CombatLog.FrameBrush);
+	Frame->SetBrush(Context.Theme->CombatLog.FrameBrush);
 
 	FSlateFontInfo Font = LogText->GetFont();
-	Font.Size = HudVisual->CombatLog.FontSize;
+	Font.Size = Context.Theme->CombatLog.FontSize;
 	LogText->SetFont(Font);
 	FSlateFontInfo CaptionFont = ToggleCaption->GetFont();
-	CaptionFont.Size = HudVisual->CombatLog.FontSize;
+	CaptionFont.Size = Context.Theme->CombatLog.FontSize;
 	ToggleCaption->SetFont(CaptionFont);
-	HudVisual->PanelText.ApplyTo(*LogText);
-	HudVisual->PanelText.ApplyTo(*ToggleCaption);
+	Context.Theme->PanelText.ApplyTo(*LogText);
+	Context.Theme->PanelText.ApplyTo(*ToggleCaption);
 
-	SetCollapsed(HudVisual->CombatLog.bCollapsedByDefault);
+	SetCollapsed(HudVisual->CombatLogConfig.bCollapsedByDefault);
 
 	CombatLog = Context.ViewModels->GetCombatLog();
 	Bindings.Reset();
@@ -76,5 +77,5 @@ void UCombatLogPanel::SetCollapsed(const bool bInCollapsed)
 {
 	bCollapsed = bInCollapsed;
 	LogScroll->SetVisibility(bCollapsed ? ESlateVisibility::Collapsed : ESlateVisibility::Visible);
-	ToggleCaption->SetText(bCollapsed ? HudVisual->CombatLog.ExpandCaption : HudVisual->CombatLog.CollapseCaption);
+	ToggleCaption->SetText(bCollapsed ? HudVisual->CombatLogConfig.ExpandCaption : HudVisual->CombatLogConfig.CollapseCaption);
 }

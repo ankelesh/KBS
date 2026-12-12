@@ -5,7 +5,7 @@
 
 class UTexture2D;
 
-// Shared looks of small unit indicators (team slots, turn queue, medallion). Live in the HUD visual definition.
+// Shared looks of small unit indicators (team slots, turn queue, medallion). Live in the HUD theme.
 
 // Lost-health overlay over a portrait
 USTRUCT(BlueprintType)

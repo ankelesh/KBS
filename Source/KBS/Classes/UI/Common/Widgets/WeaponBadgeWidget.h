@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "WeaponBadgeTypes.h"
+#include "ArmourTypes.h"
 #include "WeaponBadgeWidget.generated.h"
 
 class UImage;
@@ -17,8 +18,7 @@ class KBS_API UWeaponBadgeWidget : public UUserWidget
 
 public:
 	UFUNCTION(BlueprintCallable, Category = "Weapon Badge")
-	// DamageSourceColors: shared palette, FArmourStyle::SourceColors
-	void SetStyle(const FWeaponBadgeStyle& NewStyle, const TMap<EDamageSource, FLinearColor>& DamageSourceColors);
+	void SetStyle(const FWeaponBadgeStyle& Style, const FDamageSourceColors& Colors, const FWeaponConfig& Config);
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon Badge")
 	void ApplySetup(const FWeaponBadgeSetup& Setup);

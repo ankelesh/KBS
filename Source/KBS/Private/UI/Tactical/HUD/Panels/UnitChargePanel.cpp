@@ -4,7 +4,7 @@
 #include "UI/Tactical/ViewModels/BattleViewModel.h"
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
-#include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "Components/Border.h"
 #include "Components/HorizontalBox.h"
 
@@ -24,8 +24,8 @@ void UUnitChargePanel::NativeDestruct()
 
 void UUnitChargePanel::Init(const FTacticalHudContext& Context)
 {
-	ChargeCard->SetBrush(Context.Visual->MechanicCardBrush);
-	TextStyle = Context.Visual->PanelText;
+	ChargeCard->SetBrush(Context.Theme->MechanicCardBrush);
+	TextStyle = Context.Theme->PanelText;
 	TextStyle.ApplyTo(*ChargesHeader);
 	Battle = Context.ViewModels->GetBattle();
 	BattleBindings.Reset();

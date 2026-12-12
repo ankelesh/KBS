@@ -2,19 +2,14 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
-#include "Styling/SlateBrush.h"
 #include "UI/Common/Widgets/MedallionTypes.h"
 #include "UI/Common/Widgets/ArmourTypes.h"
 #include "UI/Common/Widgets/WeaponBadgeTypes.h"
-#include "UI/Common/Widgets/StatlineTypes.h"
-#include "UI/Common/Widgets/UnitIndicatorTypes.h"
 #include "UI/Common/Widgets/TurnQueueTypes.h"
 #include "UI/Common/Widgets/ActionHistoryTypes.h"
-#include "UI/Common/Widgets/HudTextStyle.h"
-#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "HudVisualDefinition.generated.h"
 
-class UMaterialInterface;
+class UTacticalHudTheme;
 
 USTRUCT(BlueprintType)
 struct FCombatLogConfig
@@ -56,8 +51,7 @@ struct FTeamPanelConfig
 	FText EnemyTeamName = NSLOCTEXT("KBS", "TeamPanelEnemies", "Enemies");
 };
 
-// HUD look: shared values in the body, per-panel values in their own structs.
-// HUD pushes the relevant sub-struct into each brick via SetStyle.
+// HUD behaviour, display rules and texts; the look lives in the referenced theme.
 UCLASS(BlueprintType)
 class KBS_API UHudVisualDefinition : public UPrimaryDataAsset
 {
@@ -90,68 +84,4 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability Tip")
 	FAbilityTipConfig AbilityTipConfig;
-
-	// Background of the unit info cards (current / hovered unit)
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Panel")
-	FSlateBrush InfoCardBrush;
-
-	// Background of the unit details popup
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Panel")
-	FSlateBrush DetailsCardBrush;
-
-	// Background of the small mechanic cards (charges, action history) shown over the current unit's medallion
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Panel")
-	FSlateBrush MechanicCardBrush;
-
-	// Background of the modal popups (spellbook, battle result)
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Panel")
-	FSlateBrush PopupCardBrush;
-
-	// Square crop of the portrait used by team and turn queue slots (same params as the medallion material: "Portrait", "Center" (RG), "Radius")
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Panel")
-	TObjectPtr<UMaterialInterface> SquarePortraitMaterial = nullptr;
-
-	// Text of panels and cards (log, tips, charges, history, team panel)
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text")
-	FHudTextStyle PanelText;
-
-	// Unit names in info cards, team lists and the details popup
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text")
-	FHudTextStyle UnitNameText;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Medallion")
-	FMedallionStyle Medallion;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armour")
-	FArmourStyle Armour;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
-	FWeaponBadgeStyle Weapon;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Statline")
-	FStatlineStyle Statline;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Unit Indicators")
-	FHealthOverlayStyle HealthOverlay;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Unit Indicators")
-	FEffectSemaphoreStyle EffectSemaphore;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Unit Indicators")
-	FStatusIndicatorStyle StatusIndicators;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Turn Queue")
-	FTurnQueueStyle TurnQueue;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Action History")
-	FActionHistoryStyle ActionHistory;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Team Panel")
-	FTeamPanelStyle TeamPanel;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat Log")
-	FCombatLogStyle CombatLog;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability Tip")
-	FAbilityTipStyle AbilityTip;
 };

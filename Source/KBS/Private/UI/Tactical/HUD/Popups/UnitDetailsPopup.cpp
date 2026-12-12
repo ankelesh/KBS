@@ -7,6 +7,7 @@
 #include "UI/Tactical/ViewModels/PassiveAbilityViewModel.h"
 #include "UI/Tactical/HUD/Slots/WeaponSlot.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "UI/Common/HUD/ArmourSetup.h"
 #include "UI/Common/Widgets/ArmourRowWidget.h"
 #include "UI/Common/Widgets/StatlineWidget.h"
@@ -46,13 +47,13 @@ void UUnitDetailsPopup::NativeDestruct()
 	Super::NativeDestruct();
 }
 
-void UUnitDetailsPopup::SetStyle(UHudVisualDefinition* Visual)
+void UUnitDetailsPopup::SetStyle(const UTacticalHudTheme* Theme, const UHudVisualDefinition* Visual)
 {
 	HudVisual = Visual;
-	Card->SetBrush(Visual->DetailsCardBrush);
-	Visual->UnitNameText.ApplyTo(*UnitNameText);
-	ArmourRow->SetStyle(Visual->Armour);
-	Statline->SetStyle(Visual->Statline);
+	Card->SetBrush(Theme->DetailsCardBrush);
+	Theme->UnitNameText.ApplyTo(*UnitNameText);
+	ArmourRow->SetStyle(Theme->Armour, Theme->DamageSources, Visual->ArmourConfig);
+	Statline->SetStyle(Theme->Statline);
 }
 
 void UUnitDetailsPopup::HandleCloseClicked()
@@ -94,7 +95,7 @@ void UUnitDetailsPopup::SetupFromUnit(const UUnitViewModel* Unit)
 	CurrentHealthText->SetText(FText::AsNumber(Unit->GetHealth().Current));
 	MaxHealthText->SetText(FText::AsNumber(Unit->GetHealth().Maximum));
 
-	ArmourRow->ApplySetup(ArmourSetup::Arrange(Unit->GetArmour(), HudVisual->Armour));
+	ArmourRow->ApplySetup(ArmourSetup::Arrange(Unit->GetArmour(), HudVisual->ArmourConfig));
 	Statline->ApplySetup(Unit->GetStatline());
 
 	for (const FWeaponDetailsView& Weapon : Unit->GetWeaponDetails())

@@ -1,5 +1,5 @@
 #include "UI/Tactical/HUD/Slots/UnitTurnQueueSlot.h"
-#include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "UI/Common/HUD/UnitPortrait.h"
 #include "UI/Tactical/ViewModels/TurnQueueViewModel.h"
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
@@ -12,23 +12,23 @@ void UUnitTurnQueueSlot::NativeDestruct()
 	Super::NativeDestruct();
 }
 
-void UUnitTurnQueueSlot::SetStyle(const UHudVisualDefinition* InHudVisual)
+void UUnitTurnQueueSlot::SetStyle(const UTacticalHudTheme* InTheme)
 {
-	checkf(InHudVisual, TEXT("UUnitTurnQueueSlot: HUD visual definition is null"));
-	HudVisual = InHudVisual;
+	checkf(InTheme, TEXT("UUnitTurnQueueSlot: HUD theme is null"));
+	Theme = InTheme;
 
-	const FStatusIndicatorStyle& Status = HudVisual->StatusIndicators;
-	checkf(Status.WaitingIcon, TEXT("UUnitTurnQueueSlot: waiting icon is not set in the HUD visual definition"));
+	const FStatusIndicatorStyle& Status = Theme->StatusIndicators;
+	checkf(Status.WaitingIcon, TEXT("UUnitTurnQueueSlot: waiting icon is not set in the HUD theme"));
 
-	PortraitMaterial = UnitPortrait::Bind(Portrait, HudVisual, this);
+	PortraitMaterial = UnitPortrait::Bind(Portrait, Theme, this);
 	WaitingIcon->SetBrushFromTexture(Status.WaitingIcon);
 	WaitingIcon->SetColorAndOpacity(Status.IconColor);
-	InitiativeLabel->SetColorAndOpacity(FSlateColor(HudVisual->TurnQueue.InitiativeColor));
+	InitiativeLabel->SetColorAndOpacity(FSlateColor(Theme->TurnQueue.InitiativeColor));
 }
 
 void UUnitTurnQueueSlot::SetEntry(const FTurnQueueEntry& Entry, const bool bIsCurrentUnit)
 {
-	checkf(HudVisual, TEXT("UUnitTurnQueueSlot: SetStyle must precede SetEntry"));
+	checkf(Theme, TEXT("UUnitTurnQueueSlot: SetStyle must precede SetEntry"));
 	if (!Entry.Unit)
 	{
 		Clear();
@@ -43,7 +43,7 @@ void UUnitTurnQueueSlot::SetEntry(const FTurnQueueEntry& Entry, const bool bIsCu
 	InitiativeLabel->SetVisibility(Entry.bWaiting ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	WaitingIcon->SetVisibility(Entry.bWaiting ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 
-	const FTurnQueueStyle& Queue = HudVisual->TurnQueue;
+	const FTurnQueueStyle& Queue = Theme->TurnQueue;
 	Frame->SetColorAndOpacity(bIsCurrentUnit ? Queue.CurrentUnitFrameColor : (Unit->IsAlly() ? Queue.AllyFrameColor : Queue.EnemyFrameColor));
 
 	using FFields = UUnitViewModel::FFieldNotificationClassDescriptor;
@@ -77,5 +77,5 @@ void UUnitTurnQueueSlot::HandlePortraitChanged()
 
 void UUnitTurnQueueSlot::HandleActStateChanged()
 {
-	ActSemaphore->SetColorAndOpacity(HudVisual->Medallion.ActColor(Unit->GetActState()));
+	ActSemaphore->SetColorAndOpacity(Theme->ActStateColors.ActColor(Unit->GetActState()));
 }

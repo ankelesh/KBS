@@ -16,7 +16,7 @@ class UTurnCounterLabel;
 class UTurnQueueViewModel;
 class UUnitViewModel;
 struct FTacticalHudContext;
-class UHudVisualDefinition;
+class UTacticalHudTheme;
 
 // Panel displaying turn queue: turn counter (also the collapse button), current unit slot, upcoming units
 // and a "+N" for those that do not fit. Follows the TurnQueue ViewModel.
@@ -70,7 +70,7 @@ private:
 	void HandleDetailsRequested(UUnitViewModel* Unit);
 
 	UPROPERTY(Transient)
-	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
+	TObjectPtr<const UTacticalHudTheme> Theme = nullptr;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTurnQueueViewModel> TurnQueue = nullptr;

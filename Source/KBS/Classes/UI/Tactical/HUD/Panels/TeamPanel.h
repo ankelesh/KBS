@@ -11,7 +11,7 @@ class UTeamTable;
 class UBattleViewModel;
 class UTacHudViewModelSubsystem;
 class UUnitViewModel;
-class UHudVisualDefinition;
+class UTacticalHudTheme;
 class UBorder;
 class UWidgetSwitcher;
 class UCheckBox;
@@ -85,7 +85,7 @@ private:
 	UTeamTable* CreateTable(ETeamSide Side);
 
 	UPROPERTY(Transient)
-	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
+	TObjectPtr<const UTacticalHudTheme> Theme = nullptr;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTacHudViewModelSubsystem> ViewModels = nullptr;

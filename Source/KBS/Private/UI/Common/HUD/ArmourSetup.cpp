@@ -30,11 +30,11 @@ TArray<FArmourShieldSetup> ArmourSetup::AllSources(const FUnitDefenseStats& Defe
 	return Shields;
 }
 
-TArray<FArmourShieldSetup> ArmourSetup::Arrange(const TArray<FArmourShieldSetup>& All, const FArmourStyle& Style)
+TArray<FArmourShieldSetup> ArmourSetup::Arrange(const TArray<FArmourShieldSetup>& All, const FArmourConfig& Config)
 {
 	TArray<FArmourShieldSetup> Shields;
-	Shields.Reserve(Style.SlotOrder.Num());
-	for (const EDamageSource Source : Style.SlotOrder)
+	Shields.Reserve(Config.SlotOrder.Num());
+	for (const EDamageSource Source : Config.SlotOrder)
 	{
 		const FArmourShieldSetup* Shield = All.FindByPredicate([Source](const FArmourShieldSetup& Entry) { return Entry.Source == Source; });
 		checkf(Shield, TEXT("ArmourSetup::Arrange: no shield for source %d"), static_cast<int32>(Source));

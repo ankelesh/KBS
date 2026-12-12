@@ -19,6 +19,7 @@ class UBattleViewModel;
 class UTacTurnSubsystem;
 class UBattleResultPopup;
 class UHudVisualDefinition;
+class UTacticalHudTheme;
 class UTacHudViewModelSubsystem;
 class UUnitViewModel;
 
@@ -36,12 +37,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Tactical HUD")
 	void HideSpellbookPopup();
 
-	// Common look of the HUD bricks
+	// Behaviour and texts of the HUD bricks
 	UHudVisualDefinition* GetHudVisual() const
 	{
 		checkf(HudVisual, TEXT("HudVisual is not set in HUD Blueprint"));
 		return HudVisual;
 	}
+
+	// Common look of the HUD bricks
+	const UTacticalHudTheme* GetHudTheme() const;
 
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Visual")

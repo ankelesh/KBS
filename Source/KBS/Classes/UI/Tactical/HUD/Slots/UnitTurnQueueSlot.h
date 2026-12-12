@@ -8,7 +8,7 @@
 
 class UImage;
 class UTextBlock;
-class UHudVisualDefinition;
+class UTacticalHudTheme;
 class UMaterialInstanceDynamic;
 class UUnitViewModel;
 struct FTurnQueueEntry;
@@ -24,7 +24,7 @@ public:
 	FOnUnitDetailsRequested OnDetailsRequested;
 
 	// Must be called before SetEntry
-	void SetStyle(const UHudVisualDefinition* InHudVisual);
+	void SetStyle(const UTacticalHudTheme* InTheme);
 
 	// An entry without a unit clears the slot
 	void SetEntry(const FTurnQueueEntry& Entry, bool bIsCurrentUnit);
@@ -57,7 +57,7 @@ private:
 	void HandleActStateChanged();
 
 	UPROPERTY(Transient)
-	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
+	TObjectPtr<const UTacticalHudTheme> Theme = nullptr;
 
 	// Null while the slot is cleared
 	UPROPERTY(Transient)

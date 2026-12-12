@@ -5,6 +5,7 @@
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "UI/Tactical/ViewModels/UnitViewModel.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "Components/Border.h"
 #include "Components/PanelWidget.h"
 #include "Components/TextBlock.h"
@@ -25,9 +26,10 @@ void UActionHistoryPanel::NativeDestruct()
 
 void UActionHistoryPanel::Init(const FTacticalHudContext& Context)
 {
-	Style = Context.Visual->ActionHistory;
-	HistoryCard->SetBrush(Context.Visual->MechanicCardBrush);
-	Context.Visual->PanelText.ApplyTo(*HistoryHeader);
+	Style = Context.Theme->ActionHistory;
+	Config = Context.Visual->ActionHistoryConfig;
+	HistoryCard->SetBrush(Context.Theme->MechanicCardBrush);
+	Context.Theme->PanelText.ApplyTo(*HistoryHeader);
 	Battle = Context.ViewModels->GetBattle();
 	BattleBindings.Reset();
 	BattleBindings.Bind(Battle, UBattleViewModel::FFieldNotificationClassDescriptor::CurrentUnit, this, &ThisClass::HandleCurrentUnitChanged);
@@ -88,12 +90,14 @@ void UActionHistoryPanel::HandleHistoryChanged()
 
 FActionHistoryDisplay UActionHistoryPanel::ResolveAction(const FActionHistoryEntry& Entry) const
 {
-	const FActionTypeDisplay* Type = Style.ActionTypes.Find(Entry.Action);
-	checkf(Type && Type->Icon, TEXT("HUD visual: action type '%s' has no icon (ActionHistory.ActionTypes)"), *Entry.Action.ToString());
+	const TObjectPtr<UTexture2D>* Icon = Style.ActionIcons.Find(Entry.Action);
+	checkf(Icon && *Icon, TEXT("HUD theme: action type '%s' has no icon (ActionHistory.ActionIcons)"), *Entry.Action.ToString());
+	const FText* Name = Config.ActionNames.Find(Entry.Action);
+	checkf(Name, TEXT("HUD visual: action type '%s' has no name (ActionHistoryConfig.ActionNames)"), *Entry.Action.ToString());
 
 	FActionHistoryDisplay Display;
-	Display.Icon = Type->Icon;
-	Display.Name = Type->Name;
+	Display.Icon = *Icon;
+	Display.Name = *Name;
 	Display.Description = Entry.Description;
 	return Display;
 }

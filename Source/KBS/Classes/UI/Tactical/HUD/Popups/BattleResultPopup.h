@@ -4,7 +4,7 @@
 #include "BattleResultPopup.generated.h"
 
 class UBorder;
-class UHudVisualDefinition;
+class UTacticalHudTheme;
 class UTextBlock;
 class UButton;
 struct FBattleResultView;
@@ -15,7 +15,7 @@ class KBS_API UBattleResultPopup : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	void SetStyle(const UHudVisualDefinition* Visual);
+	void SetStyle(const UTacticalHudTheme* Theme);
 	void Setup(const FBattleResultView& Result);
 
 protected:

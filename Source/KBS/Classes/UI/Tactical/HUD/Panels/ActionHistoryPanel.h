@@ -64,6 +64,9 @@ private:
 	FActionHistoryStyle Style;
 
 	UPROPERTY(Transient)
+	FActionHistoryConfig Config;
+
+	UPROPERTY(Transient)
 	TObjectPtr<UBattleViewModel> Battle = nullptr;
 
 	// The player's current unit; null while an enemy acts

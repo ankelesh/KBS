@@ -7,6 +7,7 @@
 #include "UI/Tactical/ViewModels/TurnQueueViewModel.h"
 #include "UI/Tactical/HUD/TacticalHudContext.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 
 void UTurnQueuePanel::NativeConstruct()
 {
@@ -24,12 +25,12 @@ void UTurnQueuePanel::NativeDestruct()
 
 void UTurnQueuePanel::Init(const FTacticalHudContext& Context)
 {
-	HudVisual = Context.Visual;
+	Theme = Context.Theme;
 	TurnQueue = Context.ViewModels->GetTurnQueue();
 
-	TurnCounter->SetStyle(HudVisual);
+	TurnCounter->SetStyle(Theme, Context.Visual);
 	TurnCounter->SetViewModel(Context.ViewModels->GetBattle());
-	SetCollapsed(HudVisual->TurnQueue.bCollapsedByDefault);
+	SetCollapsed(Context.Visual->TurnQueueConfig.bCollapsedByDefault);
 
 	CurrentUnitContainer->ClearChildren();
 	CurrentUnitSlot = CreateSlot(CurrentUnitContainer);
@@ -48,7 +49,7 @@ void UTurnQueuePanel::Init(const FTacticalHudContext& Context)
 UUnitTurnQueueSlot* UTurnQueuePanel::CreateSlot(UPanelWidget* Container)
 {
 	UUnitTurnQueueSlot* QueueSlot = CreateWidget<UUnitTurnQueueSlot>(this, UnitTurnQueueSlotClass);
-	QueueSlot->SetStyle(HudVisual);
+	QueueSlot->SetStyle(Theme);
 	Container->AddChild(QueueSlot);
 	QueueSlot->OnDetailsRequested.AddUObject(this, &UTurnQueuePanel::HandleDetailsRequested);
 	QueueSlot->Clear();

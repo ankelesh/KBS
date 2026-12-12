@@ -6,19 +6,6 @@
 
 class UTexture2D;
 
-// How an action type (e.g. attack, defend) is shown, the same for every unit
-USTRUCT(BlueprintType)
-struct KBS_API FActionTypeDisplay
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	TObjectPtr<UTexture2D> Icon = nullptr;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	FText Name;
-};
-
 USTRUCT(BlueprintType)
 struct KBS_API FActionHistoryConfig
 {
@@ -29,15 +16,11 @@ struct KBS_API FActionHistoryConfig
 	TMap<FGameplayTag, FText> ActionNames;
 };
 
-// Action types and frame colors of the action history widget. Lives in the HUD visual definition.
+// Action icons and frame colors of the action history widget. Lives in the HUD theme.
 USTRUCT(BlueprintType)
 struct KBS_API FActionHistoryStyle
 {
 	GENERATED_BODY()
-
-	// Must contain every action tracked by any unit; icon is required
-	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	TMap<FGameplayTag, FActionTypeDisplay> ActionTypes;
 
 	// Must contain every action tracked by any unit
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)

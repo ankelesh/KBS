@@ -10,7 +10,7 @@ class UUnitViewModel;
 struct FUnitEffectSummary;
 class UImage;
 class UTextBlock;
-class UHudVisualDefinition;
+class UTacticalHudTheme;
 class UMaterialInstanceDynamic;
 
 // Team display of one unit, bound to its unit ViewModel.
@@ -25,7 +25,7 @@ public:
 	FOnUnitDetailsRequested OnDetailsRequested;
 
 	// Must be called before SetViewModel
-	void SetStyle(const UHudVisualDefinition* InHudVisual);
+	void SetStyle(const UTacticalHudTheme* InTheme);
 
 	void SetViewModel(UUnitViewModel* InUnit);
 
@@ -82,7 +82,7 @@ private:
 	static FText EffectsTooltip(const FUnitEffectSummary& Effects);
 
 	UPROPERTY(Transient)
-	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
+	TObjectPtr<const UTacticalHudTheme> Theme = nullptr;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UUnitViewModel> Unit = nullptr;

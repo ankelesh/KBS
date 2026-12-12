@@ -13,6 +13,7 @@ class UImage;
 class UStatlineWidget;
 class UArmourRowWidget;
 class UHudVisualDefinition;
+class UTacticalHudTheme;
 class UTextBlock;
 class UVerticalBox;
 class UHorizontalBox;
@@ -44,7 +45,7 @@ public:
 	void Clear();
 
 	// Common look of the HUD bricks; called by the HUD right after construction
-	void SetStyle(UHudVisualDefinition* Visual);
+	void SetStyle(const UTacticalHudTheme* Theme, const UHudVisualDefinition* Visual);
 
 protected:
 	virtual void NativeConstruct() override;
@@ -146,5 +147,5 @@ private:
 	FWidgetSlotPool EffectSlots;
 
 	UPROPERTY(Transient)
-	TObjectPtr<UHudVisualDefinition> HudVisual = nullptr;
+	TObjectPtr<const UHudVisualDefinition> HudVisual = nullptr;
 };

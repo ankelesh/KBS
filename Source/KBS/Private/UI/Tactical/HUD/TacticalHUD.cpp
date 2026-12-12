@@ -16,11 +16,20 @@
 #include "Components/Widget.h"
 #include "UI/Tactical/HUD/TacticalHudContext.h"
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
+#include "UI/Common/HUD/HudVisualDefinition.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 
 namespace
 {
 	// Above the HUD itself.
 	constexpr int32 BattleResultZOrder = 10;
+}
+
+const UTacticalHudTheme* UTacticalHUD::GetHudTheme() const
+{
+	const UTacticalHudTheme* Theme = GetHudVisual()->Theme;
+	checkf(Theme, TEXT("Theme is not set in the HUD visual definition"));
+	return Theme;
 }
 
 void UTacticalHUD::NativeConstruct()
@@ -33,7 +42,7 @@ void UTacticalHUD::NativeConstruct()
 	// Child panels are constructed before the HUD, so they receive the context here
 	ViewModels = GetWorld()->GetSubsystem<UTacHudViewModelSubsystem>();
 	checkf(ViewModels->IsReady(), TEXT("UTacticalHUD: built before the HUD ViewModels are ready"));
-	const FTacticalHudContext Context{GetHudVisual(), ViewModels};
+	const FTacticalHudContext Context{GetHudVisual(), GetHudTheme(), ViewModels};
 	TurnQueuePanel->Init(Context);
 	TeamPanel->Init(Context);
 	CurrentUnitPanel->Init(Context);
@@ -50,11 +59,11 @@ void UTacticalHUD::NativeConstruct()
 	ActionHistoryPanel->Init(Context);
 	ChargePanel->Init(Context);
 
-	UnitDetailsPopup->SetStyle(GetHudVisual());
+	UnitDetailsPopup->SetStyle(GetHudTheme(), GetHudVisual());
 	UnitDetailsPopup->OnCloseRequired.AddDynamic(this, &UTacticalHUD::OnUnitDetailsPopupCloseRequested);
 	UnitDetailsPopup->SetVisibility(ESlateVisibility::Collapsed);
 
-	SpellbookPopup->SetStyle(GetHudVisual());
+	SpellbookPopup->SetStyle(GetHudTheme());
 	SpellbookPopup->OnCloseRequired.AddDynamic(this, &UTacticalHUD::OnSpellbookPopupCloseRequested);
 	SpellbookPopup->OnAbilityRequested.AddUObject(this, &UTacticalHUD::HandleAbilityRequested);
 	SpellbookPopup->SetVisibility(ESlateVisibility::Collapsed);
@@ -114,7 +123,7 @@ void UTacticalHUD::HandleBattleResultChanged()
 	checkf(!BattleResultPopup, TEXT("UTacticalHUD: battle result shown twice"));
 	BattleResultPopup = CreateWidget<UBattleResultPopup>(GetOwningPlayer(), BattleResultPopupClass);
 	BattleResultPopup->AddToViewport(BattleResultZOrder);
-	BattleResultPopup->SetStyle(GetHudVisual());
+	BattleResultPopup->SetStyle(GetHudTheme());
 	BattleResultPopup->Setup(Result);
 	ShowPopup(BattleResultPopup);
 }
