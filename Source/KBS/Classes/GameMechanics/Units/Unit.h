@@ -181,11 +181,7 @@ public:
 	const TArray<TObjectPtr<UWeapon>>& GetWeapons() const { return Weapons; }
 	float GetMovementSpeed() const;
 
-	int32 GetFlankArrivalDelay(bool IsRear) const
-	{
-		if (IsRear) return UnitDefinition->FlankRearArrivalDelay;
-		else return UnitDefinition->FlankEntranceArrivalDelay;
-	}
+	int32 GetFlankDelay(FTacCoordinates From) const;
 
 	UFUNCTION(BlueprintCallable)
 	ETeamSide GetTeamSide() const { return GridMetadata.Team; }

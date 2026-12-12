@@ -108,6 +108,25 @@ namespace KbsMovementTest
             .ExpectedFlankDelay = RearDelay,
         },
         {
+            .Name = TEXT("Flank_RearToEntrance_Delayed"),
+            .Pattern = EMovementPattern::Orthogonal,
+            .Before = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { To,  {},  {},  {},  {} },
+                { M,   {},  {},  {},  {} },
+            }} },
+            .After = { .Ground = {{
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+                { M,   {},  {},  {},  {} },
+                { {},  {},  {},  {},  {} },
+            }} },
+            .ExpectedFlankDelay = EntranceDelay,
+        },
+        {
             .Name = TEXT("Flank_AnyToAny_NotDelayed"),
             .Pattern = EMovementPattern::AnyToAny,
             .Before = { .Ground = {{

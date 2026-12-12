@@ -46,9 +46,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grid")
 	int32 UnitSize = 1; // 1 = single cell, 2 = two cells
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grid")
-	int32 FlankEntranceArrivalDelay = 3; // turns unit cannot act after a flank move from a normal cell; 0 = no delay
+	int32 FlankArrivalDelay = 3; // turns unit cannot act after getting onto the flank, except a push from the entrance to the rear; 0 = no delay
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grid")
-	int32 FlankRearArrivalDelay = 3; // turns unit cannot act after moving from a flank entrance to the rear; 0 = no delay
+	int32 FlankAdvanceDelay = 3; // turns unit cannot act after pushing from the flank entrance to the rear; 0 = no delay
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Components")
 	TArray<FUnitComponentEntry> ComponentEntries;
 };

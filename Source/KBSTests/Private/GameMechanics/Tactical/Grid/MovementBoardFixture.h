@@ -184,8 +184,8 @@ namespace KbsMovementTest
         {
             UUnitDefinition* Definition = NewObject<UUnitDefinition>();
             Definition->UnitSize = (Marker == M2 || Marker == A2) ? 2 : 1;
-            Definition->FlankEntranceArrivalDelay = EntranceDelay;
-            Definition->FlankRearArrivalDelay = RearDelay;
+            Definition->FlankArrivalDelay = EntranceDelay;
+            Definition->FlankAdvanceDelay = RearDelay;
 
             const ETeamSide Side = Marker == E ? ETeamSide::Defender : ETeamSide::Attacker;
             AUnit* Unit = Data->SpawnUnit(AUnit::StaticClass(), Definition, Cell, Data->GetTeamBySide(Side));

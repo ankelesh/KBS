@@ -12,7 +12,7 @@
 ## Шаги
 
 ### 1. Баг задержки (`TacGridMovementService::MoveUnit`)
-- `GetFlankArrivalDelay(!IsEntranceCell(...))`: передавать `EffectiveTarget` вместо `CurrentPos`.
+- `GetFlankDelay(CurrentPos)`: задержка зависит от клетки, ИЗ которой идёт юнит (решено 2026-12-11). Задержка заднего фланга только при entrance → rear; ground → rear (только с клетки рядом со входом), ground → entrance и rear → entrance дают задержку входа.
 - Перемещение на нефланговую клетку сбрасывает `FlankDelay` в 0.
 - Перемещение ground → flank выставляет задержку новой клетки, в том числе 0.
 - `TeleportUnit`: добавить такой же сброс при уходе с фланга. Установку задержки там не добавлять, если её нет.
@@ -53,7 +53,7 @@
 - Разрешённая melee-способность на фланге: целей нет.
 - Юнит с melee и ranged: с фланга по соседу бьёт ranged; по соседнему флангующему тоже ranged.
 - Разрешённое движение с фланга в центр: задержка сброшена.
-- Разные значения entrance/rear: применяется значение клетки назначения.
+- Разные значения entrance/rear: entrance → rear даёт заднюю задержку, остальные ходы на фланг (ground → entrance/rear, rear → entrance) дают входную.
 - Pinned, Silenced, Disoriented, TurnBlocked, Fleeing работают как прежде.
 
 ## Не менять (отметить в отчёте)

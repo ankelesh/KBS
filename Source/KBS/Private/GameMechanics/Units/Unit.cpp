@@ -12,6 +12,7 @@
 #include "GameMechanics/Units/Components/Config/UnitActionHistoryCmpConfig.h"
 #include "GameMechanics/Units/Stats/UnitInstantChange.h"
 #include "GameplayTypes/CombatTypes.h"
+#include "GameplayTypes/FlankCellDefinitions.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacLogSubsystem.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/Logs/TacLogPayloads.h"
 
@@ -168,6 +169,14 @@ void AUnit::InitializeWeapons(const UUnitDefinition* Definition)
 		NewWeapon->Initialize(this, WeaponData);
 		Weapons.Add(NewWeapon);
 	}
+}
+
+int32 AUnit::GetFlankDelay(FTacCoordinates From) const
+{
+	// Only pushing on from an entrance costs the advance delay. Reaching the rear straight from beside the
+	// entrance is the same manoeuvre as taking the entrance itself. A delayed unit cannot move, so retreating
+	// from the rear to the entrance only happens after the delay expired and costs the arrival delay again.
+	return FFlankCellDefinitions::IsEntranceCell(From) ? UnitDefinition->FlankAdvanceDelay : UnitDefinition->FlankArrivalDelay;
 }
 
 float AUnit::GetMovementSpeed() const

@@ -316,8 +316,6 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where, EMove
 	// ===== GRID MUTATION PHASE =====
 	if (bIsSwap)
 	{
-		Unit->HandleMoved(UnitVisuals);
-		TargetOccupant->HandleMoved(SwappedVisuals);
 		if (!ExecuteSwapMove(Unit, CurrentPos, TargetOccupant, EffectiveTarget))
 		{
 			UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: Failed to execute swap move"));
@@ -330,7 +328,6 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where, EMove
 	}
 	else
 	{
-		Unit->HandleMoved(UnitVisuals);
 		if (!ExecuteDataMove(Unit, CurrentPos, EffectiveTarget))
 		{
 			UE_LOG(LogTacGrid, Error, TEXT("UTacGridMovementService: Failed to execute data move"));
@@ -340,15 +337,19 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where, EMove
 
 	if (IncursFlankDelay(CurrentPos, EffectiveTarget, Pattern))
 	{
-		// Only pushing on from an entrance costs the rear delay. Reaching the rear straight from beside the
-		// entrance is the same manoeuvre as taking the entrance itself.
-		const int32 Delay = Unit->GetFlankArrivalDelay(FFlankCellDefinitions::IsEntranceCell(CurrentPos));
+		const int32 Delay = Unit->GetFlankDelay(CurrentPos);
 		Unit->GetStats().Status.SetFlankDelay(Delay);
-		UE_LOG(LogTacGrid, Log, TEXT("MoveUnit: %s got it's flank delay: %d"), *Unit->GetLogName(), Delay);
+		UE_LOG(LogTacGrid, Log, TEXT("MoveUnit: %s got flank delay: %d"), *Unit->GetLogName(), Delay);
 	}
 	else
 	{
 		ClearFlankDelayOffFlank(Unit, EffectiveTarget);
+	}
+
+	Unit->HandleMoved(UnitVisuals);
+	if (bIsSwap)
+	{
+		TargetOccupant->HandleMoved(SwappedVisuals);
 	}
 
 	const FString SwapSuffix = bIsSwap ? FString::Printf(TEXT(" (swap with %s)"), *TargetOccupant->GetLogName()) : TEXT("");

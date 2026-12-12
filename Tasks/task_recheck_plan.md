@@ -7,7 +7,7 @@ When an item is done, delete it here; when the section is empty, move the source
 Code for all 6 steps is present in the tree (flank gate, melee block, weapon selection, `CanAct` without `FlankDelay`, inventory fallback). Only verification is left.
 
 ### Code spot-checks (read, no build)
-- [ ] Step 1: `MoveUnit` now uses `IncursFlankDelay` + `ClearFlankDelayOffFlank` and `GetFlankArrivalDelay(IsEntranceCell(CurrentPos))`, which differs from the plan text (`!IsEntranceCell(EffectiveTarget)`). Confirm it is the intended rule (the code comment says rear-from-entrance costs the delay) and update or close the plan.
+- [x] Step 1: `MoveUnit` rule confirmed 2026-12-11: the delay depends on the cell moved from (entrance -> rear = rear delay, all other flank moves = entrance delay). Plan updated; fields renamed `FlankArrivalDelay` / `FlankAdvanceDelay`, accessor is `AUnit::GetFlankDelay(From)`. Ground -> rear is offered only from the cell beside the entrance (`AppendFlankCells`).
 - [ ] Step 1: `TeleportUnit` clears the delay when leaving the flank (line ~261 looks like it does).
 - [ ] Step 4: `UAutoAttackAbility::CanExecute(TargetCell)` rejects a target with no suitable weapon (`Execute` already returns `MakeFail()` on a null weapon).
 - [ ] Step 5: no other code relies on "flanking = cannot act" (grep `CanAct`, `CanMove`, `OwnerCanAct`; `UnitActState.cpp` already checks `IsFlankDelayed`).
@@ -19,7 +19,7 @@ Code for all 6 steps is present in the tree (flank gate, melee block, weapon sel
 - [ ] Allowed melee ability on the flank: no targets.
 - [ ] Unit with melee + ranged on the flank: ranged hits the neighbour, ranged hits a flanking neighbour.
 - [ ] Allowed move from flank to centre: delay reset.
-- [ ] Different entrance / rear values: the destination cell's value applies.
+- [ ] Different entrance / rear values: entrance -> rear gives the rear delay; ground -> entrance, ground -> rear (from beside the entrance) and rear -> entrance give the entrance delay.
 - [ ] Pinned, Silenced, Disoriented, TurnBlocked, Fleeing behave as before.
 - [ ] Optional: unit tests for `PassesFlankGate` and the targeting rules (need a world with `AUnit`, same blocker as the visual gate tests).
 
