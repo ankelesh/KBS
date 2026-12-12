@@ -24,6 +24,16 @@ struct KBS_API FWeaponBadgeSetup
 	bool operator==(const FWeaponBadgeSetup&) const = default;
 };
 
+USTRUCT(BlueprintType)
+struct KBS_API FWeaponConfig
+{
+	GENERATED_BODY()
+
+	// Short target label; must contain every reach used by weapons
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TMap<ETargetReach, FText> TargetLabels;
+};
+
 // Shared look of weapon badges. Source colours come from FArmourStyle.
 USTRUCT(BlueprintType)
 struct KBS_API FWeaponBadgeStyle

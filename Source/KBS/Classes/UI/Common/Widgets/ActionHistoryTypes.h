@@ -19,6 +19,16 @@ struct KBS_API FActionTypeDisplay
 	FText Name;
 };
 
+USTRUCT(BlueprintType)
+struct KBS_API FActionHistoryConfig
+{
+	GENERATED_BODY()
+
+	// Must contain every action tracked by any unit
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TMap<FGameplayTag, FText> ActionNames;
+};
+
 // Action types and frame colors of the action history widget. Lives in the HUD visual definition.
 USTRUCT(BlueprintType)
 struct KBS_API FActionHistoryStyle
@@ -28,6 +38,10 @@ struct KBS_API FActionHistoryStyle
 	// Must contain every action tracked by any unit; icon is required
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	TMap<FGameplayTag, FActionTypeDisplay> ActionTypes;
+
+	// Must contain every action tracked by any unit
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TMap<FGameplayTag, TObjectPtr<UTexture2D>> ActionIcons;
 
 	// Sequence step already collected
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)

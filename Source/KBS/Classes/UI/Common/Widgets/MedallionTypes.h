@@ -64,6 +64,50 @@ struct KBS_API FMedallionSetup
 	FEffectBadgeSetup Debuff;
 };
 
+USTRUCT(BlueprintType)
+struct KBS_API FActStateColors
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FLinearColor CannotActColor = FLinearColor(0.75f, 0.2f, 0.2f, 1.0f);
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FLinearColor ActedColor = FLinearColor(0.85f, 0.7f, 0.15f, 1.0f);
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FLinearColor CanActColor = FLinearColor(0.25f, 0.65f, 0.25f, 1.0f);
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FLinearColor FlankingColor = FLinearColor(0.2f, 0.4f, 0.8f, 1.0f);
+
+	FLinearColor ActColor(const EMedallionActState State) const
+	{
+		switch (State)
+		{
+		case EMedallionActState::CannotAct: return CannotActColor;
+		case EMedallionActState::Acted:     return ActedColor;
+		case EMedallionActState::CanAct:    return CanActColor;
+		case EMedallionActState::Flanking:  return FlankingColor;
+		default: checkNoEntry(); return FLinearColor::Transparent;
+		}
+	}
+};
+
+USTRUCT(BlueprintType)
+struct KBS_API FMedallionConfig
+{
+	GENERATED_BODY()
+
+	// Health ratio below this is red
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Health", meta = (ClampMin = "0", ClampMax = "1"))
+	float LowHealthThreshold = 0.33f;
+
+	// Health ratio below this (and not low) is yellow, otherwise green
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Health", meta = (ClampMin = "0", ClampMax = "1"))
+	float MediumHealthThreshold = 0.66f;
+};
+
 // Medallion look. Lives in the HUD visual definition.
 USTRUCT(BlueprintType)
 struct KBS_API FMedallionStyle

@@ -28,6 +28,33 @@ struct KBS_API FArmourShieldSetup
 	bool operator==(const FArmourShieldSetup&) const = default;
 };
 
+USTRUCT(BlueprintType)
+struct KBS_API FDamageSourceColors
+{
+	GENERATED_BODY()
+
+	// Must contain every source shown by armour shields and weapon badges
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TMap<EDamageSource, FLinearColor> Colors;
+};
+
+USTRUCT(BlueprintType)
+struct KBS_API FArmourConfig
+{
+	GENERATED_BODY()
+
+	// Slots shown by the armour row, in display order
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TArray<EDamageSource> SlotOrder = {
+		EDamageSource::Physical, EDamageSource::Fire, EDamageSource::Earth, EDamageSource::Air,
+		EDamageSource::Water, EDamageSource::Death, EDamageSource::Mind
+	};
+
+	// Ascending armour percents; reaching each one fills one more quarter above the first (any positive armour fills one)
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TArray<int32> QuarterThresholds = { 30, 60, 90 };
+};
+
 // Shared look of armour shields. Lives in the HUD visual definition.
 USTRUCT(BlueprintType)
 struct KBS_API FArmourStyle

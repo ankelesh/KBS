@@ -11,18 +11,15 @@
 #include "UI/Common/Widgets/TurnQueueTypes.h"
 #include "UI/Common/Widgets/ActionHistoryTypes.h"
 #include "UI/Common/Widgets/HudTextStyle.h"
+#include "UI/Common/HUD/TacticalHudTheme.h"
 #include "HudVisualDefinition.generated.h"
 
 class UMaterialInterface;
 
 USTRUCT(BlueprintType)
-struct FCombatLogStyle
+struct FCombatLogConfig
 {
 	GENERATED_BODY()
-
-	// Font size of the log text and the toggle caption
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (ClampMin = "1"))
-	int32 FontSize = 10;
 
 	// The player toggles the log with its button
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
@@ -34,26 +31,20 @@ struct FCombatLogStyle
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FText ExpandCaption = NSLOCTEXT("KBS", "CombatLogExpand", "Combat log v");
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	FSlateBrush FrameBrush;
 };
 
 USTRUCT(BlueprintType)
-struct FAbilityTipStyle
+struct FAbilityTipConfig
 {
 	GENERATED_BODY()
 
 	// The player can still toggle the card with its button
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	bool bCollapsedByDefault = false;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	FSlateBrush CardBrush;
 };
 
 USTRUCT(BlueprintType)
-struct FTeamPanelStyle
+struct FTeamPanelConfig
 {
 	GENERATED_BODY()
 
@@ -63,16 +54,6 @@ struct FTeamPanelStyle
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FText EnemyTeamName = NSLOCTEXT("KBS", "TeamPanelEnemies", "Enemies");
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	FSlateBrush FrameBrush;
-
-	// Enemy / ally tab buttons; hovered and pressed states reuse these
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	FSlateBrush TabBrush;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	FSlateBrush TabCheckedBrush;
 };
 
 // HUD look: shared values in the body, per-panel values in their own structs.
@@ -83,6 +64,33 @@ class KBS_API UHudVisualDefinition : public UPrimaryDataAsset
 	GENERATED_BODY()
 
 public:
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme")
+	TObjectPtr<UTacticalHudTheme> Theme = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Medallion")
+	FMedallionConfig MedallionConfig;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armour")
+	FArmourConfig ArmourConfig;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	FWeaponConfig WeaponConfig;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Turn Queue")
+	FTurnQueueConfig TurnQueueConfig;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Action History")
+	FActionHistoryConfig ActionHistoryConfig;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Team Panel")
+	FTeamPanelConfig TeamPanelConfig;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat Log")
+	FCombatLogConfig CombatLogConfig;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability Tip")
+	FAbilityTipConfig AbilityTipConfig;
+
 	// Background of the unit info cards (current / hovered unit)
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Panel")
 	FSlateBrush InfoCardBrush;

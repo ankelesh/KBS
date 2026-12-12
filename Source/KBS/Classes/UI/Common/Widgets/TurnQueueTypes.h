@@ -4,6 +4,27 @@
 #include "Styling/SlateBrush.h"
 #include "TurnQueueTypes.generated.h"
 
+USTRUCT(BlueprintType)
+struct KBS_API FTurnQueueConfig
+{
+	GENERATED_BODY()
+
+	// Whether the queue starts collapsed; the player toggles it with the turn counter button
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	bool bCollapsedByDefault = false;
+
+	// Caption above the turn number
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FText TurnCaption = NSLOCTEXT("KBS", "TurnQueueTurnCaption", "Turn");
+
+	// Glyphs under the turn number: shown while the queue is expanded / collapsed
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FText CollapseGlyph = NSLOCTEXT("KBS", "TurnQueueCollapse", "^");
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FText ExpandGlyph = NSLOCTEXT("KBS", "TurnQueueExpand", "v");
+};
+
 // Look and defaults of the turn queue panel. Lives in the HUD visual definition.
 USTRUCT(BlueprintType)
 struct KBS_API FTurnQueueStyle
