@@ -26,14 +26,20 @@ Never edit .uasset/.umap as files (use the editor asset tooling below)
 - Builds: only via Rider MCP, Development Editor, incremental. Never call UBT/Build.bat from shell.
 - Report errors only; summarize warnings as a count unless asked.
 - If UE editor is running (Live Coding), don't build. Once I approve closing it per session: save dirty assets, `QUIT_EDITOR` via `ue_execute_python`, wait for the process to exit, build, check "Result:" in the UBT log.
-- `unreal-mcp` (VibeUE plugin) is also available: `capture_image` for visual checks (PIE HUD), `unreal.WidgetService` for UMG edits, `ue_play` for PIE.
+- `unreal-mcp` (VibeUE plugin) is also available: `capture_image` for visual checks (PIE HUD; ask the user for confirmation before each capture), `unreal.WidgetService` for UMG edits, `ue_play` for PIE.
 
 ## Asset tooling (editor MCP)
 - Assets are read/edited only via the running editor: `ue_execute_python` + scripts in ./MCPTools/ (use the `ue-asset-tools` skill). Editor-API edits are allowed when the task needs them.
-- Writes: /Game/_KBS/ only, never /Game/Fab/. Dry-run first, then apply. Existing assets need `allow_existing`.
-- The /Game/_KBS/-only rule also applies to VibeUE/`WidgetService` edits (they have no dry-run or path guard: read first, report changes).
+- Writes: /Game/_KBS/ and /Game/Characters/ only, never /Game/Fab/. Dry-run first, then apply. Existing assets need `allow_existing`.
+- The write-path rule also applies to VibeUE/`WidgetService` edits (they have no dry-run or path guard: read first, report changes).
 - The Rider MCP build tool can report "failed without diagnostics" on successful builds; the real result is in %LOCALAPPDATA%\UnrealBuildTool\Log.txt ("Result:").
-- New module/UCLASS changes need an editor restart; no builds while the editor runs.
+
+## UE Python gotchas
+- Batch retarget / asset-operation APIs take `unreal.AssetData` (`EditorAssetLibrary.find_asset_data(path)`), not loaded objects.
+- Batch retarget: `use_source_path=False` always (True writes duplicates into the source folder).
+- Deferred/Slate-tick callbacks can't see script globals: bind them as default args; don't wrap scripts in functions that rely on globals.
+- Never cancel a consolidate/rename midway (editor crash). Small verifiable steps.
+- After move/rename: fix redirectors, explicitly save modified data assets/animsets.
 
 ## Coding rules
 - Read .h for signatures; open .cpp only when implementation matters.
@@ -43,7 +49,7 @@ Never edit .uasset/.umap as files (use the editor asset tooling below)
   - Required subsystems: one checkf at init.
   - Required params: checkf, never graceful fallback.
 - Self-documenting code; comments only for non-obvious intent.
-- Header changes to UCLASS/USTRUCT layout need an editor restart (no Live Coding) — flag it.
+- New module or UCLASS/USTRUCT layout changes need an editor restart (no Live Coding, no builds while the editor runs) — flag it.
 
 ## UI / MVVM
 - Plugin ModelViewViewModel (Beta), C++ bindings only (no UMG View Bindings).
@@ -53,6 +59,13 @@ Never edit .uasset/.umap as files (use the editor asset tooling below)
   `Bindings.Bind(VM, UXViewModel::FFieldNotificationClassDescriptor::Field, this, &ThisClass::Handler)` (runs the handler once),
   `Bindings.Reset()` in NativeDestruct.
 - Input: widget -> panel -> command to controller/turn subsystem.
+- No hardcoded colours/fonts/outlines in widgets: drive them from the HUD definition data asset. Outlines/overlays must not cover icons (check Z-order/padding).
+- All user-facing strings localizable (LOCTEXT/FText); add Russian entries.
+
+## Repo & build
+- Work in the main checkout; no git worktrees (Rider can't build them).
+- Read/write text files as UTF-8 explicitly (`encoding='utf-8'`), never the cp1252 default.
+- Commit only after the user confirms in PIE; one commit per plan step, plan file updated in the same commit.
 
 ## Collaboration
 - Design/architecture ambiguity → ask before acting.
