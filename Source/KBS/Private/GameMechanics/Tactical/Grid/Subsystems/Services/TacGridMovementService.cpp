@@ -350,7 +350,7 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where, EMove
 	if (FlankPrice > 0)
 	{
 		FUnitStatusContainer& Status = Unit->GetStats().Status;
-		Status.SetFlankDelay(Status.FlankTurnsLeft() + FlankPrice);
+		Status.AddFlankDelay(FlankPrice);
 		UE_LOG(LogTacGrid, Log, TEXT("MoveUnit: %s pays %d flank delay, %d left"), *Unit->GetLogName(), FlankPrice,
 		       Status.FlankTurnsLeft());
 	}

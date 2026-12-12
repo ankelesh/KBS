@@ -1,3 +1,4 @@
+#include "GameMechanics/Units/Stats/UnitStatusContainer.h"
 #include "GameplayTypes/FlankRules.h"
 #include "Misc/AutomationTest.h"
 
@@ -69,5 +70,22 @@ bool FFlankPriceTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Entry price"),
         FFlankRules::EntryPrice(Case->From, Case->To, Case->Pattern, Case->CaseOrdinary, Case->CaseExtra),
         Case->Expected);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+    FFlankDelayCounterTest,
+    "KBS.Grid.Flank.DelayCounter",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter
+)
+
+bool FFlankDelayCounterTest::RunTest(const FString& Parameters)
+{
+    FUnitStatusContainer Status;
+    Status.AddFlankDelay(1);
+    Status.TickFlankDelay();
+    TestEqual(TEXT("The turn the delay is paid in does not count"), Status.FlankTurnsLeft(), 1);
+    Status.TickFlankDelay();
+    TestEqual(TEXT("The skipped turn does"), Status.FlankTurnsLeft(), 0);
     return true;
 }

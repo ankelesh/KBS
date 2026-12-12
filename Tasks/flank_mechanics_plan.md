@@ -93,6 +93,7 @@ Done 2026-12-12: 83 of 84 tests pass (`Flank_RearToEntrance_Free` waits for step
 ### 3a. A delay of N skips N turns (decided 2026-12-12, after step 3 PIE)
 - The turn in which a delay is paid does not tick it, for ground and air alike. Overrides spec rules 6.4 and 6.6 and "A delay of 1 expires on the turn of entry" above.
 - A rear landing (price 1) then costs one skipped turn: landing cost + 1, as flier balance assumes.
+- Done 2026-12-12, confirmed in PIE.
 
 ### 4. Reachable flank cells (D2, D4, B3)
 - `FFlankRules::ReachableFlankCells(From, Team)` replaces `GetAvailableFlankCell` + the logic in `AppendFlankCells`:

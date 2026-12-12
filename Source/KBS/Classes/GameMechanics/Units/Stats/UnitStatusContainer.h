@@ -28,8 +28,14 @@ struct FUnitStatusContainer
 	void SetChanneling() {bChanneling = true;}
 	void SetDefending() {bDefending = true;}
 	void SetDead() {bDead = true;}
-	void SetFlankDelay(int32 Turns) { FlankDelay = FMath::Max(0, Turns); }
-	void TickFlankDelay()           { if (FlankDelay > 0) --FlankDelay; }
+	void SetFlankDelay(int32 Turns) { FlankDelay = FMath::Max(0, Turns); bFlankDelayJustPaid = false; }
+	void AddFlankDelay(int32 Turns) { FlankDelay += Turns; bFlankDelayJustPaid = true; }
+	// The turn a delay is paid in is not one of the skipped turns, so it does not tick
+	void TickFlankDelay()
+	{
+		if (!bFlankDelayJustPaid && FlankDelay > 0) --FlankDelay;
+		bFlankDelayJustPaid = false;
+	}
 	void BlockTurn(FGuid const& EffectId) { TurnBlockedModifiers.Add(EffectId); }
 	void Pin(FGuid const& EffectId) { PinnedModifiers.Add(EffectId); }
 	void Silence(FGuid const& EffectId) { SilencedModifiers.Add(EffectId); }
@@ -76,6 +82,7 @@ private:
 	// Counter statuses
 	UPROPERTY()
 	int32 FlankDelay = 0;
+	bool bFlankDelayJustPaid = false;
 
 	// Bool statuses
 	UPROPERTY()
