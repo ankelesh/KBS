@@ -2,6 +2,7 @@
 #include "GameMechanics/Units/Unit.h"
 #include "GameMechanics/Units/UnitGridMetadata.h"
 #include "GameMechanics/Units/Stats/UnitStatusContainer.h"
+#include "GameplayTypes/FlankRules.h"
 
 namespace TargetingPredicates
 {
@@ -11,6 +12,8 @@ namespace TargetingPredicates
 		return !Mover.IsMultiCell() && !Occupant.IsMultiCell()
 			&& !Occupant.IsEnemy(Mover)
 			&& Occupant.Coords.Layer == Mover.Coords.Layer
+			&& !FFlankRules::IsFlankPosition(Mover.Coords)
+			&& !FFlankRules::IsFlankPosition(Occupant.Coords)
 			&& OccupantStatus.CanMove()
 			&& !OccupantStatus.IsFlankDelayed();
 	}

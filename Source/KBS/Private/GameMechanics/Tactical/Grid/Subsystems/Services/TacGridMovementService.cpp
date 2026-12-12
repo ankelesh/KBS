@@ -346,6 +346,7 @@ bool UTacGridMovementService::MoveUnit(AUnit* Unit, FTacCoordinates Where, EMove
 		}
 	}
 
+	// Swaps never involve flank cells (CanSwap), so the occupant has no delay to clear
 	ClearFlankDelayOffFlank(Unit, EffectiveTarget);
 	if (FlankPrice > 0)
 	{

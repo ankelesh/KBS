@@ -406,6 +406,60 @@ namespace KbsMovementTest
             }} },
         },
         {
+            .Name = TEXT("Flank_AnyToAny_AllyOnFlank_NeverSwaps"),
+            .Pattern = EMovementPattern::AnyToAny,
+            .Setup = { .Ground = {{
+                { {}, {}, {}, {}, {} },
+                { {}, {}, {}, {}, {} },
+                { {}, {}, {}, {}, {} },
+                { A,  {}, M,  {}, {} },
+                { {}, {}, {}, {}, {} },
+            }} },
+            .Expected = { .Ground = {{
+                { X,  X,  X,  X,  X },
+                { X,  X,  X,  X,  X },
+                { {}, X,  X,  X,  {} },
+                { {}, X,  {}, X,  X },
+                { X,  X,  X,  X,  X },
+            }} },
+        },
+        {
+            .Name = TEXT("Flank_AnyToAny_FromFlank_NeverSwaps"),
+            .Pattern = EMovementPattern::AnyToAny,
+            .Setup = { .Ground = {{
+                { {}, {}, {}, {}, {} },
+                { {}, {}, {}, {}, {} },
+                { {}, {}, {}, {}, {} },
+                { M,  {}, A,  {}, {} },
+                { {}, {}, {}, {}, {} },
+            }} },
+            .Expected = { .Ground = {{
+                { X,  X,  X,  X,  X },
+                { X,  X,  X,  X,  X },
+                { {}, X,  X,  X,  {} },
+                { {}, X,  {}, X,  X },
+                { X,  X,  X,  X,  X },
+            }} },
+        },
+        {
+            .Name = TEXT("Flank_Orthogonal_FromFlank_NeverSwaps"),
+            .Pattern = EMovementPattern::Orthogonal,
+            .Setup = { .Ground = {{
+                { {}, {}, {}, {}, {} },
+                { {}, {}, {}, {}, {} },
+                { {}, {}, {}, {}, {} },
+                { M,  A,  {}, {}, {} },
+                { {}, {}, {}, {}, {} },
+            }} },
+            .Expected = { .Ground = {{
+                { {}, {}, {}, {}, {} },
+                { {}, {}, {}, {}, {} },
+                { {}, {}, {}, {}, {} },
+                { {}, {}, {}, {}, {} },
+                { X,  {}, {}, {}, {} },
+            }} },
+        },
+        {
             .Name = TEXT("Flank_EntranceToRear"),
             .Pattern = EMovementPattern::Orthogonal,
             .Setup = { .Ground = {{

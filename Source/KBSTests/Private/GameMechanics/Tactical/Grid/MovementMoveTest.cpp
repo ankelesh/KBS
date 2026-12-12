@@ -147,24 +147,6 @@ namespace KbsMovementTest
             }} },
         },
         {
-            .Name = TEXT("Flank_AnyToAny_SwapPushesAllyIn"),
-            .Pattern = EMovementPattern::AnyToAny,
-            .Before = { .Ground = {{
-                { {},  {},  {},  {},  {} },
-                { {},  {},  {},  {},  {} },
-                { {},  {},  {},  {},  {} },
-                { M,   {},  ToA, {},  {} },
-                { {},  {},  {},  {},  {} },
-            }} },
-            .After = { .Ground = {{
-                { {},  {},  {},  {},  {} },
-                { {},  {},  {},  {},  {} },
-                { {},  {},  {},  {},  {} },
-                { A,   {},  M,   {},  {} },
-                { {},  {},  {},  {},  {} },
-            }} },
-        },
-        {
             .Name = TEXT("Flank_Leaving_NotDelayed"),
             .Pattern = EMovementPattern::Orthogonal,
             .Before = { .Ground = {{
