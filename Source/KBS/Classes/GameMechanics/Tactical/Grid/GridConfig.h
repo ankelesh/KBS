@@ -7,6 +7,7 @@
 class UMaterialInterface;
 class UNiagaraSystem;
 class UTacticalPresentationBuilderConfig;
+class UAudioSceneDefinition;
 
 UCLASS(BlueprintType)
 class KBS_API UGridConfig : public UPrimaryDataAsset
@@ -51,4 +52,7 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Presentation")
 	TObjectPtr<UTacticalPresentationBuilderConfig> PresentationConfig;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Audio")
+	TObjectPtr<UAudioSceneDefinition> AudioScene;
 };

@@ -180,6 +180,12 @@ UTacticalPresentationBuilderConfig* UTacGridSubsystem::GetPresentationConfig() c
 	return Grid ? Grid->GetConfig()->PresentationConfig : nullptr;
 }
 
+UAudioSceneDefinition* UTacGridSubsystem::GetAudioScene() const
+{
+	const ATacBattleGrid* Grid = DataManager ? DataManager->GetGrid() : nullptr;
+	return Grid ? Grid->GetConfig()->AudioScene : nullptr;
+}
+
 void UTacGridSubsystem::DespawnUnit(AUnit* Unit)
 {
 	checkf(Unit, TEXT("DespawnUnit: Unit must not be null"));

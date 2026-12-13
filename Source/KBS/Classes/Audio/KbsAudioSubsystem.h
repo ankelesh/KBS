@@ -25,6 +25,7 @@ public:
 
 	// 2D; ducks the mix while it plays and replaces a stinger still playing.
 	void PlayStinger(FGameplayTag Tag);
+	bool IsStingerPlaying() const { return Stinger != nullptr; }
 
 	// Crossfades to the scene; the current one keeps playing. Null fades to silence.
 	void SetScene(UAudioSceneDefinition* Scene);

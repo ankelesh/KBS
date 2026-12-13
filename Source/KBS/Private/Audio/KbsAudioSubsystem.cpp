@@ -100,17 +100,26 @@ void UKbsAudioSubsystem::SetScene(UAudioSceneDefinition* Scene)
 	}
 
 	const float FadeSeconds = Scene ? Scene->FadeSeconds : CurrentScene->FadeSeconds;
-	for (UAudioComponent* Old : {Music.Get(), Ambience.Get()})
+	const bool bKeepMusic = Scene && CurrentScene && Scene->Music == CurrentScene->Music && IsValid(Music.Get());
+	const bool bKeepAmbience = Scene && CurrentScene && Scene->Ambience == CurrentScene->Ambience && IsValid(Ambience.Get());
+	if (!bKeepMusic && IsValid(Music.Get()))
 	{
-		if (IsValid(Old))
-		{
-			Old->FadeOut(FadeSeconds, 0.f);
-		}
+		Music->FadeOut(FadeSeconds, 0.f);
+	}
+	if (!bKeepAmbience && IsValid(Ambience.Get()))
+	{
+		Ambience->FadeOut(FadeSeconds, 0.f);
 	}
 
 	CurrentScene = Scene;
-	Music = Scene ? FadeInPersistent(Scene->Music, FadeSeconds) : nullptr;
-	Ambience = Scene ? FadeInPersistent(Scene->Ambience, FadeSeconds) : nullptr;
+	if (!bKeepMusic)
+	{
+		Music = Scene ? FadeInPersistent(Scene->Music, FadeSeconds) : nullptr;
+	}
+	if (!bKeepAmbience)
+	{
+		Ambience = Scene ? FadeInPersistent(Scene->Ambience, FadeSeconds) : nullptr;
+	}
 }
 
 USoundBase* UKbsAudioSubsystem::FindSound(TConstArrayView<const UKbsSoundSet*> Chain, FGameplayTag Tag)

@@ -46,6 +46,13 @@ enum class ETurnChangeKind : uint8
 };
 
 UENUM(BlueprintType)
+enum class ETurnChangePhase : uint8
+{
+	Started UMETA(DisplayName = "Started"),
+	Ended UMETA(DisplayName = "Ended"),
+};
+
+UENUM(BlueprintType)
 enum class EStatModifierRemovalPolicy : uint8
 {
 	InstaRemove      UMETA(DisplayName = "Insta Remove"),       // removed immediately after the triggering hit

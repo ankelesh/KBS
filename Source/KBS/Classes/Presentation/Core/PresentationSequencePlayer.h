@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "GameplayTypes/TeamConstants.h"
 #include "PresentationSequencePlayer.generated.h"
 
 class UPresentationSequence;
@@ -21,6 +22,8 @@ enum class EPlaybackMode : uint8
 
 // Note: OnPresentationComplete() method exists on TacTurnSubsystem/TacTurnState — no type collision, just be aware.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPresentationComplete);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRoundPresented);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTurnPresented, ETeamSide, TeamSide);
 
 UCLASS()
 class KBS_API UPresentationSequencePlayer : public UWorldSubsystem
@@ -46,6 +49,11 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "Presentation")
 	FOnPresentationComplete OnPresentationComplete;
+
+	UPROPERTY(BlueprintAssignable, Category = "Presentation")
+	FOnRoundPresented OnRoundPresented;
+	UPROPERTY(BlueprintAssignable, Category = "Presentation")
+	FOnTurnPresented OnTurnPresented;
 
 private:
 	UFUNCTION()

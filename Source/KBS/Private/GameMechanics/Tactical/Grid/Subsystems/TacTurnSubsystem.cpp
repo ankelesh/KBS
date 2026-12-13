@@ -237,7 +237,7 @@ bool UTacTurnSubsystem::PresentPendingSlice()
 	UPresentationSequence* Seq = PresentationBuilder->Build(LastPresentedEventId, To);
 	LastPresentedEventId = To;
 
-	if (Seq && Seq->Actions.Num() > 0)
+	if (Seq && (Seq->Actions.Num() > 0 || Seq->TurnEvents.Num() > 0))
 	{
 		// Set before Play: a sequence of synchronous actions completes (and clears the flag) inside Play.
 		bAwaitingPresentation = true;
@@ -405,7 +405,7 @@ void UTacTurnSubsystem::DumpInfiniteLoopDiagnostics() const
 	}
 }
 
-static void BroadcastWithTurnChangeLog(UWorld* World, ETurnChangeKind Kind, FGuid InstigatorId, ETeamSide Team, int32 Round, int32 TurnNum, TFunctionRef<void()> Broadcast)
+static void BroadcastWithTurnChangeLog(UWorld* World, ETurnChangeKind Kind, ETurnChangePhase Phase, FGuid InstigatorId, ETeamSide Team, int32 Round, int32 TurnNum, TFunctionRef<void()> Broadcast)
 {
 	UTacLogSubsystem* Log = World->GetSubsystem<UTacLogSubsystem>();
 	FGuid Id = Log ? Log->OpenEvent(ETacLogEventType::TurnChange, ETacLogEventOrigin::Initiated, InstigatorId, FGuid(), Round, TurnNum) : FGuid();
@@ -415,6 +415,7 @@ static void BroadcastWithTurnChangeLog(UWorld* World, ETurnChangeKind Kind, FGui
 	Payload.InitializeAs<FTurnChangePayload>();
 	FTurnChangePayload& P = Payload.GetMutable<FTurnChangePayload>();
 	P.ChangeKind   = Kind;
+	P.Phase        = Phase;
 	P.NewTurnOwner = InstigatorId;
 	P.NewTurnTeam  = Team;
 	Log->CloseEvent(Id, MoveTemp(Payload));
@@ -423,20 +424,20 @@ static void BroadcastWithTurnChangeLog(UWorld* World, ETurnChangeKind Kind, FGui
 
 void UTacTurnSubsystem::BroadcastRoundStart()
 {
-	BroadcastWithTurnChangeLog(GetWorld(), ETurnChangeKind::Round, FGuid(), ETeamSide::Attacker, CurrentRound, 0,
+	BroadcastWithTurnChangeLog(GetWorld(), ETurnChangeKind::Round, ETurnChangePhase::Started, FGuid(), ETeamSide::Attacker, CurrentRound, 0,
 		[this]{ OnRoundStart.Broadcast(CurrentRound); });
 }
 
 void UTacTurnSubsystem::BroadcastRoundEnd()
 {
-	BroadcastWithTurnChangeLog(GetWorld(), ETurnChangeKind::Round, FGuid(), ETeamSide::Attacker, CurrentRound, 0,
+	BroadcastWithTurnChangeLog(GetWorld(), ETurnChangeKind::Round, ETurnChangePhase::Ended, FGuid(), ETeamSide::Attacker, CurrentRound, 0,
 		[this]{ OnRoundEnd.Broadcast(CurrentRound); });
 }
 
 void UTacTurnSubsystem::BroadcastTurnStart()
 {
 	AUnit* Unit = TurnOrder->GetCurrentUnit();
-	BroadcastWithTurnChangeLog(GetWorld(), ETurnChangeKind::Turn,
+	BroadcastWithTurnChangeLog(GetWorld(), ETurnChangeKind::Turn, ETurnChangePhase::Started,
 		Unit ? Unit->GetUnitID() : FGuid(), Unit ? Unit->GetTeamSide() : ETeamSide::Attacker,
 		CurrentRound, ++CurrentTurnNumber,
 		[this, Unit]{ OnTurnStart.Broadcast(Unit); });
@@ -445,7 +446,7 @@ void UTacTurnSubsystem::BroadcastTurnStart()
 void UTacTurnSubsystem::BroadcastTurnEnd()
 {
 	AUnit* Unit = TurnOrder->GetCurrentUnit();
-	BroadcastWithTurnChangeLog(GetWorld(), ETurnChangeKind::Turn,
+	BroadcastWithTurnChangeLog(GetWorld(), ETurnChangeKind::Turn, ETurnChangePhase::Ended,
 		Unit ? Unit->GetUnitID() : FGuid(), Unit ? Unit->GetTeamSide() : ETeamSide::Attacker,
 		CurrentRound, CurrentTurnNumber,
 		[this, Unit]{ OnTurnEnd.Broadcast(Unit); });

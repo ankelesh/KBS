@@ -120,8 +120,11 @@ struct KBS_API FTurnChangePayload : public FTacLogPayload
 	FGuid NewTurnOwner;
 
 	UPROPERTY()
-	ETeamSide NewTurnTeam;
+	ETeamSide NewTurnTeam = ETeamSide::Attacker;
 
 	UPROPERTY()
-	ETurnChangeKind ChangeKind;
+	ETurnChangeKind ChangeKind = ETurnChangeKind::Turn;
+
+	UPROPERTY()
+	ETurnChangePhase Phase = ETurnChangePhase::Started;
 };

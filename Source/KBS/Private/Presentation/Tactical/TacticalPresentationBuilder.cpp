@@ -108,6 +108,13 @@ UPresentationSequence* UTacticalPresentationBuilder::Build_Implementation(FGuid 
 		const FGuid EventId = Spine[SpineIndex];
 		const FTacLogEvent* Event = LogSubsystem->GetEvent(EventId);
 		checkf(Event, TEXT("Spine entry has no matching event in the log"));
+		if (const FTurnChangePayload* TurnChange = Event->Payload.GetPtr<FTurnChangePayload>();
+			TurnChange && TurnChange->Phase == ETurnChangePhase::Started)
+		{
+			FPresentationTurnEvent& TurnEvent = Sequence->TurnEvents.AddDefaulted_GetRef();
+			TurnEvent.Kind = TurnChange->ChangeKind;
+			TurnEvent.TeamSide = TurnChange->NewTurnTeam;
+		}
 
 		// Assemble context once per payload, before the step loop.
 		FPresentationBuildContext Context;
@@ -149,7 +156,7 @@ UPresentationSequence* UTacticalPresentationBuilder::Build_Implementation(FGuid 
 		{
 			Sequence->Actions.Add(TacticalLogConverters::ConvertUnitDespawnPayload(*DespawnPayload, Context));
 		}
-		// FTurnChangePayload: TODO - no presentation yet, will drive HUD once that exists.
+		// Turn-change payloads are carried as sequence events for presentation listeners.
 
 		if (const FTacEffectPayload* EffectPayload = Event->Payload.GetPtr<FTacEffectPayload>())
 		{

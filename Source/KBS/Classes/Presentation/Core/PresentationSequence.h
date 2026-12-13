@@ -1,10 +1,24 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "UObject/NoExportTypes.h"
+#include "GameplayTypes/LogTypesLibrary.h"
+#include "GameplayTypes/TeamConstants.h"
 #include "Presentation/Core/PresentationSequenceAction.h"
 #include "PresentationSequence.generated.h"
 
 class UPresentationSequence;
+
+USTRUCT()
+struct KBS_API FPresentationTurnEvent
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	ETurnChangeKind Kind = ETurnChangeKind::Turn;
+
+	UPROPERTY()
+	ETeamSide TeamSide = ETeamSide::Attacker;
+};
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSequenceComplete,
 	UPresentationSequence*, Sequence);
@@ -24,6 +38,9 @@ public:
 
 	UPROPERTY()
 	TArray<TObjectPtr<UPresentationSequenceAction>> Actions;
+
+	UPROPERTY()
+	TArray<FPresentationTurnEvent> TurnEvents;
 
 	// TODO: shared context accumulation — add when a concrete action needs it
 

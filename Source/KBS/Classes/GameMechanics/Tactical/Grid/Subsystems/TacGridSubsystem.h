@@ -15,6 +15,7 @@ class AUnit;
 class UBattleTeam;
 class UUnitDefinition;
 class UTacticalPresentationBuilderConfig;
+class UAudioSceneDefinition;
 enum class EHighlightType : uint8;
 UCLASS()
 class KBS_API UTacGridSubsystem : public UWorldSubsystem
@@ -54,6 +55,7 @@ public:
 
 	// Optional override asset assigned on the level's UGridConfig. Null if unset - callers fall back to defaults.
 	UTacticalPresentationBuilderConfig* GetPresentationConfig() const;
+	UAudioSceneDefinition* GetAudioScene() const;
 
 	// Kills a unit outside combat (summon expiry, replacement, etc.) without leaving a corpse on the
 	// field. Does NOT destroy the unit - it stays in a pending buffer until FinalizeDespawnedUnit is
