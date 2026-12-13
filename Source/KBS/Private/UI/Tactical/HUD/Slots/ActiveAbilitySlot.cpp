@@ -6,6 +6,8 @@
 #include "Components/Button.h"
 #include "UI/Tactical/ViewModels/AbilityViewModel.h"
 #include "UI/Common/HUD/TacticalHudTheme.h"
+#include "Audio/KbsAudioSubsystem.h"
+#include "GameplayTypes/Tags/Audio/AudioTags.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 namespace
@@ -40,6 +42,8 @@ void UActiveAbilitySlot::OnSlotButtonClicked()
 {
 	if (Ability)
 	{
+		// TODO audio phase 2: replace this test hook with the shared button sounds.
+		UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
 		OnClicked.Broadcast(Ability);
 	}
 }

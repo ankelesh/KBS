@@ -10,7 +10,7 @@ public class KBS : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "UMG",
 			"Slate", "SlateCore", "EnhancedInput", "Niagara", "ProceduralMeshComponent", "GameplayTags", "StructUtils",
-			"ModelViewViewModel", "FieldNotification"});
+			"ModelViewViewModel", "FieldNotification", "DeveloperSettings", "AudioModulation"});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 
