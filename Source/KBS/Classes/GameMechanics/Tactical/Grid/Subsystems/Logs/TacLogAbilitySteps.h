@@ -276,6 +276,40 @@ struct KBS_API FTacLogEffectSpawnStep : public FTacLogStepBase
 	static void AppendFromHits(TArray<TInstancedStruct<FTacLogStepBase>>& OutSteps, const TArray<FCombatHitResult>& HitResults);
 };
 
+// An effect already on a unit got more turns.
+USTRUCT()
+struct KBS_API FTacLogEffectProlongStep : public FTacLogStepBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FGuid TargetUnitId;
+
+	UPROPERTY()
+	FPrimaryAssetId EffectAssetId;
+
+	UPROPERTY()
+	FGuid EffectInstanceId;
+
+	UPROPERTY()
+	int32 AddedTurns = 0;
+
+	UPROPERTY()
+	int32 NewDuration = 0;
+
+	static FTacLogEffectProlongStep Make(FGuid InTargetUnitId, const FPrimaryAssetId& InEffectAssetId,
+	                                     FGuid InEffectInstanceId, int32 InAddedTurns, int32 InNewDuration)
+	{
+		FTacLogEffectProlongStep Step;
+		Step.TargetUnitId = InTargetUnitId;
+		Step.EffectAssetId = InEffectAssetId;
+		Step.EffectInstanceId = InEffectInstanceId;
+		Step.AddedTurns = InAddedTurns;
+		Step.NewDuration = InNewDuration;
+		return Step;
+	}
+};
+
 USTRUCT()
 struct KBS_API FTacLogStatusChangeStep : public FTacLogStepBase
 {

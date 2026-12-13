@@ -126,6 +126,12 @@ static FString FormatStep(const FTacLogEffectSpawnStep& S, FTacLogFormatCtx& Ctx
 		*AssetShortName(S.EffectRef.AssetId), *Ctx.Unit(S.TargetUnitId));
 }
 
+static FString FormatStep(const FTacLogEffectProlongStep& S, FTacLogFormatCtx& Ctx)
+{
+	return FString::Printf(TEXT("- Prolong %s on %s %+d → %d turns"),
+		*Ctx.Fx(S.EffectInstanceId, S.EffectAssetId), *Ctx.Unit(S.TargetUnitId), S.AddedTurns, S.NewDuration);
+}
+
 static FString FormatStep(const FTacLogStatusChangeStep& S, FTacLogFormatCtx& Ctx)
 {
 	FString StatusName = UEnum::GetValueAsString(S.Status);
@@ -156,6 +162,7 @@ static FString DispatchFormatStep(const TInstancedStruct<FTacLogStepBase>& Step,
 	if (const FTacLogStatusChangeStep* S = Step.GetPtr<FTacLogStatusChangeStep>()) return FormatStep(*S, Ctx);
 	if (const FTacLogCombatStep*       S = Step.GetPtr<FTacLogCombatStep>())       return FormatStep(*S, Ctx);
 	if (const FTacLogEffectSpawnStep*  S = Step.GetPtr<FTacLogEffectSpawnStep>())  return FormatStep(*S, Ctx);
+	if (const FTacLogEffectProlongStep* S = Step.GetPtr<FTacLogEffectProlongStep>()) return FormatStep(*S, Ctx);
 	return TEXT("- [UnknownStep]");
 }
 
@@ -268,6 +275,7 @@ FString BuildTacLogLegend()
 		TEXT("  |#N      event sequence position in spine\n")
 		TEXT("  Steps    Move  Combat  EffSpawn(+effect)  StatAlt(stat delta)  Status(+set/-clear)  Wait  Flee\n")
 		TEXT("           Charge(unit resource +/-)  Instant(heal / ward grant)  Ability(+granted/-removed passive)\n")
+		TEXT("           Prolong(effect duration added)\n")
 		TEXT("  Units    TypeName-name  e.g. Warrior-alpha, Archer-beta (same type shares prefix)\n")
 		TEXT("  !! Unit death is marked [DEAD] in ALL CAPS on the hit line — search for [DEAD] to find kills !!\n")
 		TEXT("==============\n\n");

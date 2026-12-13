@@ -16,6 +16,8 @@ void UStatusBattleEffect::OnApplied()
 {
 	const EUnitStatus Status = GetStatusConfig().Status;
 	Owner->GetStats().Status.AddStatus(Status, EffectId);
+	const FUnitStatDelta& StatDelta = GetStatusConfig().StatDelta;
+	Owner->GetStats().ApplyDelta(StatDelta, EffectId);
 
 	UTacLogSubsystem* LogSub = Owner->GetWorld()->GetSubsystem<UTacLogSubsystem>();
 	checkf(LogSub, TEXT("UTacLogSubsystem missing"));
@@ -27,6 +29,12 @@ void UStatusBattleEffect::OnApplied()
 	Payload.OwnerUnitId      = Owner->GetUnitID();
 	Payload.Steps.Add(TInstancedStruct<FTacLogStepBase>::Make<FTacLogStatusChangeStep>(
 		FTacLogStatusChangeStep::Make(Owner->GetUnitID(), Status, true, EffectId)));
+	if (!StatDelta.IsEmpty())
+	{
+		Payload.Steps.Add(TInstancedStruct<FTacLogStepBase>::Make<FTacLogStatAltStep>(
+			FTacLogStatAltStep::Make(FGuid(), Owner->GetUnitID(), StatDelta,
+			                         EStatModifierRemovalPolicy::DurationControlled)));
+	}
 	LogSub->CloseEvent(EventId, TInstancedStruct<FTacLogPayload>::Make<FTacEffectPayload>(MoveTemp(Payload)));
 }
 
@@ -34,6 +42,7 @@ void UStatusBattleEffect::OnRemoved()
 {
 	const EUnitStatus Status = GetStatusConfig().Status;
 	Owner->GetStats().Status.RemoveStatus(Status, EffectId);
+	Owner->GetStats().RemoveDelta(GetStatusConfig().StatDelta, EffectId);
 
 	UTacLogSubsystem* LogSub = Owner->GetWorld()->GetSubsystem<UTacLogSubsystem>();
 	checkf(LogSub, TEXT("UTacLogSubsystem missing"));

@@ -9,7 +9,7 @@
 class UBattleEffect;
 class AUnit;
 
-// Fired after ActiveEffects gained or lost an entry; the list is already updated when listeners run
+// Fired after ActiveEffects gained or lost an entry, or durations were prolonged; the list is already updated when listeners run
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnActiveEffectsChanged);
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
@@ -28,6 +28,8 @@ public:
 	void RemoveEffect(FName StackingId);
 	void RemoveEffect(const FGuid EffectId);
 	void ClearAllEffects();
+	// Adds Turns to every timed effect and returns the prolonged ones
+	TArray<UBattleEffect*> ProlongTimedEffects(int32 Turns);
 	const TArray<TObjectPtr<UBattleEffect>>& GetActiveEffects() const { return ActiveEffects; }
 
 	// Quering

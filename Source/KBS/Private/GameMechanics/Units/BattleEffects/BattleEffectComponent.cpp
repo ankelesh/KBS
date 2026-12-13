@@ -156,6 +156,24 @@ void UBattleEffectComponent::ClearAllEffects()
 	OnActiveEffectsChanged.Broadcast();
 }
 
+TArray<UBattleEffect*> UBattleEffectComponent::ProlongTimedEffects(int32 Turns)
+{
+	TArray<UBattleEffect*> Prolonged;
+	for (UBattleEffect* Effect : ActiveEffects)
+	{
+		if (Effect->IsTimed())
+		{
+			Effect->Prolong(Turns);
+			Prolonged.Add(Effect);
+		}
+	}
+	if (!Prolonged.IsEmpty())
+	{
+		OnActiveEffectsChanged.Broadcast();
+	}
+	return Prolonged;
+}
+
 bool UBattleEffectComponent::HasEffectWithTag(const FGameplayTag& Tag) const
 {
 	for (auto& Effect : ActiveEffects)

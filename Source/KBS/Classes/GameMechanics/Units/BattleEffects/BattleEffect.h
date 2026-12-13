@@ -47,6 +47,9 @@ public:
 	EEffectStackPolicy GetStackingPolicy() const { return Config->StackPolicy; }
 	void RefreshDuration(int32 InDuration) { Duration = FMath::Max(InDuration, Duration); }
 	bool IsExpired() const { return Duration <= 0; }
+	// Counts turns down: neither permanent nor already run out
+	bool IsTimed() const { return Duration > 0 && Duration < MAX_int32; }
+	void Prolong(int32 Turns) { checkf(IsTimed(), TEXT("Only timed effects can be prolonged")); Duration += Turns; BroadcastDurationChange(); }
 	FName GetStackingId() const { return Config ? Config->StackingId : NAME_None; }
 	EEffectStackPolicy GetStackPolicy() const { return Config->StackPolicy; }
 	int32 GetStackLimit() const { return Config ? Config->MaxStacks : 0; }
