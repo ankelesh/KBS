@@ -18,6 +18,8 @@ class UPrimitiveComponent;
 class UAnimMontage;
 class UAnimInstance;
 class UBattleEffect;
+class USoundBase;
+class UKbsSoundSet;
 
 USTRUCT()
 struct FConditionalMesh
@@ -77,6 +79,8 @@ public:
 	FUnitCueReaction ResolveCue(FGameplayTag Cue) const;
 	// Montage tag for switching to State, from the rigs' StateTransitions; invalid when no rig defines one.
 	FGameplayTag ResolveTransition(FGameplayTag State) const;
+	// Sound selected by the firing rig, then the visual definition, then the default unit set.
+	USoundBase* ResolveSound(const USkeletalMeshComponent* FiringMesh, FGameplayTag Tag) const;
 	void SetIsDead(bool bDead);
 	void SetIsMoving(bool bMoving);
 	static FRotator OrientationToRotation(EUnitOrientation Orientation);
@@ -99,6 +103,8 @@ private:
 	// Parents before children
 	UPROPERTY()
 	TArray<FUnitRigInstance> Rigs;
+	UPROPERTY()
+	TObjectPtr<UUnitVisualDefinition> VisualDefinition;
 	int32 AnchorRigIndex = INDEX_NONE;
 	FGameplayTagContainer VisualTags;
 

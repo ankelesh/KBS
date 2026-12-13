@@ -1,4 +1,7 @@
 #include "Presentation/Tactical/Converters/CombatStepConverter.h"
+#include "Audio/KbsAudioSubsystem.h"
+#include "GameplayTypes/Tags/Audio/AudioTags.h"
+#include "Presentation/Core/Actions/SoundPresentationAction.h"
 #include "Presentation/KBSPresentationLog.h"
 #include "Presentation/Assets/AbilityPresentationAsset.h"
 #include "Presentation/Tactical/TacticalPresentationBuilderConfig.h"
@@ -136,18 +139,56 @@ namespace
 		}
 	}
 
-	// Builds the delivery action for this combat step. Uses the ability-level manifest when set,
-	// falls back to the weapon's delivery manifest snapshotted in the step.
+	// The ability-level manifest when set, else the weapon's one snapshotted in the step. May be null.
+	const UAbilityPresentationAsset* ResolveManifest(const FTacLogCombatStep& Step,
+	                                                 const FPresentationBuildContext& Context)
+	{
+		if (!Context.Manifest && !Step.WeaponDeliveryManifest.IsNull())
+		{
+			return Cast<UAbilityPresentationAsset>(Step.WeaponDeliveryManifest.ResolveObject());
+		}
+		return Context.Manifest;
+	}
+
+	// Sound of a hit landing without a delivery (a delivery plays its own on arrival). Null means silence.
+	USoundBase* ResolveMeleeImpact(const FTacLogCombatStep& Step, const FPresentationBuildContext& Context)
+	{
+		// No attacker actor (e.g. DoT): nothing struck the target.
+		if (!Context.UnitLookup->Contains(Step.AttackerId))
+		{
+			return nullptr;
+		}
+		const UAbilityPresentationAsset* Manifest = ResolveManifest(Step, Context);
+		if (Manifest && !Manifest->Combat.IsEmpty())
+		{
+			return nullptr;
+		}
+		if (Manifest && Manifest->Combat.ImpactSFX)
+		{
+			return Manifest->Combat.ImpactSFX;
+		}
+		if (!Context.Config || !Context.Config->CombatSounds)
+		{
+			return nullptr;
+		}
+		UKbsAudioSubsystem* Audio = Context.GridSubsystem->GetWorld()->GetGameInstance()->GetSubsystem<UKbsAudioSubsystem>();
+		return Audio->FindSound({Context.Config->CombatSounds.Get()}, TAG_AUDIO_COMBAT_IMPACT);
+	}
+
+	USoundPresentationAction* MakeSoundAction(AUnit* Actor, USoundBase* Sound)
+	{
+		USoundPresentationAction* Action = NewObject<USoundPresentationAction>();
+		Action->Context.Actor = Actor;
+		Action->Context.Sound = Sound;
+		return Action;
+	}
+
+	// Builds the delivery action for this combat step.
 	// Returns nullptr when no manifest is available or topology is None.
 	UDeliveryPresentationAction* MakeDeliveryAction(const FTacLogCombatStep& Step,
 	                                                const FPresentationBuildContext& Context)
 	{
-		const UAbilityPresentationAsset* Manifest = Context.Manifest;
-		if (!Manifest && !Step.WeaponDeliveryManifest.IsNull())
-		{
-			Manifest = Cast<UAbilityPresentationAsset>(Step.WeaponDeliveryManifest.ResolveObject());
-		}
-
+		const UAbilityPresentationAsset* Manifest = ResolveManifest(Step, Context);
 		if (!Manifest || Manifest->Combat.IsEmpty())
 		{
 			return nullptr;
@@ -292,6 +333,7 @@ void TacticalLogConverters::ConvertCombatStep(const FTacLogCombatStep& Step,
 
 	// Phase 3: Per-hit floating text labels.
 	TArray<FAoEReactionChain> Chains;
+	USoundBase* MeleeImpact = ResolveMeleeImpact(Step, Context);
 
 	for (const FTacLogHitRecord& Hit : Step.HitRecords)
 	{
@@ -307,6 +349,11 @@ void TacticalLogConverters::ConvertCombatStep(const FTacLogCombatStep& Step,
 		if (!Hit.CausesHitReaction())
 		{
 			continue;
+		}
+
+		if (MeleeImpact)
+		{
+			OutActions.Add(MakeSoundAction(Target, MeleeImpact));
 		}
 
 		// Phase 4: Reaction chain entry for this target.

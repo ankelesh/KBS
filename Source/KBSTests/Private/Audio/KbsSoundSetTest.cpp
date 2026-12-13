@@ -23,17 +23,17 @@ bool FKbsSoundSetMergeTest::RunTest(const FString& Parameters)
 	USoundBase* First = NewObject<USoundWave>();
 	USoundBase* Second = NewObject<USoundWave>();
 	UKbsSoundSegment* FirstSegment = NewObject<UKbsSoundSegment>();
-	FirstSegment->Sounds = {{AudioTag(TEXT("Unit.Hurt")), First}, {AudioTag(TEXT("Unit.Death")), First}};
+	FirstSegment->Sounds = {{AudioTag(TEXT("Unit.Reaction.Hit")), First}, {AudioTag(TEXT("Unit.Reaction.Death")), First}};
 	UKbsSoundSegment* SecondSegment = NewObject<UKbsSoundSegment>();
-	SecondSegment->Sounds = {{AudioTag(TEXT("Unit.Death")), Second}, {AudioTag(TEXT("Unit.Step")), Second}};
+	SecondSegment->Sounds = {{AudioTag(TEXT("Unit.Reaction.Death")), Second}, {AudioTag(TEXT("Unit.Step")), Second}};
 	UKbsSoundSet* Set = NewObject<UKbsSoundSet>();
-	Set->Sounds = {{AudioTag(TEXT("Unit.Hurt")), Own}, {AudioTag(TEXT("Unit.Step")), nullptr}};
+	Set->Sounds = {{AudioTag(TEXT("Unit.Reaction.Hit")), Own}, {AudioTag(TEXT("Unit.Step")), nullptr}};
 	Set->Segments = {FirstSegment, SecondSegment};
 
 	const FKbsSoundMap Merged = KbsAudio::Merge(*Set);
 
-	TestTrue("Own beats segments", Merged.Sounds.FindRef(AudioTag(TEXT("Unit.Hurt"))) == Own);
-	TestTrue("Earlier segment beats later", Merged.Sounds.FindRef(AudioTag(TEXT("Unit.Death"))) == First);
+	TestTrue("Own beats segments", Merged.Sounds.FindRef(AudioTag(TEXT("Unit.Reaction.Hit"))) == Own);
+	TestTrue("Earlier segment beats later", Merged.Sounds.FindRef(AudioTag(TEXT("Unit.Reaction.Death"))) == First);
 	TestTrue("An empty entry hides nothing", Merged.Sounds.FindRef(AudioTag(TEXT("Unit.Step"))) == Second);
 	return true;
 }
@@ -57,7 +57,7 @@ bool FKbsSoundSetResolveTest::RunTest(const FString& Parameters)
 	TestTrue("Exact in a later map beats a parent in an earlier one",
 	         KbsAudio::Resolve(Chain, AudioTag(TEXT("Unit.Attack.Melee.Swing"))) == Exact);
 	TestTrue("Falls back element by element", KbsAudio::Resolve(Chain, AudioTag(TEXT("Unit.Attack.Melee.Hit"))) == Parent);
-	TestTrue("Unknown tag is silence", KbsAudio::Resolve(Chain, AudioTag(TEXT("Unit.Hurt"))) == nullptr);
+	TestTrue("Unknown tag is silence", KbsAudio::Resolve(Chain, AudioTag(TEXT("Unit.Reaction.Hit"))) == nullptr);
 	TestTrue("Empty chain is silence", KbsAudio::Resolve({}, AudioTag(TEXT("Unit.Attack"))) == nullptr);
 	return true;
 }

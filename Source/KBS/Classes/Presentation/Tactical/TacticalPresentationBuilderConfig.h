@@ -3,6 +3,8 @@
 #include "Engine/DataAsset.h"
 #include "TacticalPresentationBuilderConfig.generated.h"
 
+class UKbsSoundSet;
+
 // Optional override asset for UTacticalPresentationBuilder. Absent config -> actions/actors use their own defaults.
 UCLASS(BlueprintType)
 class KBS_API UTacticalPresentationBuilderConfig : public UPrimaryDataAsset
@@ -18,6 +20,11 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat", meta = (ClampMin = "0.0"))
 	float DeathTimeout = 4.f;
+
+	// ----- Sounds -----
+	// Generic combat sounds (Audio.Combat.*); unset means silence.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Audio")
+	TObjectPtr<UKbsSoundSet> CombatSounds;
 
 	// ----- Notify names -----
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")

@@ -4,6 +4,8 @@
 #include "GameMechanics/Units/Components/UnitAnimInstance.h"
 #include "GameMechanics/Units/Unit.h"
 #include "GameMechanics/Units/Components/Config/UnitCueReaction.h"
+#include "Audio/KbsAudioSubsystem.h"
+#include "Audio/KbsSoundSet.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInterface.h"
@@ -89,6 +91,7 @@ void UUnitVisualsComponent::InitializeFromDefinition(UUnitVisualDefinition* Defi
 {
 	checkf(Definition, TEXT("UUnitVisualsComponent: '%s' initialized with null UnitVisualDefinition"), *GetOwner()->GetName());
 	checkf(!Definition->Rigs.IsEmpty(), TEXT("UUnitVisualsComponent: '%s' has no rigs"), *Definition->GetName());
+	VisualDefinition = Definition;
 	if (!VisualsRoot)
 	{
 		VisualsRoot = NewObject<USceneComponent>(GetOwner(), USceneComponent::StaticClass(), TEXT("VisualsRoot"));
@@ -408,6 +411,28 @@ FGameplayTag UUnitVisualsComponent::ResolveTransition(FGameplayTag State) const
 		}
 	}
 	return FGameplayTag();
+}
+
+USoundBase* UUnitVisualsComponent::ResolveSound(const USkeletalMeshComponent* FiringMesh, FGameplayTag Tag) const
+{
+	checkf(FiringMesh, TEXT("UUnitVisualsComponent::ResolveSound requires the firing mesh"));
+	const FUnitRigInstance* FiringRig = Rigs.FindByPredicate(
+		[FiringMesh](const FUnitRigInstance& Rig) { return Rig.PrimaryMesh == FiringMesh; });
+	checkf(FiringRig, TEXT("UUnitVisualsComponent::ResolveSound: mesh '%s' is not a rig primary mesh"), *FiringMesh->GetName());
+
+	UKbsAudioSubsystem* Audio = GetWorld()->GetGameInstance()->GetSubsystem<UKbsAudioSubsystem>();
+
+	TArray<const UKbsSoundSet*, TInlineAllocator<3>> Chain;
+	if (FiringRig->Definition->Sounds)
+	{
+		Chain.Add(FiringRig->Definition->Sounds);
+	}
+	if (VisualDefinition->Sounds)
+	{
+		Chain.Add(VisualDefinition->Sounds);
+	}
+	Chain.Add(&Audio->GetDefaultUnitSounds());
+	return Audio->FindSound(Chain, Tag);
 }
 
 void UUnitVisualsComponent::SetIsDead(bool bDead)

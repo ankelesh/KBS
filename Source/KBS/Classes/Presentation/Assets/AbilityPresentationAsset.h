@@ -36,8 +36,8 @@ struct FDeliveryPresentation
         meta = (EditCondition = "Topology != EDeliveryTopology::None", EditConditionHides))
     TObjectPtr<USoundBase> TrailSFX;
 
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Delivery",
-        meta = (EditCondition = "Topology != EDeliveryTopology::None", EditConditionHides))
+    // Without a delivery (melee) it plays on each hit target.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Delivery")
     TObjectPtr<USoundBase> ImpactSFX;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Delivery",

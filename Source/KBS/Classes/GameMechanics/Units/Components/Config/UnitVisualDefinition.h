@@ -9,6 +9,7 @@ class USkeletalMesh;
 class UStaticMesh;
 class UMaterialInterface;
 class UAnimMontage;
+class UKbsSoundSet;
 
 UENUM(BlueprintType)
 enum class EUnitMeshType : uint8
@@ -77,6 +78,10 @@ class KBS_API UUnitVisualDefinition : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
 public:
+	// Unit-level sounds; a rig-specific set takes priority when present.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Audio")
+	TObjectPtr<UKbsSoundSet> Sounds;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rigs")
 	TArray<FUnitRigSlot> Rigs;
 	// Gameplay focus: attack montages, muzzle sockets and weapons use this rig

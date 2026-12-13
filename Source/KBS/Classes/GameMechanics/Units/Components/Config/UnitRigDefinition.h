@@ -7,6 +7,7 @@
 #include "UnitRigDefinition.generated.h"
 
 class UUnitAnimInstance;
+class UKbsSoundSet;
 
 // One animated rig: meshes posed by one primary skeletal mesh and its AnimBP. Reusable across units
 // (e.g. the same horse rig under different riders); placed into a unit by FUnitRigSlot.
@@ -15,6 +16,10 @@ class KBS_API UUnitRigDefinition : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
 public:
+	// Rig-specific sounds override matching entries on the unit visual definition.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Audio")
+	TObjectPtr<UKbsSoundSet> Sounds;
+
 	// Exactly one skeletal mesh is primary: it runs the AnimBP, the others follow its pose.
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mesh")
 	TArray<FUnitMeshDescriptor> Meshes;
