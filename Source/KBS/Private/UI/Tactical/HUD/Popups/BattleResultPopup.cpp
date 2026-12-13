@@ -5,7 +5,6 @@
 #include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
-#include "Kismet/GameplayStatics.h"
 
 #define LOCTEXT_NAMESPACE "BattleResultPopup"
 
@@ -38,11 +37,8 @@ void UBattleResultPopup::Setup(const FBattleResultView& Result)
 void UBattleResultPopup::LeaveBattle()
 {
 	UKbsGameInstance* GI = GetWorld()->GetGameInstance<UKbsGameInstance>();
-	checkf(GI && GI->HasPendingBattle(), TEXT("UBattleResultPopup: no battle to return from"));
-
-	const FName ReturnLevel = GI->GetPendingBattle().ReturnLevelName;
-	GI->ClearPendingBattle();
-	UGameplayStatics::OpenLevel(this, ReturnLevel);
+	checkf(GI, TEXT("UBattleResultPopup: GameInstance is not UKbsGameInstance"));
+	GI->ReturnFromBattle();
 }
 
 #undef LOCTEXT_NAMESPACE

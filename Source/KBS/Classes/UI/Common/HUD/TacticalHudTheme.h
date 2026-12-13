@@ -12,6 +12,7 @@
 #include "UI/Common/Widgets/ActionHistoryTypes.h"
 #include "UI/Common/Widgets/HudTextStyle.h"
 #include "UI/Common/Widgets/EffectBadgeSetup.h"
+#include "UI/Common/Widgets/GameMenuStyle.h"
 #include "TacticalHudTheme.generated.h"
 
 class UMaterialInterface;
@@ -126,6 +127,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Statline")
 	FStatlineStyle Statline;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Game Menu")
+	FGameMenuStyle GameMenu;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Team Panel")
 	FTeamPanelStyle TeamPanel;

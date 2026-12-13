@@ -11,6 +11,7 @@ class KBS_API APickerPlayerController : public AKbsBaseController
 	GENERATED_BODY()
 protected:
 	virtual void BeginPlay() override;
+	virtual UKbsHUD* GetHud() const override;
 
 	UPROPERTY(EditDefaultsOnly) TSubclassOf<UPickerHUD> PickerHUDClass;
 

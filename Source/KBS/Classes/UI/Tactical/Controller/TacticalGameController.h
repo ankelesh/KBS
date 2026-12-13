@@ -27,6 +27,7 @@ protected:
 	virtual void Tick(float DeltaTime) override;
 	virtual void SetupInputComponent() override;
 	virtual void FlushPressedKeys() override;
+	virtual UKbsHUD* GetHud() const override;
 
 	UPROPERTY(VisibleAnywhere, Category = "Input")
 	TObjectPtr<UTacCursorPicker> CursorPicker;

@@ -58,10 +58,11 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Popups")
 	TSubclassOf<UBattleResultPopup> BattleResultPopupClass;
 
+	virtual bool CanOpenMenu() const override { return !ActivePopup; }
 	// One modal popup at a time: the blocker covers whatever could open a second one
-	void ShowPopup(UUserWidget* PopupWidget);
+	virtual void ShowPopup(UUserWidget* PopupWidget) override;
 	// Releases the blocker and input only when PopupWidget is the active popup
-	void HidePopup(UUserWidget* PopupWidget);
+	virtual void HidePopup(UUserWidget* PopupWidget) override;
 
 	// Full-screen, hit-testable layer between the panels and the popups
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget))

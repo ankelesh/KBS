@@ -118,6 +118,7 @@ void UTacticalHUD::HandleBattleResultChanged()
 	// An open popup would hand input back to the game when closed.
 	HideUnitDetailsPopup();
 	HideSpellbookPopup();
+	CloseMenu();
 
 	checkf(BattleResultPopupClass, TEXT("BattleResultPopupClass is not set in HUD Blueprint"));
 	checkf(!BattleResultPopup, TEXT("UTacticalHUD: battle result shown twice"));
@@ -174,27 +175,17 @@ void UTacticalHUD::ShowPopup(UUserWidget* PopupWidget)
 	checkf(!ActivePopup, TEXT("UTacticalHUD: %s opened while %s is open"), *PopupWidget->GetName(), *ActivePopup->GetName());
 	ActivePopup = PopupWidget;
 	ModalBlocker->SetVisibility(ESlateVisibility::Visible);
-	PopupWidget->SetVisibility(ESlateVisibility::Visible);
-	PopupWidget->SetKeyboardFocus();
-
-	FInputModeUIOnly InputMode;
-	InputMode.SetWidgetToFocus(PopupWidget->TakeWidget());
-	APlayerController* PC = GetOwningPlayer();
-	PC->SetInputMode(InputMode);
-	PC->bShowMouseCursor = true;
+	Super::ShowPopup(PopupWidget);
 }
 
 void UTacticalHUD::HidePopup(UUserWidget* PopupWidget)
 {
-	PopupWidget->SetVisibility(ESlateVisibility::Collapsed);
 	if (PopupWidget != ActivePopup)
 	{
+		PopupWidget->SetVisibility(ESlateVisibility::Collapsed);
 		return;
 	}
 	ActivePopup = nullptr;
 	ModalBlocker->SetVisibility(ESlateVisibility::Collapsed);
-
-	APlayerController* PC = GetOwningPlayer();
-	PC->SetInputMode(FInputModeGameAndUI());
-	PC->bShowMouseCursor = true;
+	Super::HidePopup(PopupWidget);
 }

@@ -72,6 +72,11 @@ void ATacticalGameController::FlushPressedKeys()
 	bDraggingCamera = false;
 }
 
+UKbsHUD* ATacticalGameController::GetHud() const
+{
+	return TacticalHUD;
+}
+
 void ATacticalGameController::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);

@@ -7,8 +7,14 @@ void APickerPlayerController::BeginPlay()
 	checkf(PickerHUDClass, TEXT("APickerPlayerController: PickerHUDClass not set in Blueprint defaults"));
 
 	bShowMouseCursor = true;
-	SetInputMode(FInputModeUIOnly());
+	// Not UI-only, so the menu key reaches the controller
+	SetInputMode(FInputModeGameAndUI());
 
 	PickerHUD = CreateWidget<UPickerHUD>(this, PickerHUDClass);
 	PickerHUD->AddToViewport();
+}
+
+UKbsHUD* APickerPlayerController::GetHud() const
+{
+	return PickerHUD;
 }

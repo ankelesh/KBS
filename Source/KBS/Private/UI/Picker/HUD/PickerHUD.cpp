@@ -55,8 +55,6 @@ void UPickerHUD::TryStartBattle()
 	checkf(GI, TEXT("PickerHUD: GameInstance is not UKbsGameInstance - set it in Project Settings"));
 	GI->SetPendingBattle(Setup);
 
-	// UI-only input mode lives on the viewport and would survive the level change, blocking grid clicks
-	GetOwningPlayer()->SetInputMode(FInputModeGameAndUI());
 	UGameplayStatics::OpenLevel(this, TacticalLevelName);
 }
 

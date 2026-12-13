@@ -11,6 +11,8 @@ class KBS_API UKbsGameInstance : public UGameInstance
 public:
 	void SetPendingBattle(const FTacticalBattleSetup& Setup);
 	void ClearPendingBattle();
+	// Drops the pending battle and opens the level it was started from
+	void ReturnFromBattle();
 	bool HasPendingBattle() const { return PendingBattle.IsValid(); }
 	const FTacticalBattleSetup& GetPendingBattle() const { return PendingBattle; }
 
