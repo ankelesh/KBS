@@ -34,6 +34,9 @@ struct KBS_API FTacLogHitRecord
 	EHitOutcome Outcome = EHitOutcome::Miss;
 
 	UPROPERTY()
+	EMagnitudePolicy MagnitudePolicy = EMagnitudePolicy::Damage;
+
+	UPROPERTY()
 	FDamageResult DamageResult;
 
 	UPROPERTY()
@@ -51,6 +54,9 @@ struct KBS_API FTacLogHitRecord
 	// Actual roll value (0-100). Meaningful only when HitChance >= 0.
 	UPROPERTY()
 	float AccuracyRoll = -1.0f;
+
+	bool IsHeal() const { return MagnitudePolicy == EMagnitudePolicy::Heal; }
+	bool CausesHitReaction() const { return Outcome == EHitOutcome::Hit && !IsHeal(); }
 };
 
 USTRUCT()

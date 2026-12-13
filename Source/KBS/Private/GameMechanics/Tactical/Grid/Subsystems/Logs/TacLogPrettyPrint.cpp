@@ -86,7 +86,7 @@ static FString FormatHitRecord(const FTacLogHitRecord& H, FTacLogFormatCtx& Ctx)
 
 	if (H.Outcome == EHitOutcome::Hit)
 	{
-		Line += FString::Printf(TEXT(": %d dmg"), H.DamageResult.Damage);
+		Line += FString::Printf(TEXT(": %d %s"), H.DamageResult.Damage, H.IsHeal() ? TEXT("heal") : TEXT("dmg"));
 		if (H.DamageResult.DamageBlocked > 0)
 			Line += FString::Printf(TEXT(" (%d blk)"), H.DamageResult.DamageBlocked);
 		Line += FString::Printf(TEXT(" | →HP%d"), H.RemainingHp);

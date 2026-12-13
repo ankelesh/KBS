@@ -132,6 +132,9 @@ struct FCombatHitResult
 	bool bProcessingSucceeded = true;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	EHitOutcome HitOutcome = EHitOutcome::Miss;
+	// Tells what DamageResult.Damage means: health taken or restored
+	UPROPERTY()
+	EMagnitudePolicy MagnitudePolicy = EMagnitudePolicy::Damage;
 	// Computed accuracy chance (0-100). -1 means no roll was required (guaranteed hit).
 	UPROPERTY()
 	float HitChance = -1.0f;

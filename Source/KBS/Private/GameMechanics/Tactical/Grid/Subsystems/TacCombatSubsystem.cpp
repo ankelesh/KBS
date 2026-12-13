@@ -183,6 +183,7 @@ void UTacCombatSubsystem::ExecuteCalculationPhase(FCombatContext& Context, FHitI
 	}
 
 	OutResult.TargetUnit = Hit.Target;
+	OutResult.MagnitudePolicy = Context.MagnitudePolicy;
 	if (Context.AttackerDescriptor->IsRequiringAccuracyRoll())
 	{
 		OutResult.HitChance = FDamageCalculation::CalculateHitChance(Context.Attacker, Context.AttackerDescriptor, Hit.Target);

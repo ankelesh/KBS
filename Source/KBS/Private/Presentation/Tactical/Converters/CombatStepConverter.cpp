@@ -109,6 +109,12 @@ namespace
 		switch (Hit.Outcome)
 		{
 		case EHitOutcome::Hit:
+			if (Hit.IsHeal())
+			{
+				Action->Context.Text = FText::FromString(FString::Printf(TEXT("+%d"), Hit.DamageResult.Damage));
+				Action->Context.Color = Config ? Config->HealColor : FLinearColor::Green;
+				return Action;
+			}
 			Action->Context.Text = FText::AsNumber(Hit.DamageResult.Damage);
 			Action->Context.Color = Config ? Config->DamageColor : FLinearColor::Red;
 			return Action;
@@ -298,7 +304,7 @@ void TacticalLogConverters::ConvertCombatStep(const FTacLogCombatStep& Step,
 			OutActions.Add(HitText);
 		}
 
-		if (Hit.Outcome != EHitOutcome::Hit)
+		if (!Hit.CausesHitReaction())
 		{
 			continue;
 		}

@@ -15,6 +15,7 @@ FTacLogCombatStep FTacLogCombatStep::Make(FGuid AttackerId, FTacCoordinates Atta
 		Rec.TargetId      = Hit.TargetUnit->GetUnitID();
 		Rec.TargetCoords  = Hit.TargetUnit->GetGridMetadata().Coords;
 		Rec.Outcome       = Hit.HitOutcome;
+		Rec.MagnitudePolicy = Hit.MagnitudePolicy;
 		Rec.DamageResult  = Hit.DamageResult;
 		Rec.AppliedEffects = Hit.AppliedEffects;
 		Rec.RemainingHp   = Hit.TargetUnit->GetStats().Health.GetCurrent();
