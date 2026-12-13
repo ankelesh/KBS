@@ -41,6 +41,14 @@ void ATacticalGameController::BeginPlay()
 	}
 }
 
+void ATacticalGameController::OnPossess(APawn* InPawn)
+{
+	Super::OnPossess(InPawn);
+
+	// The pivot carries the camera yaw only, so zoom and pitch leave the volume alone.
+	SetAudioListenerOverride(GetCameraPawn()->GetRootComponent(), FVector::ZeroVector, FRotator::ZeroRotator);
+}
+
 void ATacticalGameController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
