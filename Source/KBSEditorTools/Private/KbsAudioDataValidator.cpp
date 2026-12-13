@@ -14,6 +14,8 @@ namespace
 	const TCHAR* AudioRoot = TEXT("/Game/_KBS/Audio/");
 	const TCHAR* TemplateRoot = TEXT("/Game/_KBS/Audio/Templates/");
 	const TCHAR* UIRoot = TEXT("/Game/_KBS/Audio/UI/");
+	const TCHAR* ImportedSourceRoots[] = {
+		TEXT("/Game/_KBS/UI/"), TEXT("/Game/Environment/Tactical/"), TEXT("/Game/Characters/Units/")};
 
 	// Folders whose sounds are played at a location in the world.
 	const TCHAR* WorldRoots[] = {TEXT("/Game/_KBS/Audio/Combat/"), TEXT("/Game/_KBS/Audio/Units/")};
@@ -37,11 +39,7 @@ EDataValidationResult UKbsAudioDataValidator::ValidateLoadedAsset_Implementation
 	Current = InAsset;
 	const FString PackageName = InAssetData.PackageName.ToString();
 
-	if (const USoundWave* Wave = Cast<USoundWave>(InAsset))
-	{
-		ValidateStreaming(PackageName, *Wave);
-	}
-	else if (const USoundBase* Sound = Cast<USoundBase>(InAsset))
+	if (const USoundBase* Sound = Cast<USoundBase>(InAsset))
 	{
 		if (PackageName.StartsWith(AudioRoot) && !PackageName.StartsWith(TemplateRoot))
 		{
@@ -85,11 +83,13 @@ void UKbsAudioDataValidator::ValidateWrapper(const FString& PackageName, const U
 	}
 }
 
-void UKbsAudioDataValidator::ValidateStreaming(const FString& PackageName, const USoundWave& Wave)
+void UKbsAudioDataValidator::ValidateStreaming(const USoundWave& Wave)
 {
-	if (IsUnderAny(PackageName, StreamedRoots) && !Wave.IsStreaming(nullptr))
+	if (!Wave.IsStreaming(nullptr))
 	{
-		AssetFails(Current, LOCTEXT("NotStreaming", "Music or ambience wave is not streaming"));
+		AssetFails(Current, FText::Format(
+			           LOCTEXT("NotStreaming", "Music or ambience wave is not streaming: {0}"),
+			           FText::FromString(Wave.GetPathName())));
 	}
 }
 
@@ -107,11 +107,24 @@ void UKbsAudioDataValidator::ValidateSoundReferences(const UObject& Asset)
 	}
 
 	TSet<const USoundBase*> Reported;
+	const FString AssetPackage = Asset.GetPackage()->GetName();
+	const bool bIsWrapper = Cast<USoundBase>(&Asset) && AssetPackage.StartsWith(AudioRoot);
+	const bool bIsStreamedWrapper = bIsWrapper && IsUnderAny(AssetPackage, StreamedRoots);
 	for (const UObject* Reference : References)
 	{
 		const USoundBase* Sound = Cast<USoundBase>(Reference);
 		if (!Sound || Reported.Contains(Sound) || Sound->GetPackage()->GetName().StartsWith(AudioRoot))
 		{
+			continue;
+		}
+		if (const USoundWave* Wave = Cast<USoundWave>(Sound);
+			Wave && bIsWrapper && IsUnderAny(Sound->GetPackage()->GetName(), ImportedSourceRoots))
+		{
+			Reported.Add(Sound);
+			if (bIsStreamedWrapper)
+			{
+				ValidateStreaming(*Wave);
+			}
 			continue;
 		}
 		Reported.Add(Sound);

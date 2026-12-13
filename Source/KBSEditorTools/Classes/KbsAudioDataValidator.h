@@ -21,7 +21,7 @@ protected:
 
 private:
 	void ValidateWrapper(const FString& PackageName, const USoundBase& Sound);
-	void ValidateStreaming(const FString& PackageName, const USoundWave& Wave);
+	void ValidateStreaming(const USoundWave& Wave);
 	void ValidateSoundReferences(const UObject& Asset);
 	void ValidateSegments(const UKbsSoundSet& Set);
 

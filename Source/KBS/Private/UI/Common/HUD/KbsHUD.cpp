@@ -8,6 +8,8 @@
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Audio/KbsAudioSubsystem.h"
+#include "GameplayTypes/Tags/Audio/AudioTags.h"
 
 void UKbsHUD::NativeOnInitialized()
 {
@@ -74,6 +76,7 @@ void UKbsHUD::CreateGameMenu()
 
 void UKbsHUD::ShowPopup(UUserWidget* PopupWidget)
 {
+	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_POPUP_OPEN);
 	PopupWidget->SetVisibility(ESlateVisibility::Visible);
 	PopupWidget->SetKeyboardFocus();
 
@@ -86,6 +89,7 @@ void UKbsHUD::ShowPopup(UUserWidget* PopupWidget)
 
 void UKbsHUD::HidePopup(UUserWidget* PopupWidget)
 {
+	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_POPUP_CLOSE);
 	PopupWidget->SetVisibility(ESlateVisibility::Collapsed);
 
 	APlayerController* PC = GetOwningPlayer();

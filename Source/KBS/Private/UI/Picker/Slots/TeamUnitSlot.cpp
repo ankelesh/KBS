@@ -4,6 +4,8 @@
 #include "GameMechanics/Units/UnitDefinition.h"
 #include "Components/TextBlock.h"
 #include "Components/Image.h"
+#include "Audio/KbsAudioSubsystem.h"
+#include "GameplayTypes/Tags/Audio/AudioTags.h"
 
 void UTeamUnitSlot::Setup(int32 InLane, int32 InRank, UTeamGridPanel* InParent)
 {
@@ -40,6 +42,7 @@ bool UTeamUnitSlot::NativeOnDrop(const FGeometry& InGeometry, const FDragDropEve
 	if (!UnitOp || !ParentPanel.IsValid()) return false;
 	SlotBackground->SetColorAndOpacity(RestingColor);
 	ParentPanel->NotifyDrop(UnitOp->Definition, Lane, Rank);
+	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_DRAG_DROP);
 	return true;
 }
 
@@ -60,6 +63,7 @@ FReply UTeamUnitSlot::NativeOnMouseButtonDown(const FGeometry& InGeometry, const
 {
 	if (InMouseEvent.GetEffectingButton() == EKeys::RightMouseButton && ParentPanel.IsValid())
 	{
+		UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
 		ParentPanel->NotifyClear(Lane, Rank);
 		return FReply::Handled();
 	}

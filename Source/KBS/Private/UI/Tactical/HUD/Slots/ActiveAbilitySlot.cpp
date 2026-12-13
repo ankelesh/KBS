@@ -42,7 +42,6 @@ void UActiveAbilitySlot::OnSlotButtonClicked()
 {
 	if (Ability)
 	{
-		// TODO audio phase 2: replace this test hook with the shared button sounds.
 		UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
 		OnClicked.Broadcast(Ability);
 	}
@@ -52,6 +51,7 @@ void UActiveAbilitySlot::OnSlotButtonHovered()
 {
 	if (Ability)
 	{
+		UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_HOVER);
 		OnHoverChanged.Broadcast(Ability);
 	}
 }

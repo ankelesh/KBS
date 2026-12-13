@@ -8,6 +8,8 @@
 #include "UI/Tactical/HUD/TacticalHudContext.h"
 #include "UI/Common/HUD/HudVisualDefinition.h"
 #include "UI/Common/HUD/TacticalHudTheme.h"
+#include "Audio/KbsAudioSubsystem.h"
+#include "GameplayTypes/Tags/Audio/AudioTags.h"
 
 void UTurnQueuePanel::NativeConstruct()
 {
@@ -63,6 +65,7 @@ void UTurnQueuePanel::HandleDetailsRequested(UUnitViewModel* Unit)
 
 void UTurnQueuePanel::OnToggleClicked()
 {
+	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
 	SetCollapsed(!bCollapsed);
 }
 
