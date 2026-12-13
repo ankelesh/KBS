@@ -41,6 +41,16 @@ Blueprint assets, parent class, and properties whose CDO value differs from the 
 args = {"path": "/Game/_KBS", "limit": 20}; exec(open(r"E:/Projects/unreal_projects/KBS/MCPTools/blueprint_report.py").read())
 ```
 
+## loc.py
+Localization of the `Game` target. Unlike the other scripts it is plain Python, run from a shell in the project root (the editor may stay open).
+```
+python MCPTools/loc.py run                 # gather, import PO, compile locres; prints errors only
+python MCPTools/loc.py todo                # msgctxt, English, location of untranslated entries (--all, --same)
+python MCPTools/loc.py apply file.json     # {msgctxt: translation}; checks placeholders (--dry, --overwrite)
+python MCPTools/loc.py lint                # C++ text the gather cannot see
+```
+`--culture` (default `ru`) goes before the command. Editor-only texts (`WITH_EDITOR`, `IsDataValid`) are hidden.
+
 # Widget blueprints (not covered by these scripts)
 Widget trees are edited through the VibeUE plugin's `unreal.WidgetService` via `mcp__unreal-mcp__execute_python_code` (see the `ue-asset-tools` skill, "UMG / widget blueprints"). Those calls bypass the `guard()` scope check and dry-run: keep to `/Game/_KBS/` manually.
 

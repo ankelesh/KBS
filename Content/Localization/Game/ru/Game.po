@@ -774,14 +774,14 @@ msgstr "Темпорекс"
 #: /Game/_KBS/Data/Units/Dwarves/DA_dwarven_magma_lord.DA_dwarven_magma_lord.DefaultWeapons(0).DefaultWeapons.Name
 msgctxt ",C7022E2C4C64C4841CE5818DB0A55F3B"
 msgid "Fireball"
-msgstr ""
+msgstr "Огненный шар"
 
 #. Key:	DA_dwarven_magma_lord.UnitName
 #. SourceLocation:	/Game/_KBS/Data/Units/Dwarves/DA_dwarven_magma_lord.DA_dwarven_magma_lord.UnitName
 #: /Game/_KBS/Data/Units/Dwarves/DA_dwarven_magma_lord.DA_dwarven_magma_lord.UnitName
 msgctxt "UnitDefinition,DA_dwarven_magma_lord.UnitName"
 msgid "Magma Lord"
-msgstr ""
+msgstr "Повелитель магмы"
 
 #. Key:	gunpowder
 #. SourceLocation:	/Game/_KBS/Data/Units/Dwarves/DA_dwarven_militia.DA_dwarven_militia.ComponentEntries(0).ComponentEntries.Config.StructInstance.Entries(0).Entries.DisplayName
@@ -935,14 +935,14 @@ msgstr "Лучник"
 #: /Game/_KBS/Data/Units/Empire/Cavalry/DA_empire_emperors_lightning.DA_empire_emperors_lightning.DefaultWeapons(0).DefaultWeapons.Name
 msgctxt ",8E307E7D474ACBBD78BE04926F403D4C"
 msgid "Spear"
-msgstr ""
+msgstr "Копьё"
 
 #. Key:	3792ED3B4DF72BDCB914DE91A9ED21B2
 #. SourceLocation:	/Game/_KBS/Data/Units/Empire/Cavalry/DA_empire_emperors_lightning.DA_empire_emperors_lightning.UnitName
 #: /Game/_KBS/Data/Units/Empire/Cavalry/DA_empire_emperors_lightning.DA_empire_emperors_lightning.UnitName
 msgctxt ",3792ED3B4DF72BDCB914DE91A9ED21B2"
 msgid "Emperor's Lightning"
-msgstr ""
+msgstr "Молния императора"
 
 #. Key:	87C05EE543C1AD649616A186A0E8C631
 #. SourceLocation:	/Game/_KBS/Data/Units/Empire/Healer.Healer.DefaultWeapons(0).DefaultWeapons.Name
@@ -1194,14 +1194,14 @@ msgstr "Батов"
 #: /Game/_KBS/Data/Units/League/DA_league_deathsinger.DA_league_deathsinger.DefaultWeapons(0).DefaultWeapons.Name
 msgctxt ",DA_league_deathsinger.Weapon0"
 msgid "Scream"
-msgstr ""
+msgstr "Крик"
 
 #. Key:	DA_league_deathsinger.UnitName
 #. SourceLocation:	/Game/_KBS/Data/Units/League/DA_league_deathsinger.DA_league_deathsinger.UnitName
 #: /Game/_KBS/Data/Units/League/DA_league_deathsinger.DA_league_deathsinger.UnitName
 msgctxt "UnitDefinition,DA_league_deathsinger.UnitName"
 msgid "Deathsinger"
-msgstr ""
+msgstr "Певец смерти"
 
 #. Key:	A207D99B401C4EDA44340DB8216C8FE8
 #. SourceLocation:	/Game/_KBS/Data/Units/League/DA_league_warrior_of_the_past.DA_league_warrior_of_the_past.DefaultWeapons(0).DefaultWeapons.Name
@@ -1257,14 +1257,14 @@ msgstr "Волк"
 #: /Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Description
 msgctxt ",F3E24C454FFF6BA6DB6A8493000BBE61"
 msgid "Grants fire damage"
-msgstr ""
+msgstr "Даёт огненный урон"
 
 #. Key:	B628B57D4ABCDA948C14DC92BB1BEA8F
 #. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Name
 #: /Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.ComponentEntries(0).ComponentEntries.Config.StructInstance.SequenceReward.Name
 msgctxt ",B628B57D4ABCDA948C14DC92BB1BEA8F"
 msgid "Fiery sequence reward"
-msgstr ""
+msgstr "Награда огненной серии"
 
 #. Key:	FE40FD99493EEF84ADB8F6A2C443177C
 #. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_recruit.DA_quemin_recruit.DefaultWeapons(0).DefaultWeapons.Name
@@ -1292,14 +1292,14 @@ msgstr "Новобранец"
 #: /Game/_KBS/Data/Units/Quemin/DA_quemin_tianti_warden.DA_quemin_tianti_warden.DefaultWeapons(0).DefaultWeapons.Name
 msgctxt ",F114D852400F498B29D41B997554B321"
 msgid "Spear"
-msgstr ""
+msgstr "Копьё"
 
 #. Key:	FB3853A944683DF87E1529B3661D8F87
 #. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_tianti_warden.DA_quemin_tianti_warden.UnitName
 #: /Game/_KBS/Data/Units/Quemin/DA_quemin_tianti_warden.DA_quemin_tianti_warden.UnitName
 msgctxt ",FB3853A944683DF87E1529B3661D8F87"
 msgid "Tianti Warden"
-msgstr ""
+msgstr "Страж Тяньти"
 
 #. Key:	AttackDesc
 #. SourceLocation:	/Game/_KBS/Data/Units/Quemin/DA_quemin_warrior.DA_quemin_warrior.ComponentEntries(0).ComponentEntries.Config.StructInstance.ActionDescriptions(0 - Value).ActionDescriptions
@@ -1530,14 +1530,14 @@ msgstr "v"
 #: Source/KBS/Classes/UI/Tactical/HUD/Popups/UnitSpellbookPopup.h(87)
 msgctxt "KBS,SpellbookTitle"
 msgid "Spellbook"
-msgstr ""
+msgstr "Книга заклинаний"
 
 #. Key:	AbilityUses
 #. SourceLocation:	Source/KBS/Classes/UI/Tactical/HUD/Slots/ActiveAbilitySlot.h(19)
 #: Source/KBS/Classes/UI/Tactical/HUD/Slots/ActiveAbilitySlot.h(19)
 msgctxt "KBS,AbilityUses"
 msgid "{0}/{1}"
-msgstr ""
+msgstr "{0}/{1}"
 
 #. Key:	DisplayDescription
 #. SourceLocation:	Source/KBS/Private/GameMechanics/Units/Abilities/UnitAbility.cpp(133)
