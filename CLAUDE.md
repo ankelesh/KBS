@@ -14,7 +14,7 @@ Subdirs (same under both):
 - GameplayTypes/            shared types/enums/structs
 - UI/                       UI (headers only under Classes/UI/)
 Tests: ./Source/KBSTests/
-Main map: ./Content/BaseTestGround.umap
+Main map: ./Content/Maps/_Testing/BaseTestGround.umap
 
 ## Never touch
 Intermediate/, Binaries/, Saved/, DerivedDataCache/, *.generated.h
