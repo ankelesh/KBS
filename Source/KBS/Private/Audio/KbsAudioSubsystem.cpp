@@ -4,11 +4,22 @@
 #include "Audio/KbsAudioSettings.h"
 #include "AudioModulationStatics.h"
 #include "Components/AudioComponent.h"
+#include "Engine/Engine.h"
+#include "KbsGameUserSettings.h"
 #include "Kismet/GameplayStatics.h"
+#include "SoundControlBus.h"
 #include "SoundControlBusMix.h"
 
 namespace
 {
+	// Short enough to follow a dragged slider without zipper noise.
+	constexpr float VolumeFadeSeconds = 0.05f;
+
+	UKbsGameUserSettings& GetUserSettings()
+	{
+		return *CastChecked<UKbsGameUserSettings>(GEngine->GetGameUserSettings());
+	}
+
 	template <typename T>
 	T* LoadRequired(const TSoftObjectPtr<T>& Asset, const TCHAR* SettingName)
 	{
@@ -27,6 +38,16 @@ void UKbsAudioSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	DefaultUnitSounds = LoadRequired(Settings->DefaultUnitSounds, TEXT("DefaultUnitSounds"));
 	UserBusMix = LoadRequired(Settings->UserBusMix, TEXT("UserBusMix"));
 	StingerDuckMix = LoadRequired(Settings->StingerDuckMix, TEXT("StingerDuckMix"));
+	// Order of EKbsAudioChannel.
+	ChannelBuses = {
+		LoadRequired(Settings->MasterBus, TEXT("MasterBus")),
+		LoadRequired(Settings->MusicBus, TEXT("MusicBus")),
+		LoadRequired(Settings->AmbienceBus, TEXT("AmbienceBus")),
+		LoadRequired(Settings->CombatBus, TEXT("CombatBus")),
+		LoadRequired(Settings->FoleyBus, TEXT("FoleyBus")),
+		LoadRequired(Settings->VoiceBus, TEXT("VoiceBus")),
+		LoadRequired(Settings->UIBus, TEXT("UIBus"))
+	};
 
 	// A bus mix needs a world, and there is none yet.
 	WorldInitializedHandle = FWorldDelegates::OnWorldInitializedActors.AddUObject(
@@ -44,7 +65,37 @@ void UKbsAudioSubsystem::HandleWorldInitialized(const FActorsInitializedParams& 
 	if (Params.World->GetGameInstance() == GetGameInstance())
 	{
 		UAudioModulationStatics::ActivateBusMix(Params.World, UserBusMix);
+		// Activating resets the stages to the asset's values.
+		ApplyVolumes(Params.World);
 	}
+}
+
+float UKbsAudioSubsystem::GetVolume(EKbsAudioChannel Channel) const
+{
+	return GetUserSettings().GetVolume(Channel);
+}
+
+void UKbsAudioSubsystem::SetVolume(EKbsAudioChannel Channel, float Volume)
+{
+	GetUserSettings().SetVolume(Channel, Volume);
+	ApplyVolumes(GetGameInstance()->GetWorld());
+}
+
+void UKbsAudioSubsystem::SaveVolumes()
+{
+	GetUserSettings().SaveSettings();
+}
+
+void UKbsAudioSubsystem::ApplyVolumes(const UWorld* World)
+{
+	TArray<FSoundControlBusMixStage> Stages;
+	for (int32 Index = 0; Index < ChannelBuses.Num(); ++Index)
+	{
+		const float Volume = GetVolume(static_cast<EKbsAudioChannel>(Index));
+		Stages.Add(UAudioModulationStatics::CreateBusMixStage(World, ChannelBuses[Index], Volume,
+		                                                      VolumeFadeSeconds, VolumeFadeSeconds));
+	}
+	UAudioModulationStatics::UpdateMix(World, UserBusMix, Stages, VolumeFadeSeconds);
 }
 
 void UKbsAudioSubsystem::PlayUI(FGameplayTag Tag)

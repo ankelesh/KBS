@@ -1,11 +1,13 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Audio/KbsAudioChannel.h"
 #include "Audio/KbsSoundSet.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "KbsAudioSubsystem.generated.h"
 
 class UAudioComponent;
 class UAudioSceneDefinition;
+class USoundControlBus;
 class USoundControlBusMix;
 struct FActorsInitializedParams;
 
@@ -35,8 +37,15 @@ public:
 
 	const UKbsSoundSet& GetDefaultUnitSounds() const { return *DefaultUnitSounds; }
 
+	float GetVolume(EKbsAudioChannel Channel) const;
+	// Heard at once, persisted by SaveVolumes.
+	void SetVolume(EKbsAudioChannel Channel, float Volume);
+	void SaveVolumes();
+
 private:
 	void HandleWorldInitialized(const FActorsInitializedParams& Params);
+	// Writes the stored volumes into UserBusMix.
+	void ApplyVolumes(const UWorld* World);
 	void HandleStingerFinished(UAudioComponent* Component);
 	void StopStinger();
 	// Null without an audio device.
@@ -54,6 +63,10 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<USoundControlBusMix> StingerDuckMix;
+
+	// Indexed by EKbsAudioChannel.
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<USoundControlBus>> ChannelBuses;
 
 	// Filled on first lookup.
 	UPROPERTY(Transient)
