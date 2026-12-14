@@ -13,7 +13,7 @@
 
 namespace
 {
-	const TCHAR* WritableRoot = TEXT("/Game/_KBS/");
+	const TCHAR* WritableRoots[] = {TEXT("/Game/_KBS/"), TEXT("/Game/Characters/")};
 
 	/** Returns true when the op is valid; with bCommit it also performs the change. Summary describes the change. */
 	using FMutationOp = TFunctionRef<bool(const FKBSResolvedProperty& Resolved, bool bCommit, FString& OutSummary, FString& OutError)>;
@@ -36,7 +36,7 @@ namespace
 
 	FString RefusalMessage(const FString& Path)
 	{
-		return FString::Printf(TEXT("REFUSED %s: writes are only allowed under %s"), *Path, WritableRoot);
+		return FString::Printf(TEXT("REFUSED %s: writes are only allowed under %s or %s"), *Path, WritableRoots[0], WritableRoots[1]);
 	}
 
 	UObject* LoadAsset(const FString& AssetPath, FString& OutError)
@@ -203,7 +203,15 @@ bool UKBSAssetToolsLibrary::IsWritablePath(const FString& PackagePath)
 		return false;
 	}
 	Path.RemoveFromEnd(TEXT("/"));
-	return (Path + TEXT("/")).StartsWith(WritableRoot, ESearchCase::IgnoreCase);
+	const FString Dir = Path + TEXT("/");
+	for (const TCHAR* Root : WritableRoots)
+	{
+		if (Dir.StartsWith(Root, ESearchCase::IgnoreCase))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 FKBSToolResult UKBSAssetToolsLibrary::GetPropertyText(const FString& AssetPath, const FString& PropertyPath)

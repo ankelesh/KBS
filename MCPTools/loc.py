@@ -13,7 +13,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EDITOR_CMD = Path("E:/lib/epic/ue/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe")
+ENGINE_VERSION = json.loads((ROOT / "KBS.uproject").read_text(encoding="utf-8-sig"))["EngineAssociation"]
+EDITOR_CMD = Path(f"E:/lib/epic/ue/UE_{ENGINE_VERSION}/Engine/Binaries/Win64/UnrealEditor-Cmd.exe")
 LOC_DIR = ROOT / "Content/Localization/Game"
 SOURCE_DIR = ROOT / "Source/KBS"
 # Engine ensure unrelated to localization; it is also what makes the exit code unreliable.

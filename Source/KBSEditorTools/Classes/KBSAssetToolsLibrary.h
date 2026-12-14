@@ -29,7 +29,7 @@ struct FKBSToolResult
  *   Map["key"]                            map value by key (key given as UE text, quotes optional)
  * Names match the real UE name or its snake_case form, case-insensitive, underscores ignored.
  *
- * Mutating functions change nothing unless bApply is true and are limited to /Game/_KBS/.
+ * Mutating functions change nothing unless bApply is true and are limited to /Game/_KBS/ and /Game/Characters/.
  * Values and elements are UE text (e.g. "(A=1,B=\"x\")", "(1,2,3)", "/Game/_KBS/Foo.Foo").
  */
 UCLASS()
@@ -38,7 +38,7 @@ class KBSEDITORTOOLS_API UKBSAssetToolsLibrary : public UBlueprintFunctionLibrar
 	GENERATED_BODY()
 
 public:
-	/** The single scope guard: only packages under /Game/_KBS/ are writable. */
+	/** The single scope guard: only packages under /Game/_KBS/ or /Game/Characters/ are writable. */
 	UFUNCTION(BlueprintCallable, Category = "KBS|EditorTools")
 	static bool IsWritablePath(const FString& PackagePath);
 

@@ -1,4 +1,4 @@
-# Project KBS (UE 5.8 / C++, Rider)
+# Project KBS (UE 5.9 / C++, Rider)
 
 ## Context
 Turn-based tactical strategy game. Solo dev: strong C++, still learning UE idioms.
@@ -26,12 +26,12 @@ Never edit .uasset/.umap as files (use the editor asset tooling below)
 - Builds: only via Rider MCP, Development Editor, incremental. Never call UBT/Build.bat from shell.
 - Report errors only; summarize warnings as a count unless asked.
 - If UE editor is running (Live Coding), don't build. Once I approve closing it per session: save dirty assets, `QUIT_EDITOR` via `ue_execute_python`, wait for the process to exit, build, check "Result:" in the UBT log.
-- `unreal-mcp` (VibeUE plugin) is also available: `capture_image` for visual checks (PIE HUD; ask the user for confirmation before each capture), `unreal.WidgetService` for UMG edits, `ue_play` for PIE.
+- `unreal-mcp` (engine toolsets + VibeUE 5.9) is also available: UMG edits via `WidgetBlueprintEditorSubsystem` / `ObjectToolset` (see the `ue-asset-tools` skill), `SlateInspectorToolset.Screenshot` for visual checks (ask the user for confirmation before each capture), `ue_play` for PIE.
 
 ## Asset tooling (editor MCP)
 - Assets are read/edited only via the running editor: `ue_execute_python` + scripts in ./MCPTools/ (use the `ue-asset-tools` skill). Editor-API edits are allowed when the task needs them.
 - Writes: /Game/_KBS/ and /Game/Characters/ only, never /Game/Fab/. Dry-run first, then apply. Existing assets need `allow_existing`.
-- The write-path rule also applies to VibeUE/`WidgetService` edits (they have no dry-run or path guard: read first, report changes).
+- The write-path rule also applies to `unreal-mcp` toolset edits (they have no dry-run or path guard: read first, report changes).
 - The Rider MCP build tool can report "failed without diagnostics" on successful builds; the real result is in %LOCALAPPDATA%\UnrealBuildTool\Log.txt ("Result:").
 
 ## UE Python gotchas

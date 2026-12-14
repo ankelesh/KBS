@@ -4,7 +4,7 @@ import unreal
 
 warnings.simplefilter("ignore")
 
-ROOT = "E:/Projects/unreal_projects/KBS/MCPTools"
+ROOT = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "MCPTools"
 registry = unreal.AssetRegistryHelpers.get_asset_registry()
 DEFAULT_PATH = "/Game/_KBS"
 
@@ -94,7 +94,8 @@ def emit(lines, limit_chars=9000):
 
 
 # ---------------------------------------------------------------- write side
-SAFE_ROOT = "/Game/_KBS/"
+SAFE_ROOTS = ("/Game/_KBS/", "/Game/Characters/")
+SAFE_ROOTS_TEXT = " or ".join(SAFE_ROOTS)
 
 
 def is_apply(args):
@@ -119,10 +120,10 @@ def finish(args, lines, counts):
 def guard(path):
     """Returns None if path is writable, else a refusal message. Delegates to C++; no override exists."""
     if LIB is not None:
-        return None if LIB.is_writable_path(str(path)) else "REFUSED %s: writes are only allowed under %s" % (path, SAFE_ROOT)
+        return None if LIB.is_writable_path(str(path)) else "REFUSED %s: writes are only allowed under %s" % (path, SAFE_ROOTS_TEXT)
     p = str(path).split(".")[0].replace("\\", "/")
-    if ".." in p.split("/") or not (p.rstrip("/") + "/").startswith(SAFE_ROOT):
-        return "REFUSED %s: writes are only allowed under %s" % (path, SAFE_ROOT)
+    if ".." in p.split("/") or not any((p.rstrip("/") + "/").startswith(root) for root in SAFE_ROOTS):
+        return "REFUSED %s: writes are only allowed under %s" % (path, SAFE_ROOTS_TEXT)
     return None
 
 

@@ -9,8 +9,8 @@ Details and per-script examples: `MCPTools/README.md`. Read it before first use.
 
 ## Preconditions
 - `ue_status` must say `connected: true`. If not, ask the user to start the editor.
-- Run scripts with `ue_execute_python`, rootFolder `E:\Projects\unreal_projects\KBS`:
-  `args = {...}; exec(open(r"E:/Projects/unreal_projects/KBS/MCPTools/<script>.py").read())`
+- Run scripts with `ue_execute_python`, rootFolder: the project root:
+  `import unreal; P = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()); args = {...}; exec(open(P + "MCPTools/<script>.py", encoding="utf-8").read())`
 - `unreal.KBSAssetToolsLibrary` missing => module not built; user must build and restart the editor.
 
 ## Scripts
@@ -27,17 +27,18 @@ Details and per-script examples: `MCPTools/README.md`. Read it before first use.
 - Values: UE text `(A=1,B="x")`, or simple Python values.
 - Containers: `effects[+]` append, `effects[+N]` insert, `effects[-N]` remove, `effects[*]` clear, `tags{+}` / `tags{-}` set add/remove, `stats{key}` / `stats{-key}` map set/remove.
 
-## UMG / widget blueprints (unreal-mcp, VibeUE `unreal.WidgetService`)
-The MCPTools scripts cannot edit widget trees. Use `mcp__unreal-mcp__execute_python_code` with `unreal.WidgetService`:
-- Read: `list_widget_blueprints`, `get_hierarchy`, `list_components`, `get_property`, `get_font`, `validate`.
-- Write: `reparent_widget`, `add_component`, `remove_component`, `set_property(path, widget, "Slot.Padding" | "Slot.LayoutData" | "Text" ...)`, `set_font`.
-- Slot data: `unreal.load_object(None, "<wbp>.<wbp>:WidgetTree.<Parent>.<SlotName>")` (`widget_tree` is not exposed).
-- After edits: `unreal.BlueprintEditorLibrary.compile_blueprint(bp)`, `validate`, `EditorAssetLibrary.save_asset`.
-- Visual check: `ue_play action=play`, then `capture_image source=game`; stop with `ue_play action=stop`.
+## UMG / widget blueprints (unreal-mcp toolsets, UE 5.9)
+The MCPTools scripts cannot edit widget trees. Call engine toolsets with `mcp__unreal-mcp__call_tool`; get argument schemas with `describe_tools` first.
+- Read: `UMGEditor.WidgetBlueprintEditorSubsystem` (`ListWidgetBlueprints`, `GetWidgets`), `WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset` (`DescribeWidget`: properties and slot layout; `GetWidgetConnectionMap`).
+- Tree edits: same subsystem (`CreateAndAddWidget`, `MoveWidget`, `RemoveWidget`, `RenameWidget`, `ToggleWidgetAsVariable`, `CompileWidgetBlueprint`).
+- Properties, fonts, brushes, slot layout: `EditorToolset.ObjectToolset` (`GetProperties` / `SetProperties`; slot layout is on the widget's `Slot` object).
+- Save: `EditorToolset.AssetToolset.SaveAsset`.
+- VibeUE `WidgetService` keeps only `BindEvent`, `RemoveViewModel`, `SpawnWidgetInPIE`, `RemoveWidgetFromPIE`.
+- Visual check (ask before each capture): `ue_play action=play`, then `SlateInspectorToolset.SlateInspectorToolset.Screenshot`; stop with `ue_play action=stop`.
 - These calls have no dry-run and no path guard: read first, touch only `/Game/_KBS/`, report what changed.
 
 ## Rules
-- Writes only under `/Game/_KBS/`; never `/Game/Fab/`. Dry-run is the default.
+- Script writes only under `/Game/_KBS/` and `/Game/Characters/`; never `/Game/Fab/`. Dry-run is the default.
 - `move_asset`, `delete_asset`, `create_asset` overwrite need `allow_existing: True` and rewrite referencers: use throwaway assets for experiments under `/Game/_KBS/_MCPToolsTest/` and delete the folder afterwards.
 - Never edit `.uasset`/`.umap` as files.
 - Container-valued dumps can be long: pass `limit`.

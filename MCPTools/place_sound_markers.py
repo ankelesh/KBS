@@ -1,6 +1,6 @@
 """Places KBS Unit Sound notifies on unit attack / hit / death montages and walk sequences.
 
-args = {"apply": False}; exec(open(r"E:/Projects/unreal_projects/KBS/MCPTools/place_sound_markers.py").read())
+args = {"apply": False}; exec(open(P + "MCPTools/place_sound_markers.py", encoding="utf-8").read())
 
 Only the KBS_Sound notify track is rewritten, so reruns are safe and hand edits on other tracks survive.
 Walk clips that live in Fab are copied into /Game/Characters/ first and the AnimBPs are pointed at the copy.
