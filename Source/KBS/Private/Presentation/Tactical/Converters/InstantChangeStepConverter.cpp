@@ -3,6 +3,8 @@
 #include "GameMechanics/Tactical/Grid/Subsystems/Logs/TacLogAbilitySteps.h"
 #include "GameMechanics/Units/Unit.h"
 #include "Presentation/Tactical/Actions/FloatingTextPresentationAction.h"
+#include "Presentation/Tactical/Converters/CombatSoundActions.h"
+#include "GameplayTypes/Tags/Audio/AudioTags.h"
 
 void TacticalLogConverters::ConvertInstantChangeStep(const FTacLogInstantChangeStep& Step,
                                                      const FPresentationBuildContext& Context,
@@ -24,9 +26,17 @@ void TacticalLogConverters::ConvertInstantChangeStep(const FTacLogInstantChangeS
 	};
 
 	if (Step.HealApplied > 0)
+	{
 		AddLabel(FText::FromString(FString::Printf(TEXT("+%d"), Step.HealApplied)), HealColor);
+		AppendCombatSound(*FoundUnit, TAG_AUDIO_COMBAT_HEAL, Context, OutActions);
+	}
 
 	for (const EDamageSource Source : Step.WardsGranted)
 		AddLabel(FText::Format(NSLOCTEXT("Presentation", "WardGranted", "Ward: {0}"),
 		                       StaticEnum<EDamageSource>()->GetDisplayValueAsText(Source)), WardColor);
+
+	if (!Step.WardsGranted.IsEmpty())
+	{
+		AppendCombatSound(*FoundUnit, TAG_AUDIO_COMBAT_BUFF, Context, OutActions);
+	}
 }

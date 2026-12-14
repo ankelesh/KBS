@@ -1,7 +1,5 @@
 #include "Presentation/Tactical/Converters/CombatStepConverter.h"
-#include "Audio/KbsAudioSubsystem.h"
 #include "GameplayTypes/Tags/Audio/AudioTags.h"
-#include "Presentation/Core/Actions/SoundPresentationAction.h"
 #include "Presentation/KBSPresentationLog.h"
 #include "Presentation/Assets/AbilityPresentationAsset.h"
 #include "Presentation/Tactical/TacticalPresentationBuilderConfig.h"
@@ -14,6 +12,7 @@
 #include "GameMechanics/Units/Components/UnitVisualsComponent.h"
 #include "GameplayTypes/Tags/Visual/UnitVisualTags.h"
 #include "Presentation/Tactical/Actions/FloatingTextPresentationAction.h"
+#include "Presentation/Tactical/Converters/CombatSoundActions.h"
 #include "Presentation/Tactical/Converters/VisualCueActions.h"
 #include "Presentation/Tactical/Actions/TacticalMontagePresentationAction.h"
 #include "Presentation/Core/Actions/MontagePresentationAction.h"
@@ -167,20 +166,40 @@ namespace
 		{
 			return Manifest->Combat.ImpactSFX;
 		}
-		if (!Context.Config || !Context.Config->CombatSounds)
-		{
-			return nullptr;
-		}
-		UKbsAudioSubsystem* Audio = Context.GridSubsystem->GetWorld()->GetGameInstance()->GetSubsystem<UKbsAudioSubsystem>();
-		return Audio->FindSound({Context.Config->CombatSounds.Get()}, TAG_AUDIO_COMBAT_IMPACT);
+		return TacticalLogConverters::FindCombatSound(Context, TAG_AUDIO_COMBAT_IMPACT);
 	}
 
-	USoundPresentationAction* MakeSoundAction(AUnit* Actor, USoundBase* Sound)
+	// How the hit's outcome sounds on the target. MeleeImpact is only for a hit that actually took health.
+	void AppendOutcomeSound(AUnit* Target, const FTacLogHitRecord& Hit, USoundBase* MeleeImpact,
+	                        const FPresentationBuildContext& Context,
+	                        TArray<TObjectPtr<UPresentationSequenceAction>>& OutActions)
 	{
-		USoundPresentationAction* Action = NewObject<USoundPresentationAction>();
-		Action->Context.Actor = Actor;
-		Action->Context.Sound = Sound;
-		return Action;
+		using namespace TacticalLogConverters;
+
+		if (Hit.Outcome == EHitOutcome::Miss)
+		{
+			AppendCombatSound(Target, TAG_AUDIO_COMBAT_MISS, Context, OutActions);
+		}
+		if (Hit.Outcome != EHitOutcome::Hit)
+		{
+			return;
+		}
+		if (Hit.IsHeal())
+		{
+			AppendCombatSound(Target, TAG_AUDIO_COMBAT_HEAL, Context, OutActions);
+		}
+		else if (Hit.DamageResult.WardSpent != EDamageSource::None)
+		{
+			AppendCombatSound(Target, TAG_AUDIO_COMBAT_WARD, Context, OutActions);
+		}
+		else if (Hit.MagnitudePolicy == EMagnitudePolicy::Damage && Hit.DamageResult.Damage == 0)
+		{
+			AppendCombatSound(Target, TAG_AUDIO_COMBAT_IMMUNE, Context, OutActions);
+		}
+		else
+		{
+			AppendSoundAction(Target, MeleeImpact, OutActions);
+		}
 	}
 
 	// Builds the delivery action for this combat step.
@@ -349,15 +368,11 @@ void TacticalLogConverters::ConvertCombatStep(const FTacLogCombatStep& Step,
 		{
 			OutActions.Add(HitText);
 		}
+		AppendOutcomeSound(Target, Hit, MeleeImpact, Context, OutActions);
 
 		if (!Hit.CausesHitReaction())
 		{
 			continue;
-		}
-
-		if (MeleeImpact)
-		{
-			OutActions.Add(MakeSoundAction(Target, MeleeImpact));
 		}
 
 		// Phase 4: Reaction chain entry for this target.
