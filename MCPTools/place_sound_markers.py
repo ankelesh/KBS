@@ -111,11 +111,11 @@ def attack_marker(montage):
     name = montage.get_name().lower()
     if re.search("scream|fireball|magic", name):
         return 0.0, CAST
-    peaks = hand_peaks(first_sequence(montage))
-    if re.search("bow|shot", name):
-        # the earliest peak is the reach for the string; the release comes later
-        return next((t for t in peaks if t > 0.3), 0.0), RANGED
     impact = impact_time(montage)
+    if re.search("bow|shot", name):
+        # the Impact notify is where the projectile leaves
+        return impact or 0.0, RANGED
+    peaks = hand_peaks(first_sequence(montage))
     before = [t for t in peaks if impact is None or impact <= 0.0 or t <= impact + 0.1]  # the peak may sit on the impact frame
     if not before:
         return 0.0, SWING
