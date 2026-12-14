@@ -25,7 +25,7 @@ void AProjectilePresentationActor::EndPlay(const EEndPlayReason::Type EndPlayRea
 	Super::EndPlay(EndPlayReason);
 }
 
-void AProjectilePresentationActor::Launch(const FVector& Start, const FVector& End, float Speed,
+void AProjectilePresentationActor::Launch(const FVector& Start, const FVector& End, float Speed, USoundBase* LaunchSFX,
                                            UNiagaraSystem* TrailVFX, USoundBase* TrailSFX,
                                            UNiagaraSystem* ImpactVFX, USoundBase* ImpactSFX)
 {
@@ -45,9 +45,16 @@ void AProjectilePresentationActor::Launch(const FVector& Start, const FVector& E
 			EAttachLocation::SnapToTarget, true);
 	}
 
+	if (LaunchSFX)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, LaunchSFX, StartLocation);
+	}
+
 	if (TrailSFX)
 	{
-		TrailSFXComponent = UGameplayStatics::SpawnSoundAttached(TrailSFX, Root);
+		// Stops with the actor: a skipped action destroys it mid-flight, and the trail may loop.
+		TrailSFXComponent = UGameplayStatics::SpawnSoundAttached(TrailSFX, Root, NAME_None, FVector::ZeroVector,
+			EAttachLocation::KeepRelativeOffset, /*bStopWhenAttachedToDestroyed*/ true);
 	}
 
 	TickerHandle = FTSTicker::GetCoreTicker().AddTicker(

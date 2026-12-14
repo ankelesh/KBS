@@ -207,6 +207,7 @@ namespace
 
 		UNiagaraSystem* TrailVFX  = Delivery.TrailVFX.Get();
 		UNiagaraSystem* ImpactVFX = Delivery.ImpactVFX.Get();
+		USoundBase*     LaunchSFX = Delivery.LaunchSFX.Get();
 		USoundBase*     TrailSFX  = Delivery.TrailSFX.Get();
 		USoundBase*     ImpactSFX = Delivery.ImpactSFX.Get();
 
@@ -226,6 +227,7 @@ namespace
 				Proj.StartLocation     = AttackerPos;
 				Proj.EndLocation       = TargetPos;
 				Proj.Speed             = Delivery.Speed;
+				Proj.LaunchSFX         = LaunchSFX;
 				Proj.TrailVFX          = TrailVFX;
 				Proj.TrailSFX          = TrailSFX;
 				Proj.ImpactVFX         = ImpactVFX;
@@ -258,6 +260,7 @@ namespace
 			Proj.StartLocation     = AttackerPos;
 			Proj.EndLocation       = TargetPos;
 			Proj.Speed             = Delivery.Speed;
+			Proj.LaunchSFX         = LaunchSFX;
 			Proj.TrailVFX          = TrailVFX;
 			Proj.TrailSFX          = TrailSFX;
 			Proj.ImpactVFX         = ImpactVFX;
@@ -276,6 +279,7 @@ namespace
 				FDeliveryVfxChain VfxChain;
 				VfxChain.Location         = Context.GridSubsystem->GetCellCenterWorldLocation(Hit.TargetCoords);
 				VfxChain.ImpactVFX        = ImpactVFX;
+				VfxChain.ImpactSFX        = ImpactSFX;
 				VfxChain.WorldContextActor = WorldContextActor;
 				Action->VfxChains.Add(VfxChain);
 

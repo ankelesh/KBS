@@ -32,6 +32,11 @@ struct FDeliveryPresentation
         meta = (EditCondition = "Topology != EDeliveryTopology::None", EditConditionHides))
     TObjectPtr<UNiagaraSystem> ImpactVFX;
 
+    // Once per projectile; per-target VFX has none (the cast sound is the caster's notify).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Delivery",
+        meta = (EditCondition = "Topology == EDeliveryTopology::OnePerTarget || Topology == EDeliveryTopology::SingleToPoint", EditConditionHides))
+    TObjectPtr<USoundBase> LaunchSFX;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Delivery",
         meta = (EditCondition = "Topology != EDeliveryTopology::None", EditConditionHides))
     TObjectPtr<USoundBase> TrailSFX;

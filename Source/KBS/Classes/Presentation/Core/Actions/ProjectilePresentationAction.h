@@ -32,6 +32,10 @@ struct FProjectileActionContext
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile|Effects")
 	TObjectPtr<USoundBase> TrailSFX;
 
+	// Optional, fire-and-forget at StartLocation.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile|Effects")
+	TObjectPtr<USoundBase> LaunchSFX;
+
 	// Optional; if set, its completion gates the action's finish. If unset, action finishes as
 	// soon as the projectile reaches EndLocation.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile|Effects")

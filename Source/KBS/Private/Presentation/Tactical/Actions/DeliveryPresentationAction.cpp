@@ -1,5 +1,7 @@
 #include "Presentation/Tactical/Actions/DeliveryPresentationAction.h"
 #include "Presentation/Core/Actions/ProjectilePresentationActor.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 
@@ -87,22 +89,29 @@ void UDeliveryPresentationAction::ExecuteProjectileChain(int32 ChainIndex, EPlay
 		NotifyChainFinished();
 	});
 
-	Projectile->Launch(Ctx.StartLocation, Ctx.EndLocation, Ctx.Speed,
+	Projectile->Launch(Ctx.StartLocation, Ctx.EndLocation, Ctx.Speed, Ctx.LaunchSFX,
 		Ctx.TrailVFX, Ctx.TrailSFX, Ctx.ImpactVFX, Ctx.ImpactSFX);
 }
 
 void UDeliveryPresentationAction::ExecuteVfxChain(int32 VfxIndex)
 {
 	const FDeliveryVfxChain& Chain = VfxChains[VfxIndex];
-	if (Chain.ImpactVFX && Chain.WorldContextActor && CurrentPlaybackMode == EPlaybackMode::Animated)
+	if (CurrentPlaybackMode == EPlaybackMode::Animated)
 	{
-		UNiagaraFunctionLibrary::SpawnSystemAtLocation(
-			Chain.WorldContextActor->GetWorld(),
-			Chain.ImpactVFX,
-			Chain.Location,
-			FRotator::ZeroRotator, FVector::OneVector,
-			/*bAutoDestroy*/ true, /*bAutoActivate*/ true,
-			ENCPoolMethod::None);
+		if (Chain.ImpactSFX)
+		{
+			UGameplayStatics::PlaySoundAtLocation(Chain.WorldContextActor, Chain.ImpactSFX, Chain.Location);
+		}
+		if (Chain.ImpactVFX)
+		{
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+				Chain.WorldContextActor->GetWorld(),
+				Chain.ImpactVFX,
+				Chain.Location,
+				FRotator::ZeroRotator, FVector::OneVector,
+				/*bAutoDestroy*/ true, /*bAutoActivate*/ true,
+				ENCPoolMethod::None);
+		}
 	}
 	NotifyChainFinished();
 }

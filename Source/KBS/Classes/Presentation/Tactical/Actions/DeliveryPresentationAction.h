@@ -18,6 +18,9 @@ struct FDeliveryVfxChain
 	UPROPERTY()
 	TObjectPtr<UNiagaraSystem> ImpactVFX;
 
+	UPROPERTY()
+	TObjectPtr<USoundBase> ImpactSFX;
+
 	// Provides the world for spawning; must not be null.
 	UPROPERTY()
 	TObjectPtr<AActor> WorldContextActor;

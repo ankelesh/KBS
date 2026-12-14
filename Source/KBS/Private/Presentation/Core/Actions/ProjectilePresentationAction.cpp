@@ -9,7 +9,7 @@ void UProjectilePresentationAction::OnExecute(EPlaybackMode PlaybackMode)
 		ActorClass, Context.StartLocation, FRotator::ZeroRotator);
 
 	SpawnedProjectile->OnFinished.BindUObject(this, &UProjectilePresentationAction::HandleProjectileFinished);
-	SpawnedProjectile->Launch(Context.StartLocation, Context.EndLocation, Context.Speed,
+	SpawnedProjectile->Launch(Context.StartLocation, Context.EndLocation, Context.Speed, Context.LaunchSFX,
 		Context.TrailVFX, Context.TrailSFX, Context.ImpactVFX, Context.ImpactSFX);
 }
 

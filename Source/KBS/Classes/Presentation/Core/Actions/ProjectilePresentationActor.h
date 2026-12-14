@@ -25,10 +25,10 @@ public:
 	// Fires once travel reaches End AND ImpactVFX (if any) finishes playing.
 	FOnProjectileFinished OnFinished;
 
-	// TrailVFX/TrailSFX are the projectile's own travelling visuals/sound. ImpactVFX/ImpactSFX
-	// play at End on arrival. ImpactVFX (if set) gates OnFinished; ImpactSFX is fire-and-forget
-	// and never gates completion. All four may be null.
-	void Launch(const FVector& Start, const FVector& End, float Speed,
+	// LaunchSFX plays at Start. TrailVFX/TrailSFX are the projectile's own travelling visuals/sound.
+	// ImpactVFX/ImpactSFX play at End on arrival. ImpactVFX (if set) gates OnFinished; the one-shot
+	// sounds are fire-and-forget and never gate completion. All five may be null.
+	void Launch(const FVector& Start, const FVector& End, float Speed, USoundBase* LaunchSFX,
 	            UNiagaraSystem* TrailVFX, USoundBase* TrailSFX,
 	            UNiagaraSystem* ImpactVFX, USoundBase* ImpactSFX);
 
