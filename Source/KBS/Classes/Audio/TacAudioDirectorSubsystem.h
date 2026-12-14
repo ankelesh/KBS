@@ -26,6 +26,7 @@ private:
 	void HandleTurnPresented(ETeamSide TeamSide);
 	UFUNCTION()
 	void HandleBattleEnd(UBattleTeam* WinnerTeam);
+	void HandleTargetRejected();
 
 	UPROPERTY()
 	TObjectPtr<UPresentationSequencePlayer> PresentationPlayer;

@@ -52,6 +52,8 @@ public:
 	FOnBattleEnd OnBattleEnd;
 	// Queue changed outside a turn start: wait, death, summon, round repopulation
 	FSimpleMulticastDelegate OnTurnOrderChanged;
+	// The player's chosen target was refused; input is still awaited
+	FSimpleMulticastDelegate OnTargetRejected;
 
 	// Battle control
 	void StartBattle();

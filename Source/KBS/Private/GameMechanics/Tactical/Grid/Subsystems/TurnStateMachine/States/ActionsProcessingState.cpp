@@ -77,6 +77,10 @@ void FActionsProcessingState::ExecuteAbilityOnTarget(FTacCoordinates TargetCell)
 	if (Result.bInvalidInput)
 	{
 		UE_LOG(LogKBSTurn, Warning, TEXT("[Input] Ability rejected target cell (bInvalidInput)"));
+		if (!IsAIUnit(CurrentUnit))
+		{
+			ParentTurnSubsystem->OnTargetRejected.Broadcast();
+		}
 		return;
 	}
 

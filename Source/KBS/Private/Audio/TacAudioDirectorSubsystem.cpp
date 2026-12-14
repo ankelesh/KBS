@@ -21,6 +21,8 @@ void UTacAudioDirectorSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	PresentationPlayer->OnTurnPresented.AddDynamic(this, &UTacAudioDirectorSubsystem::HandleTurnPresented);
 	// The end state is entered only after the last slice is presented.
 	TurnSubsystem->OnBattleEnd.AddDynamic(this, &UTacAudioDirectorSubsystem::HandleBattleEnd);
+	// Input feedback, not a world sound: nothing is presented for a refused target.
+	TurnSubsystem->OnTargetRejected.AddUObject(this, &UTacAudioDirectorSubsystem::HandleTargetRejected);
 }
 
 void UTacAudioDirectorSubsystem::Deinitialize()
@@ -33,6 +35,7 @@ void UTacAudioDirectorSubsystem::Deinitialize()
 	if (TurnSubsystem)
 	{
 		TurnSubsystem->OnBattleEnd.RemoveDynamic(this, &UTacAudioDirectorSubsystem::HandleBattleEnd);
+		TurnSubsystem->OnTargetRejected.RemoveAll(this);
 	}
 	Super::Deinitialize();
 }
@@ -58,6 +61,11 @@ void UTacAudioDirectorSubsystem::HandleTurnPresented(ETeamSide TeamSide)
 	{
 		Audio->PlayStinger(TAG_AUDIO_STINGER_TURN_START);
 	}
+}
+
+void UTacAudioDirectorSubsystem::HandleTargetRejected()
+{
+	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_DENIED);
 }
 
 void UTacAudioDirectorSubsystem::HandleBattleEnd(UBattleTeam* WinnerTeam)
