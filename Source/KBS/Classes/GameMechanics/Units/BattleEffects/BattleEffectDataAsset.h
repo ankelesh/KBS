@@ -6,6 +6,7 @@
 #include "GameplayTypes/DamageTypes.h"
 #include "BattleEffectDataAsset.generated.h"
 class UNiagaraSystem;
+class USoundBase;
 UCLASS(BlueprintType)
 class KBS_API UBattleEffectDataAsset : public UPrimaryDataAsset
 {
@@ -53,4 +54,10 @@ public:
 	TSoftObjectPtr<UNiagaraSystem> AppliedVFX;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visuals|VFX")
 	float VFXDuration = 3.0f;
+
+	// Unset: the combat set's sound for a status effect, else for the polarity.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Audio")
+	TObjectPtr<USoundBase> AppliedSFX;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Audio")
+	TObjectPtr<USoundBase> TickSFX;
 };

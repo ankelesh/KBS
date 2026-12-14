@@ -3,10 +3,39 @@
 #include "GameMechanics/Tactical/Grid/Subsystems/Logs/TacLogAbilitySteps.h"
 #include "GameMechanics/Units/Unit.h"
 #include "GameMechanics/Units/BattleEffects/BattleEffectDataAsset.h"
+#include "GameMechanics/Units/BattleEffects/StatusBattleEffectDataAsset.h"
+#include "Sound/SoundBase.h"
 #include "Presentation/Tactical/Actions/FloatingTextPresentationAction.h"
+#include "Presentation/Tactical/Converters/CombatSoundActions.h"
+#include "GameplayTypes/Tags/Audio/AudioTags.h"
 #include "Engine/AssetManager.h"
 
-UFloatingTextPresentationAction* TacticalLogConverters::ConvertEffectSpawnStep(const FTacLogEffectSpawnStep& Step, const FPresentationBuildContext& Context)
+namespace
+{
+	// A status effect is heard as its status, so its status change step stays silent.
+	USoundBase* ResolveApplySound(const UBattleEffectDataAsset& Effect, const FPresentationBuildContext& Context)
+	{
+		using namespace TacticalLogConverters;
+
+		if (Effect.AppliedSFX)
+		{
+			return Effect.AppliedSFX;
+		}
+		if (Effect.IsA<UStatusBattleEffectDataAsset>())
+		{
+			return FindCombatSound(Context, TAG_AUDIO_COMBAT_STATUS);
+		}
+		switch (Effect.Polarity)
+		{
+		case EEffectPolarity::Positive: return FindCombatSound(Context, TAG_AUDIO_COMBAT_BUFF);
+		case EEffectPolarity::Negative: return FindCombatSound(Context, TAG_AUDIO_COMBAT_DEBUFF);
+		default: return nullptr;
+		}
+	}
+}
+
+void TacticalLogConverters::ConvertEffectSpawnStep(const FTacLogEffectSpawnStep& Step, const FPresentationBuildContext& Context,
+                                                   TArray<TObjectPtr<UPresentationSequenceAction>>& OutActions)
 {
 	AUnit* const* FoundUnit = Context.UnitLookup->Find(Step.TargetUnitId);
 	checkf(FoundUnit, TEXT("Effect spawn step references unit %s - unit is present in UnitLookup"), *Step.TargetUnitId.ToString());
@@ -39,5 +68,10 @@ UFloatingTextPresentationAction* TacticalLogConverters::ConvertEffectSpawnStep(c
 	Action->Context.Actor = *FoundUnit;
 	Action->Context.Text = EffectAsset->Name;
 	Action->Context.Color = Color;
-	return Action;
+	OutActions.Add(Action);
+
+	if (Step.EffectRef.WasApplied())
+	{
+		AppendSoundAction(*FoundUnit, ResolveApplySound(*EffectAsset, Context), OutActions);
+	}
 }

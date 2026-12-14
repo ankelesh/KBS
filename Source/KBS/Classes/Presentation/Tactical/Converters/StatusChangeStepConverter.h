@@ -3,12 +3,13 @@
 #include "Presentation/PresentationBuildContext.h"
 
 struct FTacLogStatusChangeStep;
-class UFloatingTextPresentationAction;
+class UPresentationSequenceAction;
 
 namespace TacticalLogConverters
 {
-	// Converts a status change into a floating label with the status name.
+	// Converts a status change into a floating label with the status name, plus the defend sound.
 	// Step.UnitId must be present in Context.UnitLookup - a status step referencing an untracked
 	// unit is a broken log contract (unit is present in UnitLookup).
-	UFloatingTextPresentationAction* ConvertStatusChangeStep(const FTacLogStatusChangeStep& Step, const FPresentationBuildContext& Context);
+	void ConvertStatusChangeStep(const FTacLogStatusChangeStep& Step, const FPresentationBuildContext& Context,
+	                            TArray<TObjectPtr<UPresentationSequenceAction>>& OutActions);
 }

@@ -3,8 +3,11 @@
 #include "GameMechanics/Tactical/Grid/Subsystems/Logs/TacLogPayloads.h"
 #include "GameMechanics/Units/Unit.h"
 #include "Presentation/Tactical/Actions/FloatingTextPresentationAction.h"
+#include "Presentation/Tactical/Converters/CombatSoundActions.h"
+#include "GameplayTypes/Tags/Audio/AudioTags.h"
 
-UFloatingTextPresentationAction* TacticalLogConverters::ConvertUnitSpawnPayload(const FUnitSpawnPayload& Payload, const FPresentationBuildContext& Context)
+void TacticalLogConverters::ConvertUnitSpawnPayload(const FUnitSpawnPayload& Payload, const FPresentationBuildContext& Context,
+                                                    TArray<TObjectPtr<UPresentationSequenceAction>>& OutActions)
 {
 	AUnit* const* FoundUnit = Context.UnitLookup->Find(Payload.SpawnedUnitId);
 	checkf(FoundUnit, TEXT("Unit spawn payload references unit %s - unit is present in UnitLookup"), *Payload.SpawnedUnitId.ToString());
@@ -15,5 +18,10 @@ UFloatingTextPresentationAction* TacticalLogConverters::ConvertUnitSpawnPayload(
 	Action->Context.Actor = *FoundUnit;
 	Action->Context.Text = NSLOCTEXT("UnitSpawnPayloadConverter", "Spawned", "Spawned");
 	Action->Context.Color = Color;
-	return Action;
+	OutActions.Add(Action);
+
+	if (Payload.bIsSummon)
+	{
+		AppendCombatSound(*FoundUnit, TAG_AUDIO_COMBAT_SUMMON, Context, OutActions);
+	}
 }

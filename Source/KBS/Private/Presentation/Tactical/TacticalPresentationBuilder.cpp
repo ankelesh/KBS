@@ -19,7 +19,6 @@
 #include "Presentation/Tactical/Converters/UnitDespawnPayloadConverter.h"
 #include "Presentation/Tactical/Actions/FloatingTextPresentationAction.h"
 #include "Presentation/Tactical/Actions/DespawnPresentationAction.h"
-#include "Presentation/Core/Actions/VfxPresentationAction.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacLogSubsystem.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/Logs/TacLogPayloads.h"
 #include "GameMechanics/Tactical/Grid/Subsystems/TacGridSubsystem.h"
@@ -138,7 +137,7 @@ UPresentationSequence* UTacticalPresentationBuilder::Build_Implementation(FGuid 
 		// carry both a direct visual (floating text) and a Steps array driving further per-step visuals.
 		if (const FUnitSpawnPayload* SpawnPayload = Event->Payload.GetPtr<FUnitSpawnPayload>())
 		{
-			Sequence->Actions.Add(TacticalLogConverters::ConvertUnitSpawnPayload(*SpawnPayload, Context));
+			TacticalLogConverters::ConvertUnitSpawnPayload(*SpawnPayload, Context, Sequence->Actions);
 		}
 		else if (const FUnitMoveOffFieldPayload* MoveOffPayload = Event->Payload.GetPtr<FUnitMoveOffFieldPayload>())
 		{
@@ -160,10 +159,7 @@ UPresentationSequence* UTacticalPresentationBuilder::Build_Implementation(FGuid 
 
 		if (const FTacEffectPayload* EffectPayload = Event->Payload.GetPtr<FTacEffectPayload>())
 		{
-			if (UVfxPresentationAction* Vfx = TacticalLogConverters::ConvertTacEffectPayload(*EffectPayload, Context))
-			{
-				Sequence->Actions.Add(Vfx);
-			}
+			TacticalLogConverters::ConvertTacEffectPayload(*EffectPayload, Context, Sequence->Actions);
 		}
 
 		const TArray<TInstancedStruct<FTacLogStepBase>>* Steps = GetStepsFromPayload(Event->Payload);
@@ -198,13 +194,13 @@ UPresentationSequence* UTacticalPresentationBuilder::Build_Implementation(FGuid 
 
 			if (const FTacLogEffectSpawnStep* EffectSpawnStep = Step.GetPtr<FTacLogEffectSpawnStep>())
 			{
-				Sequence->Actions.Add(TacticalLogConverters::ConvertEffectSpawnStep(*EffectSpawnStep, Context));
+				TacticalLogConverters::ConvertEffectSpawnStep(*EffectSpawnStep, Context, Sequence->Actions);
 				continue;
 			}
 
 			if (const FTacLogStatusChangeStep* StatusChangeStep = Step.GetPtr<FTacLogStatusChangeStep>())
 			{
-				Sequence->Actions.Add(TacticalLogConverters::ConvertStatusChangeStep(*StatusChangeStep, Context));
+				TacticalLogConverters::ConvertStatusChangeStep(*StatusChangeStep, Context, Sequence->Actions);
 				continue;
 			}
 
