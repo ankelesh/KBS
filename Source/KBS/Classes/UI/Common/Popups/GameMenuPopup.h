@@ -2,9 +2,12 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "Audio/KbsAudioChannel.h"
 #include "UI/Common/ViewModels/ViewModelBindings.h"
 #include "GameMenuPopup.generated.h"
 
+class UAudioSettingsViewModel;
+class UAudioSettingsWidget;
 class UBorder;
 class UButton;
 class UGameMenuDefinition;
@@ -22,10 +25,13 @@ public:
 	FSimpleMulticastDelegate OnResumeRequested;
 	FSimpleMulticastDelegate OnReturnRequested;
 	FSimpleMulticastDelegate OnQuitRequested;
+	FSimpleMulticastDelegate OnSettingsClosed;
+	TMulticastDelegate<void(EKbsAudioChannel, float)> OnVolumeChanged;
 
 	// Texts and look; set once after creation
 	void SetDefinition(const UGameMenuDefinition& Definition);
 	void SetViewModel(UGameMenuViewModel* InViewModel);
+	void SetAudioViewModel(UAudioSettingsViewModel* InViewModel);
 	void ShowMainPage();
 
 protected:
@@ -53,6 +59,7 @@ protected:
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<UWidget> SettingsPage;
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<UTextBlock> SettingsTitleText;
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<UTextBlock> AudioSectionLabel;
+	UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<UAudioSettingsWidget> AudioSettings;
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<UTextBlock> VideoSectionLabel;
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<UTextBlock> GameSectionLabel;
 	UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<UButton> BackButton;
@@ -61,6 +68,7 @@ protected:
 private:
 	void HandleCanReturnChanged();
 	void GoBack();
+	void HandleRowVolumeChanged(EKbsAudioChannel Channel, float Volume);
 
 	UFUNCTION()
 	void OnResumeClicked();

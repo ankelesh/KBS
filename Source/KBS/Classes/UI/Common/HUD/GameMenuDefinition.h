@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "Audio/KbsAudioChannel.h"
 #include "Misc/DataValidation.h"
 #include "GameMenuDefinition.generated.h"
 
@@ -51,7 +52,19 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Settings Page")
 	FText BackCaption = NSLOCTEXT("GameMenu", "Back", "Back");
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Settings Page")
+	TMap<EKbsAudioChannel, FText> ChannelCaptions = {
+		{EKbsAudioChannel::Master, NSLOCTEXT("GameMenu", "ChannelMaster", "Master")},
+		{EKbsAudioChannel::Music, NSLOCTEXT("GameMenu", "ChannelMusic", "Music")},
+		{EKbsAudioChannel::Ambience, NSLOCTEXT("GameMenu", "ChannelAmbience", "Ambience")},
+		{EKbsAudioChannel::Combat, NSLOCTEXT("GameMenu", "ChannelCombat", "Combat")},
+		{EKbsAudioChannel::Foley, NSLOCTEXT("GameMenu", "ChannelFoley", "Footsteps and gear")},
+		{EKbsAudioChannel::Voice, NSLOCTEXT("GameMenu", "ChannelVoice", "Voice")},
+		{EKbsAudioChannel::UI, NSLOCTEXT("GameMenu", "ChannelUI", "Interface")}
+	};
+
 	const UTacticalHudTheme& GetTheme() const;
+	const FText& GetChannelCaption(EKbsAudioChannel Channel) const { return ChannelCaptions.FindChecked(Channel); }
 
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
 };

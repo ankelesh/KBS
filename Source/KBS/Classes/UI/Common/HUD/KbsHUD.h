@@ -1,11 +1,14 @@
 #pragma once
 #include "Blueprint/UserWidget.h"
+#include "Audio/KbsAudioChannel.h"
 #include "KbsHUD.generated.h"
 
+class UAudioSettingsViewModel;
 class UButton;
 class UGameMenuDefinition;
 class UGameMenuPopup;
 class UGameMenuViewModel;
+class UKbsAudioSubsystem;
 class UTextBlock;
 
 // Base of the screen HUDs: owns the game menu and the way modal popups take over input
@@ -52,6 +55,11 @@ private:
 	void CreateGameMenu();
 	void ReturnToPicker();
 	void QuitGame();
+	void SetVolume(EKbsAudioChannel Channel, float Volume);
+	void SaveVolumes();
+	// Copies the stored volumes into the ViewModel
+	void SyncAudioViewModel();
+	UKbsAudioSubsystem& GetAudio() const;
 
 	// Lives in the viewport, not in the HUD tree; created on first use and removed in NativeDestruct
 	UPROPERTY(Transient)
@@ -59,4 +67,7 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UGameMenuViewModel> GameMenuViewModel = nullptr;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UAudioSettingsViewModel> AudioViewModel = nullptr;
 };

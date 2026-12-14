@@ -5,6 +5,7 @@
 #include "GameMenuStyle.generated.h"
 
 class UButton;
+class USlider;
 
 // Look of the game menu and of the HUD button that opens it
 USTRUCT(BlueprintType)
@@ -23,5 +24,16 @@ struct KBS_API FGameMenuStyle
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FSlateBrush ButtonActiveBrush;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FSlateBrush SliderBarBrush;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FSlateBrush SliderThumbBrush;
+
+	// Hovered thumb
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FSlateBrush SliderThumbActiveBrush;
+
 	void ApplyTo(UButton& Button) const;
+	void ApplyTo(USlider& Slider) const;
 };

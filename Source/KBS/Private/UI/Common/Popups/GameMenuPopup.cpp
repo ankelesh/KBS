@@ -2,6 +2,7 @@
 #include "UI/Common/ViewModels/GameMenuViewModel.h"
 #include "UI/Common/HUD/GameMenuDefinition.h"
 #include "UI/Common/HUD/TacticalHudTheme.h"
+#include "UI/Common/Widgets/AudioSettingsWidget.h"
 #include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
@@ -18,6 +19,7 @@ void UGameMenuPopup::NativeOnInitialized()
 	ReturnButton->OnClicked.AddDynamic(this, &UGameMenuPopup::OnReturnClicked);
 	QuitButton->OnClicked.AddDynamic(this, &UGameMenuPopup::OnQuitClicked);
 	BackButton->OnClicked.AddDynamic(this, &UGameMenuPopup::OnBackClicked);
+	AudioSettings->OnVolumeChanged.AddUObject(this, &UGameMenuPopup::HandleRowVolumeChanged);
 }
 
 void UGameMenuPopup::NativeDestruct()
@@ -53,6 +55,17 @@ void UGameMenuPopup::SetDefinition(const UGameMenuDefinition& Definition)
 		Theme.PanelText.ApplyTo(*Text.Key);
 		Text.Key->SetText(*Text.Value);
 	}
+	AudioSettings->SetDefinition(Definition);
+}
+
+void UGameMenuPopup::SetAudioViewModel(UAudioSettingsViewModel* InViewModel)
+{
+	AudioSettings->SetViewModel(InViewModel);
+}
+
+void UGameMenuPopup::HandleRowVolumeChanged(EKbsAudioChannel Channel, float Volume)
+{
+	OnVolumeChanged.Broadcast(Channel, Volume);
 }
 
 void UGameMenuPopup::SetViewModel(UGameMenuViewModel* InViewModel)
@@ -100,6 +113,7 @@ void UGameMenuPopup::GoBack()
 		ShowMainPage();
 		// The focused Back button just got hidden
 		SetKeyboardFocus();
+		OnSettingsClosed.Broadcast();
 		return;
 	}
 	OnResumeRequested.Broadcast();
