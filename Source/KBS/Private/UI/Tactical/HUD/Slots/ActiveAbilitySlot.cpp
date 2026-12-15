@@ -6,8 +6,7 @@
 #include "Components/Button.h"
 #include "UI/Tactical/ViewModels/AbilityViewModel.h"
 #include "UI/Common/HUD/TacticalHudTheme.h"
-#include "Audio/KbsAudioSubsystem.h"
-#include "GameplayTypes/Tags/Audio/AudioTags.h"
+#include "UI/Common/UiSound.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 namespace
@@ -42,7 +41,7 @@ void UActiveAbilitySlot::OnSlotButtonClicked()
 {
 	if (Ability)
 	{
-		UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
+		KbsUiSound::Click(this);
 		OnClicked.Broadcast(Ability);
 	}
 }
@@ -51,7 +50,7 @@ void UActiveAbilitySlot::OnSlotButtonHovered()
 {
 	if (Ability)
 	{
-		UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_HOVER);
+		KbsUiSound::Hover(this);
 		OnHoverChanged.Broadcast(Ability);
 	}
 }

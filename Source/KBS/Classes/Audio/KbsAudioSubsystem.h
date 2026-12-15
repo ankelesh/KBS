@@ -42,6 +42,7 @@ public:
 	float GetVolume(EKbsAudioChannel Channel) const;
 	// Heard at once, persisted by SaveVolumes.
 	void SetVolume(EKbsAudioChannel Channel, float Volume);
+	// Writes only after a change; also runs on Deinitialize.
 	void SaveVolumes();
 
 private:
@@ -53,6 +54,9 @@ private:
 	void ApplyVolumes(const UWorld* World);
 	void HandleStingerFinished(UAudioComponent* Component);
 	void StopStinger();
+	void DropStinger();
+	// Lifts the duck and restores music held for the stinger.
+	void ReleaseStinger();
 	// Null without an audio device or an active world; the sound is dropped.
 	UAudioComponent* CreatePersistent(USoundBase* Sound) const;
 	UAudioComponent* FadeInPersistent(USoundBase* Sound, float FadeSeconds) const;
@@ -67,9 +71,7 @@ private:
 	TObjectPtr<USoundControlBusMix> UserBusMix;
 
 	// Ducking: an Audio Modulation mix that lowers other channels while a stinger plays. Activated in PlayStinger,
-	// deactivated in HandleStingerFinished. Known gap: if a stinger ends while no world is active (map travel),
-	// the deactivate is skipped and the duck may stay on in the next world. Symptom: music/ambience stay quiet
-	// after a stinger. Fix if seen: remember that the duck is on and deactivate it when the next world initializes.
+	// deactivated in ReleaseStinger and on world teardown.
 	UPROPERTY(Transient)
 	TObjectPtr<USoundControlBusMix> StingerDuckMix;
 
@@ -94,8 +96,11 @@ private:
 	TObjectPtr<UAudioComponent> Stinger;
 
 	bool bMusicHeld = false;
+	bool bVolumesDirty = false;
 
+#if !UE_BUILD_SHIPPING
 	TSet<FGameplayTag> LoggedMissing;
+#endif
 	FDelegateHandle WorldInitializedHandle;
 	FDelegateHandle WorldTearDownHandle;
 	TWeakObjectPtr<UWorld> ActiveWorld;

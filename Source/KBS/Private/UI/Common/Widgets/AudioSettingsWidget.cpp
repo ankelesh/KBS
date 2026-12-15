@@ -12,6 +12,7 @@ void UAudioSettingsWidget::NativeDestruct()
 void UAudioSettingsWidget::SetDefinition(const UGameMenuDefinition& Definition)
 {
 	checkf(RowClass, TEXT("UAudioSettingsWidget: RowClass is not set"));
+	checkf(Rows.IsEmpty(), TEXT("UAudioSettingsWidget: SetDefinition called twice"));
 	for (int32 Index = 0; Index < static_cast<int32>(EKbsAudioChannel::Count); ++Index)
 	{
 		const EKbsAudioChannel Channel = static_cast<EKbsAudioChannel>(Index);
@@ -34,6 +35,7 @@ void UAudioSettingsWidget::SetViewModel(UAudioSettingsViewModel* InViewModel)
 void UAudioSettingsWidget::HandleVolumesChanged()
 {
 	const TArray<float>& Volumes = ViewModel->GetVolumes();
+	checkf(Volumes.Num() == Rows.Num(), TEXT("UAudioSettingsWidget: SetViewModel before SetDefinition"));
 	for (int32 Index = 0; Index < Volumes.Num(); ++Index)
 	{
 		Rows[Index]->SetVolume(Volumes[Index]);

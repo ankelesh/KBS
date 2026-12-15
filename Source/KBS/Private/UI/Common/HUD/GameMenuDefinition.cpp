@@ -17,7 +17,20 @@ EDataValidationResult UGameMenuDefinition::IsDataValid(FDataValidationContext& C
 		Context.AddError(LOCTEXT("NoTheme", "Theme is not set"));
 		return EDataValidationResult::Invalid;
 	}
-	return Result;
+
+	EDataValidationResult CaptionResult = Result;
+	for (uint8 Index = 0; Index < static_cast<uint8>(EKbsAudioChannel::Count); ++Index)
+	{
+		const EKbsAudioChannel Channel = static_cast<EKbsAudioChannel>(Index);
+		const FText* Caption = ChannelCaptions.Find(Channel);
+		if (!Caption || Caption->IsEmpty())
+		{
+			Context.AddError(FText::Format(LOCTEXT("NoChannelCaption", "Channel caption is missing or empty: {0}"),
+				UEnum::GetDisplayValueAsText(Channel)));
+			CaptionResult = EDataValidationResult::Invalid;
+		}
+	}
+	return CaptionResult;
 }
 
 #undef LOCTEXT_NAMESPACE

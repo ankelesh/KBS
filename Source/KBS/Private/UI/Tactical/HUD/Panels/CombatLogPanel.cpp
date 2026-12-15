@@ -9,8 +9,7 @@
 #include "UI/Tactical/ViewModels/CombatLogViewModel.h"
 #include "UI/Tactical/ViewModels/TacHudViewModelSubsystem.h"
 #include "TimerManager.h"
-#include "Audio/KbsAudioSubsystem.h"
-#include "GameplayTypes/Tags/Audio/AudioTags.h"
+#include "UI/Common/UiSound.h"
 
 namespace
 {
@@ -55,7 +54,7 @@ void UCombatLogPanel::NativeDestruct()
 
 void UCombatLogPanel::HandleToggleClicked()
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
+	KbsUiSound::Click(this);
 	SetCollapsed(!bCollapsed);
 }
 

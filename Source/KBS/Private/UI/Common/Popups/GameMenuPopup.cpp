@@ -7,8 +7,7 @@
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "Components/WidgetSwitcher.h"
-#include "Audio/KbsAudioSubsystem.h"
-#include "GameplayTypes/Tags/Audio/AudioTags.h"
+#include "UI/Common/UiSound.h"
 
 void UGameMenuPopup::NativeOnInitialized()
 {
@@ -126,25 +125,25 @@ void UGameMenuPopup::OnResumeClicked()
 
 void UGameMenuPopup::OnSettingsClicked()
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
+	KbsUiSound::Click(this);
 	PageSwitcher->SetActiveWidget(SettingsPage);
 	SetKeyboardFocus();
 }
 
 void UGameMenuPopup::OnReturnClicked()
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
+	KbsUiSound::Click(this);
 	OnReturnRequested.Broadcast();
 }
 
 void UGameMenuPopup::OnQuitClicked()
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
+	KbsUiSound::Click(this);
 	OnQuitRequested.Broadcast();
 }
 
 void UGameMenuPopup::OnBackClicked()
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
+	KbsUiSound::Click(this);
 	GoBack();
 }

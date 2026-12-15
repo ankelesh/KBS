@@ -1,8 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "UObject/NoExportTypes.h"
-#include "GameplayTypes/LogTypesLibrary.h"
-#include "GameplayTypes/TeamConstants.h"
 #include "Presentation/Core/PresentationSequenceAction.h"
 #include "PresentationSequence.generated.h"
 

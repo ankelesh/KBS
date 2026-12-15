@@ -10,13 +10,11 @@ class KBS_API UKbsGameUserSettings : public UGameUserSettings
 {
 	GENERATED_BODY()
 public:
-	int32 GetSettingsVersion() const { return SettingsVersion; }
-
 	// Linear gain, 0..1. The file is user-editable, hence the clamp on the way out.
 	float GetVolume(EKbsAudioChannel Channel) const
 	{
 		const float* Volume = Volumes.Find(Channel);
-		return Volume ? FMath::Clamp(*Volume, 0.f, 1.f) : 1.f;
+		return Volume ? FMath::Clamp(*Volume, 0.f, 1.f) : GetDefaultVolume(Channel);
 	}
 
 	void SetVolume(EKbsAudioChannel Channel, float Volume) { Volumes.Add(Channel, FMath::Clamp(Volume, 0.f, 1.f)); }
@@ -28,11 +26,13 @@ public:
 	}
 
 private:
-	// Raise when a stored value changes meaning, so old files can be migrated
-	UPROPERTY(Config)
-	int32 SettingsVersion = 1;
+	// Master stays open so the player has one slider with nothing taken off.
+	static float GetDefaultVolume(EKbsAudioChannel Channel)
+	{
+		return Channel == EKbsAudioChannel::Master ? 1.f : 0.3f;
+	}
 
-	// A missing channel is at full volume
+	// A missing channel is at its default volume
 	UPROPERTY(Config)
 	TMap<EKbsAudioChannel, float> Volumes;
 };

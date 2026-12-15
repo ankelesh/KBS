@@ -5,7 +5,6 @@
 #include "Presentation/Core/Actions/VfxPresentationAction.h"
 #include "Presentation/Tactical/Converters/CombatSoundActions.h"
 #include "Sound/SoundBase.h"
-#include "Algo/AnyOf.h"
 #include "Engine/AssetManager.h"
 #include "NiagaraSystem.h"
 
@@ -24,15 +23,8 @@ void TacticalLogConverters::ConvertTacEffectPayload(const FTacEffectPayload& Pay
 
 	AUnit* OwnerUnit = *FoundUnit;
 
-	// An effect also activates when applied; only a tick deals damage, and the apply sound is the spawn step's.
-	const bool bIsTick = Algo::AnyOf(Payload.Steps, [](const TInstancedStruct<FTacLogStepBase>& Step)
-	{
-		return Step.GetPtr<FTacLogCombatStep>() != nullptr;
-	});
-	if (bIsTick)
-	{
-		AppendSoundAction(OwnerUnit, EffectAsset->TickSFX, OutActions);
-	}
+	// Hit reactions and outcome sounds come from the payload's steps; the apply sound is the spawn step's.
+	AppendSoundAction(OwnerUnit, EffectAsset->ActivationSFX, OutActions);
 
 	UNiagaraSystem* Vfx = EffectAsset->AppliedVFX.LoadSynchronous();
 	if (!Vfx)

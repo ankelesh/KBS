@@ -4,8 +4,7 @@
 #include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
-#include "Audio/KbsAudioSubsystem.h"
-#include "GameplayTypes/Tags/Audio/AudioTags.h"
+#include "UI/Common/UiSound.h"
 
 void UAbilityTipPanel::SetStyle(const FSlateBrush& CardBrush, const FHudTextStyle& TextStyle)
 {
@@ -55,7 +54,7 @@ void UAbilityTipPanel::SetMinimized(bool bInMinimized)
 
 void UAbilityTipPanel::OnMinimizeClicked()
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
+	KbsUiSound::Click(this);
 	SetMinimized(!bMinimized);
 }
 

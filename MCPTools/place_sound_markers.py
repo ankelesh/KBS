@@ -220,16 +220,18 @@ def write_markers(path, markers):
     else:
         ALIB.add_animation_notify_track(asset, TRACK)
     for time, tag in markers:
-        notify = ALIB.add_animation_notify_event(asset, TRACK, time, unreal.AnimNotify_KbsUnitSound)
+        notify = ALIB.add_animation_notify_event(asset, TRACK, time, unreal.AnimNotify_UnitSound)
         value = unreal.GameplayTag()
         value.import_text('(TagName="%s")' % tag)
         notify.set_editor_property("sound_tag", value)
-    # scripted events skip the notify class's default threshold, which keeps blends from doubling steps
+    # Sequences need 0.5 so blends don't double steps. Montages need 0: their weight is still low on the
+    # first frame, so a marker near the start would be dropped.
+    threshold = "0.0" if isinstance(asset, unreal.AnimMontage) else "0.5"
     for index, event in enumerate(ALIB.get_animation_notify_events(asset)):
         notify = event.get_editor_property("notify")
-        if notify and isinstance(notify, unreal.AnimNotify_KbsUnitSound):
+        if notify and isinstance(notify, unreal.AnimNotify_UnitSound):
             result = unreal.KBSAssetToolsLibrary.set_property_text(
-                path, "notifies[%d].trigger_weight_threshold" % index, "0.5", True, False)
+                path, "notifies[%d].trigger_weight_threshold" % index, threshold, True, False)
             if not result.success:
                 raise RuntimeError(result.message)
     EAL.save_loaded_asset(asset, False)

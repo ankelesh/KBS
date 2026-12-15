@@ -7,8 +7,7 @@
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "Kismet/GameplayStatics.h"
-#include "Audio/KbsAudioSubsystem.h"
-#include "GameplayTypes/Tags/Audio/AudioTags.h"
+#include "UI/Common/UiSound.h"
 
 #define LOCTEXT_NAMESPACE "PickerHUD"
 
@@ -30,21 +29,21 @@ void UPickerHUD::NativeOnInitialized()
 
 void UPickerHUD::SwapActiveTeam()
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
+	KbsUiSound::Click(this);
 	ActiveTeam = UBattleTeam::ReverseTeamSide(ActiveTeam);
 	RefreshTeam();
 }
 
 void UPickerHUD::ToggleAIControlledTeam()
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
+	KbsUiSound::Click(this);
 	AIControlledTeam = UBattleTeam::ReverseTeamSide(AIControlledTeam);
 	RefreshAITeamLabel();
 }
 
 void UPickerHUD::TryStartBattle()
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
+	KbsUiSound::Click(this);
 	FTacticalBattleSetup Setup;
 	Setup.AttackerUnits = AttackerFormation.BuildPlacements();
 	Setup.DefenderUnits = DefenderFormation.BuildPlacements();

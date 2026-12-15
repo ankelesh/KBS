@@ -25,6 +25,7 @@ Characters/Units/<Faction>/<unit>/
   Textures/   MI_, T_ (including the portrait)
   Anim/       A_, AM_, ABP_, PA_
   Rig/        IK_, RTG_
+  Audio/      SW_ waves only this unit uses
 ```
 
 ## Shared assets
@@ -41,6 +42,7 @@ Characters/Shared/
     Anim/Magic/
     Anim/Reactions/       hit, death, dead poses
   UI/                     ability icons, effect textures
+  Audio/                  SW_ waves: <Body>/, Weapons/
 ```
 
 - Split by rig first, then by action. Never keep one flat heap.

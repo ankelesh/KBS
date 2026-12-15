@@ -35,7 +35,7 @@ The MCPTools scripts cannot edit widget trees. Call engine toolsets with `mcp__u
 - Save: `EditorToolset.AssetToolset.SaveAsset`.
 - VibeUE `WidgetService` keeps only `BindEvent`, `RemoveViewModel`, `SpawnWidgetInPIE`, `RemoveWidgetFromPIE`.
 - Visual check (ask before each capture): `ue_play action=play`, then `SlateInspectorToolset.SlateInspectorToolset.Screenshot`; stop with `ue_play action=stop`.
-- These calls have no dry-run and no path guard: read first, touch only `/Game/_KBS/`, report what changed.
+- These calls have no dry-run and no path guard: read first, touch only `/Game/_KBS/` or `/Game/Characters/`, report what changed.
 
 ## Rules
 - Script writes only under `/Game/_KBS/` and `/Game/Characters/`; never `/Game/Fab/`. Dry-run is the default.

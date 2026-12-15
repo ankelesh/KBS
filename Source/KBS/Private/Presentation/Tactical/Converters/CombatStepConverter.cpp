@@ -176,29 +176,14 @@ namespace
 	{
 		using namespace TacticalLogConverters;
 
-		if (Hit.Outcome == EHitOutcome::Miss)
+		switch (ClassifyHitSound(Hit))
 		{
-			AppendCombatSound(Target, TAG_AUDIO_COMBAT_MISS, Context, OutActions);
-		}
-		if (Hit.Outcome != EHitOutcome::Hit)
-		{
-			return;
-		}
-		if (Hit.IsHeal())
-		{
-			AppendCombatSound(Target, TAG_AUDIO_COMBAT_HEAL, Context, OutActions);
-		}
-		else if (Hit.DamageResult.WardSpent != EDamageSource::None)
-		{
-			AppendCombatSound(Target, TAG_AUDIO_COMBAT_WARD, Context, OutActions);
-		}
-		else if (Hit.MagnitudePolicy == EMagnitudePolicy::Damage && Hit.DamageResult.Damage == 0)
-		{
-			AppendCombatSound(Target, TAG_AUDIO_COMBAT_IMMUNE, Context, OutActions);
-		}
-		else
-		{
-			AppendSoundAction(Target, MeleeImpact, OutActions);
+		case EHitSoundKind::Miss:   AppendCombatSound(Target, TAG_AUDIO_COMBAT_MISS, Context, OutActions); break;
+		case EHitSoundKind::Impact: AppendSoundAction(Target, MeleeImpact, OutActions); break;
+		case EHitSoundKind::Heal:   AppendCombatSound(Target, TAG_AUDIO_COMBAT_HEAL, Context, OutActions); break;
+		case EHitSoundKind::Ward:   AppendCombatSound(Target, TAG_AUDIO_COMBAT_WARD, Context, OutActions); break;
+		case EHitSoundKind::Immune: AppendCombatSound(Target, TAG_AUDIO_COMBAT_IMMUNE, Context, OutActions); break;
+		case EHitSoundKind::None:   break;
 		}
 	}
 
@@ -250,7 +235,7 @@ namespace
 				Proj.TrailVFX          = TrailVFX;
 				Proj.TrailSFX          = TrailSFX;
 				Proj.ImpactVFX         = ImpactVFX;
-				Proj.ImpactSFX         = ImpactSFX;
+				Proj.ImpactSFX         = TacticalLogConverters::ClassifyHitSound(Hit) == TacticalLogConverters::EHitSoundKind::Impact ? ImpactSFX : nullptr;
 				Proj.ActorClass        = Delivery.ActorClass;
 				Action->ProjectileContexts.Add(Proj);
 
@@ -298,7 +283,7 @@ namespace
 				FDeliveryVfxChain VfxChain;
 				VfxChain.Location         = Context.GridSubsystem->GetCellCenterWorldLocation(Hit.TargetCoords);
 				VfxChain.ImpactVFX        = ImpactVFX;
-				VfxChain.ImpactSFX        = ImpactSFX;
+				VfxChain.ImpactSFX        = TacticalLogConverters::ClassifyHitSound(Hit) == TacticalLogConverters::EHitSoundKind::Impact ? ImpactSFX : nullptr;
 				VfxChain.WorldContextActor = WorldContextActor;
 				Action->VfxChains.Add(VfxChain);
 

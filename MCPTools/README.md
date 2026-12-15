@@ -57,7 +57,7 @@ python MCPTools/loc.py lint                # C++ text the gather cannot see
 `--culture` (default `ru`) goes before the command. Editor-only texts (`WITH_EDITOR`, `IsDataValid`) are hidden.
 
 # Widget blueprints (not covered by these scripts)
-Widget trees are edited with the engine's UMG toolsets through `unreal-mcp`, see the `ue-asset-tools` skill, "UMG / widget blueprints". Those calls bypass the `guard()` scope check and dry-run: keep to `/Game/_KBS/` manually.
+Widget trees are edited with the engine's UMG toolsets through `unreal-mcp`, see the `ue-asset-tools` skill, "UMG / widget blueprints". Those calls bypass the `guard()` scope check and dry-run: keep to `/Game/_KBS/` and `/Game/Characters/` manually.
 
 # KBSEditorTools (C++ module)
 

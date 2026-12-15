@@ -58,6 +58,8 @@ public:
 	// Unset: the combat set's sound for a status effect, else for the polarity.
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Audio")
 	TObjectPtr<USoundBase> AppliedSFX;
+	// Plays on every activation log of this effect, whatever its steps (e.g. each DOT tick). The apply sound is AppliedSFX,
+	// so leave this unset on effects that log an activation only when applied.
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Audio")
-	TObjectPtr<USoundBase> TickSFX;
+	TObjectPtr<USoundBase> ActivationSFX;
 };

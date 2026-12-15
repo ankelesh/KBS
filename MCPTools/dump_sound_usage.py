@@ -42,7 +42,7 @@ def markers(asset):
     result = []
     for event in ALIB.get_animation_notify_events(asset):
         notify = event.get_editor_property("notify")
-        if notify and isinstance(notify, unreal.AnimNotify_KbsUnitSound):
+        if notify and isinstance(notify, unreal.AnimNotify_UnitSound):
             result.append(tag_text(notify.get_editor_property("sound_tag")))
     return result
 

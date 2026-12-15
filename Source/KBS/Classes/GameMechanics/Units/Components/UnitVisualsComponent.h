@@ -79,8 +79,9 @@ public:
 	FUnitCueReaction ResolveCue(FGameplayTag Cue) const;
 	// Montage tag for switching to State, from the rigs' StateTransitions; invalid when no rig defines one.
 	FGameplayTag ResolveTransition(FGameplayTag State) const;
-	// Sound selected by the firing rig, then the visual definition, then the default unit set.
-	USoundBase* ResolveSound(const USkeletalMeshComponent* FiringMesh, FGameplayTag Tag) const;
+	// Plays the sound selected by the firing rig, then the visual definition, then the default unit set, at the firing mesh.
+	// Silent when no set has a sound for the tag.
+	void PlaySound(const USkeletalMeshComponent* FiringMesh, FGameplayTag Tag) const;
 	void SetIsDead(bool bDead);
 	void SetIsMoving(bool bMoving);
 	static FRotator OrientationToRotation(EUnitOrientation Orientation);

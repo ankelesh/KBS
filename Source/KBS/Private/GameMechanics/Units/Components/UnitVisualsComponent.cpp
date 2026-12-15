@@ -6,6 +6,7 @@
 #include "GameMechanics/Units/Components/Config/UnitCueReaction.h"
 #include "Audio/KbsAudioSubsystem.h"
 #include "Audio/KbsSoundSet.h"
+#include "Kismet/GameplayStatics.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInterface.h"
@@ -413,12 +414,12 @@ FGameplayTag UUnitVisualsComponent::ResolveTransition(FGameplayTag State) const
 	return FGameplayTag();
 }
 
-USoundBase* UUnitVisualsComponent::ResolveSound(const USkeletalMeshComponent* FiringMesh, FGameplayTag Tag) const
+void UUnitVisualsComponent::PlaySound(const USkeletalMeshComponent* FiringMesh, FGameplayTag Tag) const
 {
-	checkf(FiringMesh, TEXT("UUnitVisualsComponent::ResolveSound requires the firing mesh"));
+	checkf(FiringMesh, TEXT("UUnitVisualsComponent::PlaySound requires the firing mesh"));
 	const FUnitRigInstance* FiringRig = Rigs.FindByPredicate(
 		[FiringMesh](const FUnitRigInstance& Rig) { return Rig.PrimaryMesh == FiringMesh; });
-	checkf(FiringRig, TEXT("UUnitVisualsComponent::ResolveSound: mesh '%s' is not a rig primary mesh"), *FiringMesh->GetName());
+	checkf(FiringRig, TEXT("UUnitVisualsComponent::PlaySound: mesh '%s' is not a rig primary mesh"), *FiringMesh->GetName());
 
 	UKbsAudioSubsystem* Audio = GetWorld()->GetGameInstance()->GetSubsystem<UKbsAudioSubsystem>();
 
@@ -432,7 +433,10 @@ USoundBase* UUnitVisualsComponent::ResolveSound(const USkeletalMeshComponent* Fi
 		Chain.Add(VisualDefinition->Sounds);
 	}
 	Chain.Add(&Audio->GetDefaultUnitSounds());
-	return Audio->FindSound(Chain, Tag);
+	if (USoundBase* Sound = Audio->FindSound(Chain, Tag))
+	{
+		UGameplayStatics::SpawnSoundAtLocation(GetWorld(), Sound, FiringMesh->GetComponentLocation());
+	}
 }
 
 void UUnitVisualsComponent::SetIsDead(bool bDead)

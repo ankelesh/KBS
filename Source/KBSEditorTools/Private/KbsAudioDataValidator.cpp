@@ -15,7 +15,8 @@ namespace
 	const TCHAR* TemplateRoot = TEXT("/Game/_KBS/Audio/Templates/");
 	const TCHAR* UIRoot = TEXT("/Game/_KBS/Audio/UI/");
 	const TCHAR* ImportedSourceRoots[] = {
-		TEXT("/Game/_KBS/UI/"), TEXT("/Game/Environment/Tactical/"), TEXT("/Game/Characters/Units/")};
+		TEXT("/Game/_KBS/UI/"), TEXT("/Game/Environment/Tactical/"), TEXT("/Game/Characters/Units/"),
+		TEXT("/Game/Characters/Shared/"), TEXT("/Game/Fab/")};
 
 	// Folders whose sounds are played at a location in the world.
 	const TCHAR* WorldRoots[] = {TEXT("/Game/_KBS/Audio/Combat/"), TEXT("/Game/_KBS/Audio/Units/")};

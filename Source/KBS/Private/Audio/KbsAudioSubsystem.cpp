@@ -50,6 +50,8 @@ void UKbsAudioSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		LoadRequired(Settings->VoiceBus, TEXT("VoiceBus")),
 		LoadRequired(Settings->UIBus, TEXT("UIBus"))
 	};
+	checkf(ChannelBuses.Num() == static_cast<int32>(EKbsAudioChannel::Count),
+	       TEXT("UKbsAudioSubsystem: one bus per EKbsAudioChannel"));
 
 	// Bus mixes and sounds need a game world, and there is none yet.
 	WorldInitializedHandle = FWorldDelegates::OnWorldInitializedActors.AddUObject(
@@ -62,6 +64,19 @@ void UKbsAudioSubsystem::Deinitialize()
 {
 	FWorldDelegates::OnWorldInitializedActors.Remove(WorldInitializedHandle);
 	FWorldDelegates::OnWorldBeginTearDown.Remove(WorldTearDownHandle);
+	// The settings page may still be open when the session ends.
+	SaveVolumes();
+	DropStinger();
+	if (IsValid(Music.Get()))
+	{
+		Music->Stop();
+	}
+	if (IsValid(Ambience.Get()))
+	{
+		Ambience->Stop();
+	}
+	Music = nullptr;
+	Ambience = nullptr;
 	Super::Deinitialize();
 }
 
@@ -80,6 +95,8 @@ void UKbsAudioSubsystem::HandleWorldBeginTearDown(UWorld* World)
 {
 	if (ActiveWorld == World)
 	{
+		UAudioModulationStatics::DeactivateBusMix(World, UserBusMix);
+		UAudioModulationStatics::DeactivateBusMix(World, StingerDuckMix);
 		ActiveWorld.Reset();
 	}
 }
@@ -92,6 +109,7 @@ float UKbsAudioSubsystem::GetVolume(EKbsAudioChannel Channel) const
 void UKbsAudioSubsystem::SetVolume(EKbsAudioChannel Channel, float Volume)
 {
 	GetUserSettings().SetVolume(Channel, Volume);
+	bVolumesDirty = true;
 	if (const UWorld* World = GetActiveWorld())
 	{
 		ApplyVolumes(World);
@@ -100,7 +118,11 @@ void UKbsAudioSubsystem::SetVolume(EKbsAudioChannel Channel, float Volume)
 
 void UKbsAudioSubsystem::SaveVolumes()
 {
-	GetUserSettings().SaveSettings();
+	if (bVolumesDirty)
+	{
+		GetUserSettings().SaveSettings();
+		bVolumesDirty = false;
+	}
 }
 
 void UKbsAudioSubsystem::ApplyVolumes(const UWorld* World)
@@ -136,7 +158,7 @@ void UKbsAudioSubsystem::PlayStinger(FGameplayTag Tag)
 	{
 		return;
 	}
-	StopStinger();
+	DropStinger();
 	Stinger = Component;
 	Stinger->OnAudioFinishedNative.AddUObject(this, &UKbsAudioSubsystem::HandleStingerFinished);
 	if (UWorld* World = GetActiveWorld())
@@ -162,6 +184,12 @@ void UKbsAudioSubsystem::HoldMusicForStinger()
 
 void UKbsAudioSubsystem::StopStinger()
 {
+	DropStinger();
+	ReleaseStinger();
+}
+
+void UKbsAudioSubsystem::DropStinger()
+{
 	if (Stinger)
 	{
 		// The replaced stinger must not lift the duck of the new one.
@@ -171,18 +199,24 @@ void UKbsAudioSubsystem::StopStinger()
 	}
 }
 
-void UKbsAudioSubsystem::HandleStingerFinished(UAudioComponent* Component)
+void UKbsAudioSubsystem::ReleaseStinger()
 {
-	Stinger = nullptr;
 	if (UWorld* World = GetActiveWorld())
 	{
 		UAudioModulationStatics::DeactivateBusMix(World, StingerDuckMix);
 	}
 	if (bMusicHeld)
 	{
+		checkf(CurrentScene, TEXT("Music is held for a stinger, so a scene must be set"));
 		bMusicHeld = false;
 		Music = FadeInPersistent(CurrentScene->Music, CurrentScene->FadeSeconds);
 	}
+}
+
+void UKbsAudioSubsystem::HandleStingerFinished(UAudioComponent* Component)
+{
+	Stinger = nullptr;
+	ReleaseStinger();
 }
 
 void UKbsAudioSubsystem::SetScene(UAudioSceneDefinition* Scene)

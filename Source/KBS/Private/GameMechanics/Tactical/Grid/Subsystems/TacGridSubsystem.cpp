@@ -182,8 +182,7 @@ UTacticalPresentationBuilderConfig* UTacGridSubsystem::GetPresentationConfig() c
 
 UAudioSceneDefinition* UTacGridSubsystem::GetAudioScene() const
 {
-	const ATacBattleGrid* Grid = DataManager ? DataManager->GetGrid() : nullptr;
-	return Grid ? Grid->GetConfig()->AudioScene : nullptr;
+	return DataManager->GetGrid()->GetConfig()->AudioScene;
 }
 
 void UTacGridSubsystem::DespawnUnit(AUnit* Unit)

@@ -5,7 +5,8 @@
 #include "Presentation/Tactical/TacticalPresentationBuilderConfig.h"
 #include "Presentation/Core/PresentationSequence.h"
 #include "Presentation/Core/Actions/MovePresentationAction.h"
-#include "Presentation/Core/Actions/TurnEventPresentationAction.h"
+#include "Presentation/Tactical/Actions/TurnEventPresentationAction.h"
+#include "Presentation/Tactical/TacTurnPresentationSubsystem.h"
 #include "Presentation/Core/PresentationSequencePlayer.h"
 #include "Presentation/Tactical/Converters/MoveStepConverter.h"
 #include "Presentation/Tactical/Converters/FleeStepConverter.h"
@@ -113,7 +114,7 @@ UPresentationSequence* UTacticalPresentationBuilder::Build_Implementation(FGuid 
 			TurnChange && TurnChange->Phase == ETurnChangePhase::Started)
 		{
 			UTurnEventPresentationAction* TurnEvent = NewObject<UTurnEventPresentationAction>();
-			TurnEvent->Context.Player = GridSubsystem->GetWorld()->GetSubsystem<UPresentationSequencePlayer>();
+			TurnEvent->Context.Announcer = GridSubsystem->GetWorld()->GetSubsystem<UTacTurnPresentationSubsystem>();
 			TurnEvent->Context.Kind = TurnChange->ChangeKind;
 			TurnEvent->Context.TeamSide = TurnChange->NewTurnTeam;
 			Sequence->Actions.Add(TurnEvent);

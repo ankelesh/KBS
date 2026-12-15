@@ -10,8 +10,7 @@
 #include "Components/WidgetSwitcher.h"
 #include "Components/CheckBox.h"
 #include "Components/TextBlock.h"
-#include "Audio/KbsAudioSubsystem.h"
-#include "GameplayTypes/Tags/Audio/AudioTags.h"
+#include "UI/Common/UiSound.h"
 
 namespace
 {
@@ -121,13 +120,13 @@ void UTeamPanel::ShowTeam(const ETeamSide Side)
 // A click on the already active button must not leave both unchecked, so the state is always re-applied
 void UTeamPanel::OnEnemyToggled(bool bChecked)
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
+	KbsUiSound::Click(this);
 	ShowAITeam();
 }
 
 void UTeamPanel::OnAllyToggled(bool bChecked)
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_CLICK);
+	KbsUiSound::Click(this);
 	ShowPlayerTeam();
 }
 

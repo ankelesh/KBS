@@ -10,7 +10,7 @@
 #include "Components/TextBlock.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Audio/KbsAudioSubsystem.h"
-#include "GameplayTypes/Tags/Audio/AudioTags.h"
+#include "UI/Common/UiSound.h"
 
 void UKbsHUD::NativeOnInitialized()
 {
@@ -84,7 +84,7 @@ void UKbsHUD::CreateGameMenu()
 
 void UKbsHUD::ShowPopup(UUserWidget* PopupWidget)
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_POPUP_OPEN);
+	KbsUiSound::PopupOpen(this);
 	PopupWidget->SetVisibility(ESlateVisibility::Visible);
 	PopupWidget->SetKeyboardFocus();
 
@@ -97,7 +97,7 @@ void UKbsHUD::ShowPopup(UUserWidget* PopupWidget)
 
 void UKbsHUD::HidePopup(UUserWidget* PopupWidget)
 {
-	UKbsAudioSubsystem::PlayUI(this, TAG_AUDIO_UI_POPUP_CLOSE);
+	KbsUiSound::PopupClose(this);
 	PopupWidget->SetVisibility(ESlateVisibility::Collapsed);
 
 	APlayerController* PC = GetOwningPlayer();
@@ -125,7 +125,7 @@ void UKbsHUD::QuitGame()
 void UKbsHUD::SetVolume(EKbsAudioChannel Channel, float Volume)
 {
 	GetAudio().SetVolume(Channel, Volume);
-	SyncAudioViewModel();
+	AudioViewModel->SetVolume(Channel, Volume);
 }
 
 void UKbsHUD::SaveVolumes()
@@ -135,12 +135,11 @@ void UKbsHUD::SaveVolumes()
 
 void UKbsHUD::SyncAudioViewModel()
 {
-	TArray<float> Volumes;
 	for (int32 Index = 0; Index < static_cast<int32>(EKbsAudioChannel::Count); ++Index)
 	{
-		Volumes.Add(GetAudio().GetVolume(static_cast<EKbsAudioChannel>(Index)));
+		const EKbsAudioChannel Channel = static_cast<EKbsAudioChannel>(Index);
+		AudioViewModel->SetVolume(Channel, GetAudio().GetVolume(Channel));
 	}
-	AudioViewModel->SetVolumes(Volumes);
 }
 
 UKbsAudioSubsystem& UKbsHUD::GetAudio() const
