@@ -237,7 +237,7 @@ bool UTacTurnSubsystem::PresentPendingSlice()
 	UPresentationSequence* Seq = PresentationBuilder->Build(LastPresentedEventId, To);
 	LastPresentedEventId = To;
 
-	if (Seq && (Seq->Actions.Num() > 0 || Seq->TurnEvents.Num() > 0))
+	if (Seq && Seq->Actions.Num() > 0)
 	{
 		// Set before Play: a sequence of synchronous actions completes (and clears the flag) inside Play.
 		bAwaitingPresentation = true;

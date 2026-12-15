@@ -51,17 +51,6 @@ void UPresentationSequencePlayer::PlayNext()
 	}
 
 	UPresentationSequence* Sequence = Queue[QueueIndex];
-	for (const FPresentationTurnEvent& Event : Sequence->TurnEvents)
-	{
-		if (Event.Kind == ETurnChangeKind::Round)
-		{
-			OnRoundPresented.Broadcast();
-		}
-		else
-		{
-			OnTurnPresented.Broadcast(Event.TeamSide);
-		}
-	}
 	Sequence->OnSequenceComplete.AddDynamic(this, &UPresentationSequencePlayer::HandleSequenceComplete);
 	Sequence->Play(CurrentPlaybackMode);
 }

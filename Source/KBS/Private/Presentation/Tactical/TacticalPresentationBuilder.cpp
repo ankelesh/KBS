@@ -5,6 +5,8 @@
 #include "Presentation/Tactical/TacticalPresentationBuilderConfig.h"
 #include "Presentation/Core/PresentationSequence.h"
 #include "Presentation/Core/Actions/MovePresentationAction.h"
+#include "Presentation/Core/Actions/TurnEventPresentationAction.h"
+#include "Presentation/Core/PresentationSequencePlayer.h"
 #include "Presentation/Tactical/Converters/MoveStepConverter.h"
 #include "Presentation/Tactical/Converters/FleeStepConverter.h"
 #include "Presentation/Tactical/Converters/EffectSpawnStepConverter.h"
@@ -110,9 +112,11 @@ UPresentationSequence* UTacticalPresentationBuilder::Build_Implementation(FGuid 
 		if (const FTurnChangePayload* TurnChange = Event->Payload.GetPtr<FTurnChangePayload>();
 			TurnChange && TurnChange->Phase == ETurnChangePhase::Started)
 		{
-			FPresentationTurnEvent& TurnEvent = Sequence->TurnEvents.AddDefaulted_GetRef();
-			TurnEvent.Kind = TurnChange->ChangeKind;
-			TurnEvent.TeamSide = TurnChange->NewTurnTeam;
+			UTurnEventPresentationAction* TurnEvent = NewObject<UTurnEventPresentationAction>();
+			TurnEvent->Context.Player = GridSubsystem->GetWorld()->GetSubsystem<UPresentationSequencePlayer>();
+			TurnEvent->Context.Kind = TurnChange->ChangeKind;
+			TurnEvent->Context.TeamSide = TurnChange->NewTurnTeam;
+			Sequence->Actions.Add(TurnEvent);
 		}
 
 		// Assemble context once per payload, before the step loop.
@@ -155,7 +159,7 @@ UPresentationSequence* UTacticalPresentationBuilder::Build_Implementation(FGuid 
 		{
 			Sequence->Actions.Add(TacticalLogConverters::ConvertUnitDespawnPayload(*DespawnPayload, Context));
 		}
-		// Turn-change payloads are carried as sequence events for presentation listeners.
+		// Turn-change payloads are converted above into a turn-event action, ordered with the rest.
 
 		if (const FTacEffectPayload* EffectPayload = Event->Payload.GetPtr<FTacEffectPayload>())
 		{
