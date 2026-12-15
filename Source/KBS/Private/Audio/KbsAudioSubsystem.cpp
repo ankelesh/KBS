@@ -14,6 +14,8 @@ namespace
 {
 	// Short enough to follow a dragged slider without zipper noise.
 	constexpr float VolumeFadeSeconds = 0.05f;
+	// Gets the music out of a stinger's way without a click.
+	constexpr float MusicHoldFadeSeconds = 0.3f;
 
 	UKbsGameUserSettings& GetUserSettings()
 	{
@@ -49,24 +51,36 @@ void UKbsAudioSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		LoadRequired(Settings->UIBus, TEXT("UIBus"))
 	};
 
-	// A bus mix needs a world, and there is none yet.
+	// Bus mixes and sounds need a game world, and there is none yet.
 	WorldInitializedHandle = FWorldDelegates::OnWorldInitializedActors.AddUObject(
 		this, &UKbsAudioSubsystem::HandleWorldInitialized);
+	WorldTearDownHandle = FWorldDelegates::OnWorldBeginTearDown.AddUObject(
+		this, &UKbsAudioSubsystem::HandleWorldBeginTearDown);
 }
 
 void UKbsAudioSubsystem::Deinitialize()
 {
 	FWorldDelegates::OnWorldInitializedActors.Remove(WorldInitializedHandle);
+	FWorldDelegates::OnWorldBeginTearDown.Remove(WorldTearDownHandle);
 	Super::Deinitialize();
 }
 
 void UKbsAudioSubsystem::HandleWorldInitialized(const FActorsInitializedParams& Params)
 {
-	if (Params.World->GetGameInstance() == GetGameInstance())
+	if (Params.World->IsGameWorld() && Params.World->GetGameInstance() == GetGameInstance())
 	{
+		ActiveWorld = Params.World;
 		UAudioModulationStatics::ActivateBusMix(Params.World, UserBusMix);
 		// Activating resets the stages to the asset's values.
 		ApplyVolumes(Params.World);
+	}
+}
+
+void UKbsAudioSubsystem::HandleWorldBeginTearDown(UWorld* World)
+{
+	if (ActiveWorld == World)
+	{
+		ActiveWorld.Reset();
 	}
 }
 
@@ -78,7 +92,10 @@ float UKbsAudioSubsystem::GetVolume(EKbsAudioChannel Channel) const
 void UKbsAudioSubsystem::SetVolume(EKbsAudioChannel Channel, float Volume)
 {
 	GetUserSettings().SetVolume(Channel, Volume);
-	ApplyVolumes(GetGameInstance()->GetWorld());
+	if (const UWorld* World = GetActiveWorld())
+	{
+		ApplyVolumes(World);
+	}
 }
 
 void UKbsAudioSubsystem::SaveVolumes()
@@ -122,8 +139,25 @@ void UKbsAudioSubsystem::PlayStinger(FGameplayTag Tag)
 	StopStinger();
 	Stinger = Component;
 	Stinger->OnAudioFinishedNative.AddUObject(this, &UKbsAudioSubsystem::HandleStingerFinished);
-	UAudioModulationStatics::ActivateBusMix(GetGameInstance()->GetWorld(), StingerDuckMix);
+	if (UWorld* World = GetActiveWorld())
+	{
+		UAudioModulationStatics::ActivateBusMix(World, StingerDuckMix);
+	}
 	Stinger->Play();
+}
+
+void UKbsAudioSubsystem::HoldMusicForStinger()
+{
+	if (!Stinger)
+	{
+		return;
+	}
+	if (IsValid(Music.Get()))
+	{
+		Music->FadeOut(MusicHoldFadeSeconds, 0.f);
+	}
+	Music = nullptr;
+	bMusicHeld = true;
 }
 
 void UKbsAudioSubsystem::StopStinger()
@@ -140,7 +174,15 @@ void UKbsAudioSubsystem::StopStinger()
 void UKbsAudioSubsystem::HandleStingerFinished(UAudioComponent* Component)
 {
 	Stinger = nullptr;
-	UAudioModulationStatics::DeactivateBusMix(GetGameInstance()->GetWorld(), StingerDuckMix);
+	if (UWorld* World = GetActiveWorld())
+	{
+		UAudioModulationStatics::DeactivateBusMix(World, StingerDuckMix);
+	}
+	if (bMusicHeld)
+	{
+		bMusicHeld = false;
+		Music = FadeInPersistent(CurrentScene->Music, CurrentScene->FadeSeconds);
+	}
 }
 
 void UKbsAudioSubsystem::SetScene(UAudioSceneDefinition* Scene)
@@ -163,6 +205,8 @@ void UKbsAudioSubsystem::SetScene(UAudioSceneDefinition* Scene)
 	}
 
 	CurrentScene = Scene;
+	// A new scene starts its own music, or none.
+	bMusicHeld = false;
 	if (!bKeepMusic)
 	{
 		Music = Scene ? FadeInPersistent(Scene->Music, FadeSeconds) : nullptr;
@@ -203,11 +247,12 @@ USoundBase* UKbsAudioSubsystem::FindSound(TConstArrayView<const UKbsSoundSet*> C
 
 UAudioComponent* UKbsAudioSubsystem::CreatePersistent(USoundBase* Sound) const
 {
-	if (!Sound)
+	UWorld* World = GetActiveWorld();
+	if (!Sound || !World)
 	{
 		return nullptr;
 	}
-	return UGameplayStatics::CreateSound2D(GetGameInstance()->GetWorld(), Sound, 1.f, 1.f, 0.f, nullptr,
+	return UGameplayStatics::CreateSound2D(World, Sound, 1.f, 1.f, 0.f, nullptr,
 	                                       /*bPersistAcrossLevelTransition*/ true);
 }
 

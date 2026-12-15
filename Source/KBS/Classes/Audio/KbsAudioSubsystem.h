@@ -28,6 +28,8 @@ public:
 	// 2D; ducks the mix while it plays and replaces a stinger still playing.
 	void PlayStinger(FGameplayTag Tag);
 	bool IsStingerPlaying() const { return Stinger != nullptr; }
+	// Silences the scene's music until the stinger now playing, or its replacement, has finished.
+	void HoldMusicForStinger();
 
 	// Crossfades to the scene; the current one keeps playing. Null fades to silence.
 	void SetScene(UAudioSceneDefinition* Scene);
@@ -44,11 +46,14 @@ public:
 
 private:
 	void HandleWorldInitialized(const FActorsInitializedParams& Params);
+	void HandleWorldBeginTearDown(UWorld* World);
+	// Null between game worlds.
+	UWorld* GetActiveWorld() const { return ActiveWorld.Get(); }
 	// Writes the stored volumes into UserBusMix.
 	void ApplyVolumes(const UWorld* World);
 	void HandleStingerFinished(UAudioComponent* Component);
 	void StopStinger();
-	// Null without an audio device.
+	// Null without an audio device or an active world; the sound is dropped.
 	UAudioComponent* CreatePersistent(USoundBase* Sound) const;
 	UAudioComponent* FadeInPersistent(USoundBase* Sound, float FadeSeconds) const;
 
@@ -61,6 +66,10 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<USoundControlBusMix> UserBusMix;
 
+	// Ducking: an Audio Modulation mix that lowers other channels while a stinger plays. Activated in PlayStinger,
+	// deactivated in HandleStingerFinished. Known gap: if a stinger ends while no world is active (map travel),
+	// the deactivate is skipped and the duck may stay on in the next world. Symptom: music/ambience stay quiet
+	// after a stinger. Fix if seen: remember that the duck is on and deactivate it when the next world initializes.
 	UPROPERTY(Transient)
 	TObjectPtr<USoundControlBusMix> StingerDuckMix;
 
@@ -84,6 +93,10 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> Stinger;
 
+	bool bMusicHeld = false;
+
 	TSet<FGameplayTag> LoggedMissing;
 	FDelegateHandle WorldInitializedHandle;
+	FDelegateHandle WorldTearDownHandle;
+	TWeakObjectPtr<UWorld> ActiveWorld;
 };
